@@ -1,4 +1,4 @@
-Version: 2026-11-26
+Version: 2026-12-02
 
 These Terms of Service (the "Terms") govern your use of {{site_name}} — the website at {{site_host}}, the API endpoint at {{api_host}}, {{agent_name}}, the agent application at {{agent_host}}, and every related console, key, credit and feature (together, the "Service"). The Service is operated by the operator of {{site_host}} ("we", "us"). By creating an account, buying credits or sending a request to the Service you agree to these Terms and to our [Privacy Policy](/legal/privacy). If you do not agree, do not use the Service.
 
@@ -91,6 +91,8 @@ How we handle personal data, prompts, uploads and generated files, and how long 
 ## 8. Intellectual property
 
 The Service, its software, design, name and logo belong to us or our licensors. These Terms give you no right to them beyond using the Service. If you send us feedback, we may use it without obligation to you.
+
+**Free software in {{agent_name}} Work.** {{agent_name}} Work, our app for your computer, includes programs under their own licences. Among them, dwgread.exe is GNU LibreDWG, free software under the GNU General Public License version 3 or later, which the app runs as a separate program; it is built with GNU libiconv, under the GNU Lesser General Public License version 2.1 or later. We publish the exact source of the build we ship. Each of these programs is governed by its own licence: these Terms do not apply to it, and nothing in them limits your rights under that licence to run, study, copy, modify or share it.
 
 ## 9. Termination
 
