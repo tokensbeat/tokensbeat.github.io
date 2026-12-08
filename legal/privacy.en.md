@@ -1,4 +1,4 @@
-Version: 2026-12-02
+Version: 2026-12-08
 
 This Privacy Policy explains what personal data {{site_name}} ({{site_host}}, {{api_host}} and {{agent_name}}, our agent at {{agent_host}} — the "Service") collects, why, who it is shared with, and how long it is kept. The controller is the operator of {{site_host}} ("we"). It forms part of our [Terms of Service](/legal/terms).
 
@@ -28,6 +28,7 @@ This Privacy Policy explains what personal data {{site_name}} ({{site_host}}, {{
   - *Your phone.* If you pair a phone, the computer sends it, through our relay, each chat's state: its status, the kind of work of each step, the approval requests it shows, its token counts, and a reading's stage. {{agent_name}}'s own words and the names of changed files go only if you turn them on. The relay keeps the last state of each chat for 24 hours.
   - *Usage.* For each turn of a chat, the computer reports its tokens, the number of requests, the gateway's request ids and the chat's title to your account, so that the Usage page counts it while the computer is off.
 - *Videos* are stored only in our archive storage, on our own servers. Videos created through the API are deleted seven days after completion; videos created in {{agent_name}} are kept until you delete them. The GPU host that renders a video keeps no copy once the render has been archived.
+- *Face swaps and edits with picture roles.* When you tick the permission box, we record your account, the time, the Face picture's SHA-256 hash and the version of the words you agreed to. For each job we record the account, chat, model, each input picture's role and SHA-256 hash, any consent record, the checks' answers, whether the result was marked and its SHA-256 hash. These records contain no pictures. The checks send a reduced copy of each picture and your words through the gateway to a vision model on your own API key. Its provider handles them under its own terms. Pictures stay in your uploads, Files or chat, where you can delete them unless they are held as evidence. We keep a record of each image report. A report that a picture shows a child or contains sexual content requires us to keep the picture as evidence, including during review. We disclose it only as required by the legal reporting duty that applies where the account is located.
 
 **Safety records.** Requests may be scanned by automated classifiers. When a request is flagged we keep an event with the model, the categories and scores, a redacted excerpt of the prompt and, for serious findings, the prompt text itself, so that the decision can be reviewed and abuse can be stopped. Moderation notices sent to you are recorded.
 
@@ -65,6 +66,8 @@ We do not sell personal data and we do not share it with advertisers. Where a re
 | Promotional-credit records (first-top-up credit) | IP address and browser: 90 days; other signals and refusal reasons: 12 months; the e-mail fingerprint: 36 months, also after the account is deleted; the credit and its reversals stay with the balance ledger |
 | Usage records | For the life of the account, for billing, disputes and abuse analysis; older records may be aggregated |
 | {{agent_name}} chats, uploads, generated images, video projects | Until you delete them (orphan uploads: 24 hours) |
+| Job and consent records for face swaps and edits with picture roles | 12 months so we can investigate reports |
+| Image reports | Until the report is closed and for as long afterwards as the law or an open dispute requires. Pictures held as evidence are kept under the applicable legal reporting duty |
 | {{agent_name}} memories | Until you delete them; deleted ones stay in the trash for 30 days |
 | Learned memory | Until you forget it; forgotten entries leave the memory store's backups within 35 days |
 | Gateway replay copies of API call answers | 24 hours; never in database backups; in server snapshots up to 35 days |
