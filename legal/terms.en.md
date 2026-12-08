@@ -1,4 +1,4 @@
-Version: 2026-12-02
+Version: 2026-12-08
 
 These Terms of Service (the "Terms") govern your use of {{site_name}} — the website at {{site_host}}, the API endpoint at {{api_host}}, {{agent_name}}, the agent application at {{agent_host}}, and every related console, key, credit and feature (together, the "Service"). The Service is operated by the operator of {{site_host}} ("we", "us"). By creating an account, buying credits or sending a request to the Service you agree to these Terms and to our [Privacy Policy](/legal/privacy). If you do not agree, do not use the Service.
 
@@ -32,6 +32,16 @@ You agree to use the Service only in a lawful way and in line with the usage pol
 **Automatic review.** To protect the Service and comply with provider policies, requests may be scanned by automated safety classifiers before or after they are served. Flagged requests may be blocked, recorded with an excerpt for review, and lead to warnings, feature restrictions or closure of the account. We may report illegal content to the authorities where the law requires it.
 
 **Self-hosted video model.** The video generator is a limited preview, available to selected accounts. It runs on our own hardware and applies fewer content filters than the hosted providers. You alone are responsible for every video you generate with it, including the prompts and reference images you supply.
+
+## 3a. Face swap and pictures of people
+
+- **Permission.** For each Face picture, including on "Use again", tick "This is my face, or I have this person's permission to use it." Faces from licensed store skills need no tick. You are responsible for the permission you claim. We record your account, the time, the Face picture's SHA-256 hash and the wording version.
+- **Checks.** We check pictures and words before sending them to the image model and results before display. We refuse swaps if anyone in either picture may be under 18, including when age is unclear, or if the Face resembles a well-known public figure. For swaps and edits of pictures showing people, we refuse nudity or sexual content in pictures or words, and requests to pass a picture off as a real event, real evidence or a real person's act or statement.
+- **Mark.** Those swaps and edits carry a visible "AI · {{agent_name}}" corner mark, including in downloads. All generated or edited pictures carry metadata indicating AI generation. You must not remove or hide the mark to mislead.
+- **Reports.** Choose Report under "..." or contact console support without an account. Reporting a swap result immediately hides it in chat and Files pending human review. We retain pictures reported for showing a child or for sexual content as evidence and disclose them only as the legal reporting duty where the account is located requires.
+- **Enforcement.** We may refuse a request that breaks these rules, and hide or remove a picture that does, except a picture we must keep as evidence. Section 2 covers accounts.
+
+The image rules page that opens from the image box's rules line (Read the rules) states this in plain words.
 
 ## 4. Your content and model output
 
