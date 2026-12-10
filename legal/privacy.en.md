@@ -1,4 +1,4 @@
-Version: 2026-12-08
+Version: 2026-12-10
 
 This Privacy Policy explains what personal data {{site_name}} ({{site_host}}, {{api_host}} and {{agent_name}}, our agent at {{agent_host}} — the "Service") collects, why, who it is shared with, and how long it is kept. The controller is the operator of {{site_host}} ("we"). It forms part of our [Terms of Service](/legal/terms).
 
@@ -29,12 +29,13 @@ This Privacy Policy explains what personal data {{site_name}} ({{site_host}}, {{
   - *Usage.* For each turn of a chat, the computer reports its tokens, the number of requests, the gateway's request ids and the chat's title to your account, so that the Usage page counts it while the computer is off.
 - *Videos* are stored only in our archive storage, on our own servers. Videos created through the API are deleted seven days after completion; videos created in {{agent_name}} are kept until you delete them. The GPU host that renders a video keeps no copy once the render has been archived.
 - *Face swaps and edits with picture roles.* When you tick the permission box, we record your account, the time, the Face picture's SHA-256 hash and the version of the words you agreed to. For each job we record the account, chat, model, each input picture's role and SHA-256 hash, any consent record, the checks' answers, whether the result was marked and its SHA-256 hash. These records contain no pictures. The checks send a reduced copy of each picture and your words through the gateway to a vision model on your own API key. Its provider handles them under its own terms. Pictures stay in your uploads, Files or chat, where you can delete them unless they are held as evidence. We keep a record of each image report. A report that a picture shows a child or contains sexual content requires us to keep the picture as evidence, including during review. We disclose it only as required by the legal reporting duty that applies where the account is located.
+- *Shared links ({{agent_name}}).* When you share a chat or a page, we store a copy of exactly what the link shows (the messages' text, the steps' labels, and the pages and files you ticked), which counts in your storage. The link is shown to you once. We keep only a hash of its secret part, which comes after a "#" and so is not sent in the address of any request: the share site sends it to our servers only in the body of its request. We count how many times each version of a link was opened, without recording who opened it. Each time a link is made or updated, its content (the text, the pages' sources, and the ticked files and pictures) is sent through the gateway to an AI model for a safety check, on our own key, as other requests are (section 3). When someone reports a link, we keep the reason, their note and the time, and a pseudonymous fingerprint of their IP address combined with the link, so that each person's report counts once. To limit reports to five a day from one address, we also keep a fingerprint of the address with the time of each report. We do not store the address itself, and the link's owner is not told who reported it. Our team sees a link's content, its reports and the check's verdict when it reviews the link. When we remove content, we keep fingerprints (hashes) of it, which name nobody, so that it cannot be shared again.
 
 **Safety records.** Requests may be scanned by automated classifiers. When a request is flagged we keep an event with the model, the categories and scores, a redacted excerpt of the prompt and, for serious findings, the prompt text itself, so that the decision can be reviewed and abuse can be stopped. Moderation notices sent to you are recorded.
 
 **Security and administrative logs.** Server logs and administrator audit logs (actions taken in the admin console, with IP address and user-agent) are kept to protect the Service; audit logs are deleted after 180 days.
 
-**Cookies and local storage.** We use Clerk's session cookies to keep you signed in and the browser's local storage for your preferences (theme, language, open project, drafts); a gift card's code from a redeem link stays in the tab's session storage for up to 30 minutes. We do not use advertising or cross-site tracking cookies.
+**Cookies and local storage.** We use Clerk's session cookies to keep you signed in and the browser's local storage for your preferences (theme, language, open project, drafts); a gift card's code from a redeem link stays in the tab's session storage for up to 30 minutes. Continue in {{agent_name}} on a shared link sets a cookie for ten minutes that carries the link to your account. We do not use advertising or cross-site tracking cookies.
 
 ## 2. Why we process it
 
@@ -79,6 +80,8 @@ We do not sell personal data and we do not share it with advertisers. Where a re
 | {{agent_name}} Work: workbooks saved to Files | Until you delete them, as your other files |
 | {{agent_name}} Work: a chat's state for your phone | 24 hours after the computer last sent it |
 | {{agent_name}} Work: usage reports | 40 days after the turn they count ended |
+| {{agent_name}} shared links | The copy a link shows: deleted when you stop sharing; otherwise kept until you delete the chat, page or file it shows, or your account. A link that expired or was stopped more than 30 days ago is deleted, with its record and its reports, when you next make a link |
+| Reports of shared links, report fingerprints, and fingerprints of removed content | As long as needed to enforce our policies and defend claims |
 | Safety and moderation events | As long as needed to enforce our policies and defend claims |
 | Administrator audit logs | 180 days |
 

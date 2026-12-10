@@ -1,4 +1,4 @@
-Version: 2026-12-08
+Version: 2026-12-10
 
 These Terms of Service (the "Terms") govern your use of {{site_name}} — the website at {{site_host}}, the API endpoint at {{api_host}}, {{agent_name}}, the agent application at {{agent_host}}, and every related console, key, credit and feature (together, the "Service"). The Service is operated by the operator of {{site_host}} ("we", "us"). By creating an account, buying credits or sending a request to the Service you agree to these Terms and to our [Privacy Policy](/legal/privacy). If you do not agree, do not use the Service.
 
@@ -42,6 +42,17 @@ You agree to use the Service only in a lawful way and in line with the usage pol
 - **Enforcement.** We may refuse a request that breaks these rules, and hide or remove a picture that does, except a picture we must keep as evidence. Section 2 covers accounts.
 
 The image rules page that opens from the image box's rules line (Read the rules) states this in plain words.
+
+## 3b. Shared chats and pages
+
+Where {{agent_name}} offers sharing, you can share a chat or a page you made through a link.
+
+- **What a link shows.** A read-only copy of what you chose, as it was when you made or last updated the link: the text of the chat's messages, a fixed label for each step {{agent_name}} took, and the pages and files you ticked. It does not show your name, e-mail address or other account details, your API keys, balance or costs, your memories, or anything you did not tick. Private chats cannot be shared.
+- **Who can open it.** Anyone who has the link can open it, without an account, and can pass it on. It opens on a separate share site, not on {{agent_host}}. A shared page runs there only after the viewer chooses to run it, in a sandbox, and it cannot ask {{agent_name}} or open files. A signed-in viewer can copy what a link shows into their own account. Share a link only with people you want to see it.
+- **Your responsibility.** You are responsible for what you share, as for any Input and Output (section 4): you must have the right to share it, and sections 3 and 3a apply to it. {{agent_name}} removes the API keys and other credentials it recognises from a link's text, and refuses a page or file that contains one, but it cannot find every private detail: check before you share. Pages that ask for passwords or payment card details cannot be shared.
+- **Checks before a link goes live.** Each time a link is made or updated, its exact content is checked automatically, including by an AI model. Content that breaks these Terms is refused. Content the check cannot clear is held until our team has reviewed it, and the link does not work meanwhile. The check costs you nothing.
+- **Expiry and stopping.** A link expires after the period you choose (7, 30 or 90 days), counted again from each update. You can stop sharing at any time: the link stops working at once, but people who already opened or downloaded what it showed may keep it. Deleting the chat, a shared page or file, or your account also ends the link.
+- **Reports and removal.** Anyone who opens a link can report it to us; its owner is not told who reported it. A report of sexual content or of content involving a child pauses the link at once, and so do reports from three different people within seven days. Our team then restores the link, removes it for good, or turns off sharing for the account. While a link is paused or held, its owner can ask for a review. Content we removed cannot be shared again. We may also take these steps, or act on the account, under section 2.
 
 ## 4. Your content and model output
 
