@@ -13,6 +13,8 @@
 #   previous -> releases/<tag>  what it served before the last switch: the way back
 #   pin                      a tag: while it is there, update moves current to it and nowhere else
 #   rejected                 the newest tag that failed its own checks: update leaves it until a newer one comes
+#   switching                "<tag> <was> <previous>" while a switch is under way: a run cut short mid-switch is
+#                            finished or undone by the next one
 #
 #   update        (the timer) the pinned release if there is a pin, else the newest: fetched if it is not here
 #                 (its sha256, its members, its size against the free disk, its contents and nginx's reading of its
@@ -25,10 +27,11 @@
 # Every command that switches keeps the newest 5 releases, and always current, previous and the pinned one.
 #
 # A switch rewrites the release's nginx-release.conf (its previous root: the release it replaces, so a page loaded
-# just before the switch still finds its hashed /assets/ files), renames the current link, and reloads nginx (SIGHUP
-# to the master, whose pid file it writes): nginx's new workers read the new root and headers together, the old ones
-# finish what they serve. A failed check of the release's own (its sha256, members, contents, configuration) writes
-# its tag into rejected; a failure of the network or the host does not, and the next run tries again.
+# just before the switch still finds its hashed /assets/ files), notes itself in switching, renames the previous and
+# current links, and reloads nginx (SIGHUP to the master, whose pid file it writes): nginx's new workers read the new
+# root and headers together, the old ones finish what they serve. A failed check of the release's own (its sha256,
+# members, contents, configuration) writes its tag into rejected; a failure of the network or the host does not, and
+# the next run tries again.
 #
 # Settings, from the environment (the rehearsal sets HOME_API and HOME_DOWNLOAD; the units set none): HOME_ROOT
 # (/srv/home), HOME_REPO (tokensbeat/tokensbeat.github.io), HOME_API (https://api.github.com), HOME_DOWNLOAD
@@ -61,6 +64,14 @@ MAX_FILES=20000
 MIN_FREE_KB=$((2 * 1024 * 1024))
 
 log() { echo "home-release: $*"; }
+free_kb() { df -Pk "$ROOT" | awk 'NR == 2 { print $4 }'; }
+# Removes folders a release's archive may have left without the owner's write permission.
+remove() {
+  chmod -R u+rwX -- "$@" 2>/dev/null || true
+  rm -rf -- "$@"
+}
+# Whether the policy $1 has the directive $2 (its first word, in any case).
+has_directive() { tr ';' '\n' <<<"$1" | awk -v d="$2" 'tolower($1) == d { f = 1 } END { exit !f }'; }
 die() { echo "home-release: $*" >&2; exit 1; }
 # A failure that is the release's own: the same release would fail the same way again.
 bad() {
@@ -99,7 +110,9 @@ latest_tag() {
 # Fetches release $1 into releases/$1, every check before it lands there; with $2 = reject, a failure of the
 # release's own writes its tag into rejected. Leaves nothing behind on failure.
 fetch() {
-  local tag=$1 work want got kb n avail
+  local tag=$1 work want got kb est n
+  # Room first: the archive (at most $MAX_ARCHIVE bytes) and its listings, with $MIN_FREE_KB left over.
+  [ "$(free_kb)" -ge $((MIN_FREE_KB + MAX_ARCHIVE / 1024 + 20480)) ] || die "$tag: less than $((MIN_FREE_KB / 1024 + MAX_ARCHIVE / 1048576 + 20)) MB free on $ROOT ($(free_kb) KB): not fetching"
   work=$(mktemp -d "$ROOT/.incoming.XXXXXX")
   FETCH_WORK=$work FETCH_TAG=$tag FETCH_BAD=0 FETCH_MAY_REJECT=0
   [ "${2:-}" = reject ] && FETCH_MAY_REJECT=1
@@ -112,10 +125,11 @@ fetch() {
   got=$(sha256sum "$work/home.tar.gz" | cut -d' ' -f1)
   [ "$got" = "$want" ] || bad "$tag: home.tar.gz has sha256 $got, not $want"
 
-  # The members, read before anything is unpacked (each listing at most 10 MB): files and folders only, named
-  # release.txt or site/..., no "." or ".." part, at most $MAX_FILES, their sizes within the budget and the free disk.
-  (ulimit -f 10240 && tar -tvzf "$work/home.tar.gz" >"$work/list") 2>/dev/null || bad "$tag: home.tar.gz is not a gzip tar, or lists more than 10 MB"
-  (ulimit -f 10240 && tar -tzf "$work/home.tar.gz" >"$work/names") 2>/dev/null || bad "$tag: home.tar.gz is not a gzip tar, or lists more than 10 MB"
+  # The members, read before anything is unpacked: files and folders only, named release.txt or site/..., no "." or
+  # ".." part, at most $MAX_FILES, their sizes within the budget and, counted high (each rounded up to 4 KB blocks,
+  # plus 4 KB), within the free disk.
+  list_archive "$work/list" --numeric-owner -tvzf
+  list_archive "$work/names" -tzf
   n=$(wc -l <"$work/names")
   [ "$n" -le "$MAX_FILES" ] || bad "$tag: home.tar.gz holds $n entries (at most $MAX_FILES)"
   if awk '{ t = substr($1, 1, 1) } t != "-" && t != "d" { found = 1 } END { exit !found }' "$work/list"; then
@@ -124,25 +138,53 @@ fetch() {
   if grep -Evq '^(release\.txt|site/([A-Za-z0-9._@+-]+/?)*)$' "$work/names" || grep -Eq '(^|/)\.\.?(/|$)' "$work/names"; then
     bad "$tag: home.tar.gz holds a name other than release.txt and site/... (or a . or .. part)"
   fi
+  if awk '$3 !~ /^[0-9]+$/ { found = 1 } END { exit !found }' "$work/list"; then bad "$tag: home.tar.gz lists a size that is not a number"; fi
   kb=$(awk '{ s += $3 } END { printf "%d", s / 1024 + 1 }' "$work/list")
   if [ "$kb" -lt 100 ] || [ "$kb" -gt "$MAX_SITE_KB" ]; then bad "$tag: home.tar.gz unpacks to $kb KB (from 100 KB to $MAX_SITE_KB KB)"; fi
-  avail=$(df -Pk "$ROOT" | awk 'NR == 2 { print $4 }')
-  [ $((avail - kb)) -ge "$MIN_FREE_KB" ] || die "$tag: unpacking $kb KB would leave less than $((MIN_FREE_KB / 1024)) MB free on $ROOT ($avail KB free)"
+  est=$(awk '{ s += int(($3 + 4095) / 4096) * 4 + 4 } END { printf "%d", s }' "$work/list")
+  [ $(($(free_kb) - est)) -ge "$MIN_FREE_KB" ] || die "$tag: unpacking about $est KB would leave less than $((MIN_FREE_KB / 1024)) MB free on $ROOT ($(free_kb) KB free)"
   mkdir "$work/x"
   tar -xzf "$work/home.tar.gz" -C "$work/x" --no-same-owner --no-same-permissions || die "$tag: could not unpack home.tar.gz"
+  chmod -R u+rwX -- "$work/x"
 
   check_release "$work/x" "$tag"
   write_conf "$work/x" "$tag" "$ROOT/releases/$tag/site"
-  test_conf "$work" "$work/x/nginx-release.conf" || bad "$tag: nginx cannot read its configuration (above)"
+  # nginx's own test of its configuration with the release's nginx-release.conf, its pid and temporary folders in the
+  # scratch folder: first with a known-good one (a failure there is the host's), then with the release's.
+  mkdir "$work/run"
+  cat >"$work/known.conf" <<'EOF'
+root /nonexistent;
+set $home_previous_root "/nonexistent";
+set $home_release "test";
+set $home_csp "default-src 'self'";
+set $home_referrer "no-referrer";
+EOF
+  conf_with "$work" "$work/known.conf" >"$work/nginx-known.conf"
+  conf_with "$work" "$work/x/nginx-release.conf" >"$work/nginx-test.conf"
+  "$NGINX" -e stderr -q -t -c "$work/nginx-known.conf" || die "$tag: nginx cannot test a configuration here (above), not even a known-good one"
+  "$NGINX" -e stderr -q -t -c "$work/nginx-test.conf" || bad "$tag: nginx cannot read its configuration (above)"
   mv -T "$work/x" "$ROOT/releases/$tag"
   trap - EXIT
-  rm -rf -- "$work"
+  remove "$work"
   log "$tag: fetched and checked ($n entries, $kb KB, sha256 $got)"
 }
 
+# Lists the archive being fetched into $1 with tar's options $2..., at most 10 MB. A failure is the archive's, unless
+# the disk is full.
+list_archive() {
+  local out=$1
+  shift
+  if (ulimit -f 10240 && tar "$@" "$FETCH_WORK/home.tar.gz" >"$out") 2>/dev/null; then return 0; fi
+  [ "$(free_kb)" -ge 20480 ] || die "$FETCH_TAG: no room on $ROOT to list home.tar.gz"
+  bad "$FETCH_TAG: home.tar.gz is not a gzip tar, or lists more than 10 MB"
+}
+
+# The main configuration, its include pointed at $2 and its /run paths into the scratch folder $1.
+conf_with() { sed -e "s#$ROOT/current/nginx-release.conf#$2#g" -e "s#/run/tokensbeat-home#$1/run#g" "$CONF"; }
+
 fetch_failed() {
   local rc=$?
-  rm -rf -- "$FETCH_WORK"
+  remove "$FETCH_WORK"
   if [ "$rc" -ne 0 ] && [ "$FETCH_BAD" = 1 ] && [ "$FETCH_MAY_REJECT" = 1 ]; then
     echo "$FETCH_TAG" | put "$ROOT/rejected"
     echo "home-release: $FETCH_TAG rejected: the timer leaves it until a newer release ('use $FETCH_TAG' forces it)" >&2
@@ -152,7 +194,7 @@ fetch_failed() {
 # A release folder's own checks: its two pages, the files the homepage loads from /assets/, and release.txt's tag
 # (the one asked for), commit and headers, which the homepage itself must carry too.
 check_release() {
-  local dir=$1 tag=$2 f commit
+  local dir=$1 tag=$2 f commit assets
   for f in index.html 404.html; do
     if ! [ -f "$dir/site/$f" ] || ! [ -s "$dir/site/$f" ]; then bad "$tag: site/$f is missing or empty"; fi
   done
@@ -163,9 +205,11 @@ check_release() {
   for f in csp referrer; do [[ $(field "$dir" "$f") =~ $VALUE_RE ]] || bad "$tag: release.txt's $f is missing or has a character nginx's configuration cannot hold"; done
   grep -qF "<meta http-equiv=\"Content-Security-Policy\" content=\"$(field "$dir" csp)\" />" "$dir/site/index.html" || bad "$tag: index.html does not carry release.txt's csp"
   grep -qF "<meta name=\"referrer\" content=\"$(field "$dir" referrer)\" />" "$dir/site/index.html" || bad "$tag: index.html does not carry release.txt's referrer"
+  assets=$(grep -o '"/assets/[^"]*"' "$dir/site/index.html" | tr -d '"' | sort -u || true)
+  grep -q '^/assets/.*\.js$' <<<"$assets" || bad "$tag: index.html loads no script from /assets/"
   while IFS= read -r f; do
-    if [ -n "$f" ] && ! [ -f "$dir/site$f" ]; then bad "$tag: index.html loads $f, which the release does not hold"; fi
-  done <<<"$(grep -o '"/assets/[^"]*"' "$dir/site/index.html" | tr -d '"' | sort -u)"
+    if [ -n "$f" ] && { ! [ -f "$dir/site$f" ] || ! [ -s "$dir/site$f" ]; }; then bad "$tag: index.html loads $f, which the release does not hold (or holds empty)"; fi
+  done <<<"$assets"
 }
 
 # The value of key $2 in $1/release.txt (the first "=" splits: the policy holds more).
@@ -176,7 +220,7 @@ field() { sed -n "s/^$2=//p" "$1/release.txt" | head -n1; }
 write_conf() {
   local dir=$1 tag=$2 previous_site=$3 csp
   csp=$(field "$dir" csp)
-  [[ $csp == *frame-ancestors* ]] || csp="$csp; frame-ancestors 'none'"
+  has_directive "$csp" frame-ancestors || csp="$csp; frame-ancestors 'none'"
   {
     echo "# Written by home-release for $tag (commit $(field "$dir" commit)); included by $CONF."
     echo "root $ROOT/releases/$tag/site;"
@@ -185,15 +229,6 @@ write_conf() {
     echo "set \$home_csp \"$csp\";"
     echo "set \$home_referrer \"$(field "$dir" referrer)\";"
   } | put "$dir/nginx-release.conf"
-}
-
-# nginx's own test of its configuration with the release's nginx-release.conf $2, its pid and temporary folders in
-# the scratch folder $1: nothing of the running nginx is touched.
-test_conf() {
-  local work=$1 rel=$2
-  mkdir -p "$work/run"
-  sed -e "s#$ROOT/current/nginx-release.conf#$rel#g" -e "s#/run/tokensbeat-home#$work/run#g" "$CONF" >"$work/nginx-test.conf"
-  "$NGINX" -e stderr -q -t -c "$work/nginx-test.conf"
 }
 
 # The pid of the running nginx master, or nothing. The pid file is nginx's own; /proc/<pid>/comm, where /proc is
@@ -212,7 +247,7 @@ served_tag() { curl -fsS --noproxy '*' --max-time 2 "$OPS/release" 2>/dev/null |
 # answers / and /404.html with 200. Returns 1 if it does not within 10 s; 0 at once when nginx is not running (it
 # reads current when it starts; the configuration was tested when the release was fetched).
 reload() {
-  local tag=$1 pid served="" p _
+  local tag=$1 pid served="" p code _
   pid=$(nginx_pid)
   if [ -z "$pid" ]; then
     log "nginx is not running: it serves $tag when it starts"
@@ -223,8 +258,9 @@ reload() {
     served=$(served_tag)
     if [ "$served" = "$tag" ]; then
       for p in / /404.html; do
-        if [ "$(curl -sS --noproxy '*' --max-time 5 -o /dev/null -w '%{http_code}' -H 'Host: tokensbeat.com' "$SITE$p" 2>/dev/null || true)" != 200 ]; then
-          log "nginx serves $tag but $p does not answer 200"
+        code=$(curl -sS --noproxy '*' --max-time 5 -o /dev/null -w '%{http_code}' -H 'Host: tokensbeat.com' "$SITE$p" 2>/dev/null) || code="$code, cut short"
+        if [ "$code" != 200 ]; then
+          log "nginx serves $tag but $p answers $code"
           return 1
         fi
       done
@@ -250,18 +286,53 @@ switch_to() {
     return 0
   fi
   write_conf "$ROOT/releases/$tag" "$tag" "$ROOT/releases/${was:-$tag}/site"
-  point current "$tag"
+  echo "$tag ${was:--} ${prev:--}" | put "$ROOT/switching"
   if [ -n "$was" ]; then point previous "$was"; fi
+  point current "$tag"
   touch "$ROOT/releases/$tag"
   if reload "$tag"; then
+    rm -f -- "$ROOT/switching"
     log "serving $tag (was ${was:-nothing})"
     return 0
   fi
-  [ -n "$was" ] || die "$tag: nginx did not take it"
+  switch_back "$tag" "${was:--}" "${prev:--}"
+}
+
+# After nginx did not take release $1: current back to $2 and previous to $3 ("-": none), nginx reloaded and checked,
+# the releases pruned (the failed one is fetched again if it is asked for again). Always fails.
+switch_back() {
+  local tag=$1 was=$2 prev=$3
+  if [ "$was" = - ] || ! have "$was"; then
+    rm -f -- "$ROOT/switching"
+    die "$tag: nginx did not take it, and there is no release to go back to"
+  fi
   point current "$was"
-  if [ -n "$prev" ]; then point previous "$prev"; else rm -f -- "$ROOT/previous"; fi
-  reload "$was" || die "$tag: nginx did not take it, nor $was after switching back: it serves '$(served_tag)'"
+  if [ "$prev" != - ]; then point previous "$prev"; else rm -f -- "$ROOT/previous"; fi
+  if ! reload "$was"; then
+    rm -f -- "$ROOT/switching"
+    die "$tag: nginx did not take it, nor $was after switching back: it serves '$(served_tag)'"
+  fi
+  rm -f -- "$ROOT/switching"
+  prune
   die "$tag: nginx did not take it; back on $was"
+}
+
+# A switch a killed run left under way: finished if nginx serves its release, else undone.
+recover() {
+  local tag was prev
+  read -r tag was prev <"$ROOT/switching" || true
+  if ! valid_tag "${tag:-}" || ! have "$tag"; then
+    rm -f -- "$ROOT/switching"
+    log "switching named no release here: removed"
+    return 0
+  fi
+  log "a switch to $tag was cut short: finishing it"
+  if [ "$(current_tag)" = "$tag" ] && reload "$tag"; then
+    rm -f -- "$ROOT/switching"
+    log "serving $tag (was $was)"
+    return 0
+  fi
+  switch_back "$tag" "$was" "$prev"
 }
 
 # Keeps the newest $KEEP releases (by when each was last switched to or fetched), and always current, previous, pin.
@@ -274,7 +345,7 @@ prune() {
     keep_now=0
     [ "$n" -le "$KEEP" ] && keep_now=1
     case "$d" in "$cur" | "$prev" | "$pin") keep_now=1 ;; esac
-    [ "$keep_now" = 1 ] || { rm -rf -- "${ROOT:?}/releases/$d" && log "removed $d"; }
+    [ "$keep_now" = 1 ] || { remove "${ROOT:?}/releases/$d" && log "removed $d"; }
   done <<<"$(ls -1t "$ROOT/releases")"
 }
 
@@ -330,6 +401,7 @@ cmd_status() {
   echo "previous: $(previous_tag)"
   echo "pin:      $(pinned_tag)"
   echo "rejected: $(cat "$ROOT/rejected" 2>/dev/null || true)"
+  if [ -e "$ROOT/switching" ]; then echo "switching: $(cat "$ROOT/switching") (cut short: the next run finishes or undoes it)"; fi
   echo "releases (newest use first):"
   while IFS= read -r d; do
     [ -n "$d" ] || continue
@@ -347,8 +419,10 @@ main() {
   fi
   exec 9>"$ROOT/.lock"
   flock -w 300 9 || die "another home-release holds $ROOT/.lock"
-  # What a run that was killed mid-fetch left behind (no other run can be fetching: this one holds the lock).
-  rm -rf -- "$ROOT"/.incoming.*
+  # What a run that was killed mid-fetch or mid-switch left behind (no other run can be at work: this one holds the
+  # lock).
+  remove "$ROOT"/.incoming.*
+  if [ -e "$ROOT/switching" ]; then recover; fi
   case "$cmd" in
     update) cmd_update ;;
     back) cmd_back ;;

@@ -31,6 +31,8 @@ export const HEADER_VALUE = /^[A-Za-z0-9 ;:'/.+=_*-]+$/;
 /** What the host unpacks (deploy/singapore/home-release checks the same): files and folders, at most this many. */
 export const MAX_FILES = 20000;
 export const MAX_SITE_BYTES = 600 * 1024 * 1024;
+export const MIN_SITE_BYTES = 100 * 1024;
+export const MAX_ARCHIVE_BYTES = 200 * 1024 * 1024;
 const NAME_PART = /^[A-Za-z0-9._@+-]+$/;
 
 const CSP_META = /<meta http-equiv="Content-Security-Policy" content="([^"]*)" \/>/g;
@@ -77,8 +79,8 @@ export function releaseText(r) {
 
 /**
  * The build as the host will take it, else an error: only files and folders (no link), each name of letters, digits
- * and ._@+- (never "." or ".."), at most MAX_FILES entries and MAX_SITE_BYTES, so a build the host would refuse is
- * never published.
+ * and ._@+- (never "." or ".."), at most MAX_FILES entries, from MIN_SITE_BYTES to MAX_SITE_BYTES, so a build the host
+ * would refuse is never published.
  * @param {{ name: string; kind: "file" | "dir" | "other"; size: number }[]} entries names relative to the build, with "/"
  */
 export function checkMembers(entries) {
@@ -90,7 +92,7 @@ export function checkMembers(entries) {
     if (!e.name.split("/").every((part) => NAME_PART.test(part) && part !== "." && part !== "..")) throw new Error(`release-pack: the host refuses the name ${e.name}`);
     bytes += e.size;
   }
-  if (bytes > MAX_SITE_BYTES) throw new Error(`release-pack: the build is ${bytes} bytes (the host takes ${MAX_SITE_BYTES})`);
+  if (bytes > MAX_SITE_BYTES || bytes < MIN_SITE_BYTES) throw new Error(`release-pack: the build is ${bytes} bytes (the host takes ${MIN_SITE_BYTES} to ${MAX_SITE_BYTES})`);
 }
 
 /** @param {string} dir every file, folder and other entry under `dir`, relative, with "/", by name */
@@ -135,9 +137,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   mkdirSync(stage, { recursive: true });
   writeFileSync(path.join(stage, "release.txt"), text);
   const archive = path.join(out, "home.tar.gz");
-  const tar = spawnSync("tar", ["--sort=name", "--owner=0", "--group=0", "--numeric-owner", "--transform", "s,^\\.,site,", "-czf", archive, "-C", stage, "release.txt", "-C", dist, "."], { stdio: "inherit" });
+  const tar = spawnSync("tar", ["--sort=name", "--owner=0", "--group=0", "--numeric-owner", "--hard-dereference", "--transform", "s,^\\.,site,", "-czf", archive, "-C", stage, "release.txt", "-C", dist, "."], { stdio: "inherit" });
   if (tar.status !== 0) throw new Error(`release-pack: tar exited ${tar.status}`);
   rmSync(stage, { recursive: true, force: true });
+  const size = statSync(archive).size;
+  if (size > MAX_ARCHIVE_BYTES) throw new Error(`release-pack: home.tar.gz is ${size} bytes (the host fetches at most ${MAX_ARCHIVE_BYTES})`);
   const sha = createHash("sha256").update(readFileSync(archive)).digest("hex");
   writeFileSync(`${archive}.sha256`, `${sha}  home.tar.gz\n`);
   console.log(`release-pack: ${tag}: ${all.length} files, ${pages.size} pages, ${statSync(archive).size} bytes, sha256 ${sha}`);

@@ -54,7 +54,7 @@ POLICY=$(sed -n 's/.*<meta http-equiv="Content-Security-Policy" content="\([^"]*
 REFERRER=$(sed -n 's/.*<meta name="referrer" content="\([^"]*\)" \/>.*/\1/p' "$work/b" | head -n1)
 cp "$work/b" "$work/home.html"
 HEADER_POLICY="$POLICY; frame-ancestors 'none'"
-[[ $POLICY != *frame-ancestors* ]] || HEADER_POLICY=$POLICY
+if tr ';' '\n' <<<"$POLICY" | awk 'tolower($1) == "frame-ancestors" { f = 1 } END { exit !f }'; then HEADER_POLICY=$POLICY; fi
 if [ "$code" = 200 ] && [[ $(header content-type) == text/html* ]] && [ -n "$POLICY" ]; then ok "/ 200 text/html, with its policy"; else bad "/ answered $code $(header content-type)"; fi
 headers_ok /
 [ "$(header cache-control)" = no-cache ] && ok "/ Cache-Control: no-cache" || bad "/ Cache-Control is '$(header cache-control)'"
