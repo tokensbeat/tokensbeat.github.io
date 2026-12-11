@@ -243,20 +243,23 @@ nginx_pid() {
 
 served_tag() { curl -fsS --noproxy '*' --max-time 2 "$OPS/release" 2>/dev/null || true; }
 
-# Has nginx read current again, and waits until it serves release $1: its operator port names it, and the site
-# answers / and /404.html with 200. Returns 1 if it does not within 10 s; 0 at once when nginx is not running (it
-# reads current when it starts; the configuration was tested when the release was fetched).
+# Has nginx read current again, and waits until it serves release $1: its operator port names it 20 times running
+# (the old worker answers for a moment after a reload), and the site answers / and /404.html with 200. Returns 1 if
+# it does not within 10 s; 0 at once when nginx is not running (it reads current when it starts; the configuration
+# was tested when the release was fetched).
 reload() {
-  local tag=$1 pid served="" p code _
+  local tag=$1 pid served="" p code running=0 deadline
   pid=$(nginx_pid)
   if [ -z "$pid" ]; then
     log "nginx is not running: it serves $tag when it starts"
     return 0
   fi
   kill -HUP "$pid" || return 1
-  for _ in $(seq 1 40); do
+  deadline=$((SECONDS + 10))
+  while [ "$SECONDS" -lt "$deadline" ]; do
     served=$(served_tag)
-    if [ "$served" = "$tag" ]; then
+    if [ "$served" = "$tag" ]; then running=$((running + 1)); else running=0; fi
+    if [ "$running" -ge 20 ]; then
       for p in / /404.html; do
         code=$(curl -sS --noproxy '*' --max-time 5 -o /dev/null -w '%{http_code}' -H 'Host: tokensbeat.com' "$SITE$p" 2>/dev/null) || code="$code, cut short"
         if [ "$code" != 200 ]; then
@@ -266,7 +269,7 @@ reload() {
       done
       return 0
     fi
-    sleep 0.25
+    sleep 0.05
   done
   log "nginx serves '${served:-nothing}' 10 s after the reload, not $tag"
   return 1
