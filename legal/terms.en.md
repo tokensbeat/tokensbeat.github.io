@@ -1,4 +1,4 @@
-Version: 2026-12-10
+Version: 2026-12-11
 
 These Terms of Service (the "Terms") govern your use of {{site_name}} — the website at {{site_host}}, the API endpoint at {{api_host}}, {{agent_name}}, the agent application at {{agent_host}}, and every related console, key, credit and feature (together, the "Service"). The Service is operated by the operator of {{site_host}} ("we", "us"). By creating an account, buying credits or sending a request to the Service you agree to these Terms and to our [Privacy Policy](/legal/privacy). If you do not agree, do not use the Service.
 
@@ -53,6 +53,16 @@ Where {{agent_name}} offers sharing, you can share a chat or a page you made thr
 - **Checks before a link goes live.** Each time a link is made or updated, its exact content is checked automatically, including by an AI model. Content that breaks these Terms is refused. Content the check cannot clear is held until our team has reviewed it, and the link does not work meanwhile. The check costs you nothing.
 - **Expiry and stopping.** A link expires after the period you choose (7, 30 or 90 days), counted again from each update. You can stop sharing at any time: the link stops working at once, but people who already opened or downloaded what it showed may keep it. Deleting the chat, a shared page or file, or your account also ends the link.
 - **Reports and removal.** Anyone who opens a link can report it to us; its owner is not told who reported it. A report of sexual content or of content involving a child pauses the link at once, and so do reports from three different people within seven days. Our team then restores the link, removes it for good, or turns off sharing for the account. While a link is paused or held, its owner can ask for a review. Content we removed cannot be shared again. We may also take these steps, or act on the account, under section 2.
+
+## 3c. Shared projects
+
+Where {{agent_name}} offers it, you can share a project with up to 10 people you invite.
+
+- **Inviting.** The project's owner makes an invite link. It works once, for 7 days, and only for a signed-in person who accepts it; the owner can end it sooner. Before accepting, the person sees the project's name and the owner's name and e-mail address.
+- **What members see.** Everyone in a shared project sees its shared folder, the tasks asked in it (the text people typed and {{agent_name}}'s finished answers, with a fixed label for each step and never the tools' details), and the names and e-mail addresses of its members. A task in a shared project does not use the asker's memories or personal files.
+- **Who pays.** Each person pays for the tasks they ask, from their own account. No task is charged to another member.
+- **What you add.** A file added to a shared project belongs to the project's owner and counts in the owner's storage; when you add one of your own files, a copy goes in and your original stays yours. What you added stays in the project after you leave or are removed. You are responsible for what you add, as for any Input and Output (section 4): you must have the right to share it with the project's members, and sections 3 and 3a apply to it.
+- **Leaving and removal.** A member can leave at any time, and the owner can remove a member at any time. Either ends that person's access at once and ends their tasks in the project; members keep a task's history up to its end.
 
 ## 4. Your content and model output
 
