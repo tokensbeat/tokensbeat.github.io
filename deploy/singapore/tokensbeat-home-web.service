@@ -1,0 +1,54 @@
+[Unit]
+# The homepage's server on the Singapore host (tokensbeat/tokensbeat.github.io#16): nginx (Ubuntu's package; its own
+# nginx.service stays masked) with /etc/tokensbeat-home/nginx.conf, as tokensbeat-home, on 127.0.0.1:25390 (the
+# site) and :25391 (the operator's GET /release). It serves /srv/home/current, which home-release switches and then
+# reloads it (SIGHUP to the pid in /run/tokensbeat-home/nginx.pid). Nothing of AIGC's is shared but the host.
+Description=TokensBeat homepage (nginx on 127.0.0.1:25390)
+After=network.target
+
+[Service]
+Type=exec
+User=tokensbeat-home
+Group=tokensbeat-home
+RuntimeDirectory=tokensbeat-home
+RuntimeDirectoryMode=0750
+# -e stderr: nginx's errors before it has read the configuration go to the journal too, not to /var/log/nginx.
+ExecStartPre=/usr/sbin/nginx -e stderr -t -q -c /etc/tokensbeat-home/nginx.conf
+ExecStart=/usr/sbin/nginx -e stderr -c /etc/tokensbeat-home/nginx.conf
+ExecReload=/bin/kill -HUP $MAINPID
+# SIGQUIT: nginx finishes the requests it is serving, then stops.
+KillSignal=SIGQUIT
+KillMode=mixed
+TimeoutStopSec=10
+Restart=on-failure
+RestartSec=2
+UMask=0027
+LimitNOFILE=4096
+MemoryMax=128M
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=tokensbeat-home
+
+[Install]
+WantedBy=multi-user.target
