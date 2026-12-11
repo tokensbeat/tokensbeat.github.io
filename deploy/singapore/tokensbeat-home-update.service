@@ -1,0 +1,40 @@
+[Unit]
+# Installs the homepage's newest release (tokensbeat/tokensbeat.github.io#16): home-release update, run by
+# tokensbeat-home-update.timer every five minutes. Unless /srv/home/pin holds a tag: then it stays on that one.
+Description=TokensBeat homepage: install the newest release
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=tokensbeat-home
+Group=tokensbeat-home
+ExecStart=/usr/local/lib/tokensbeat-home/home-release update
+UMask=0022
+TimeoutStartSec=15min
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=256M
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ReadWritePaths=/srv/home
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SyslogIdentifier=tokensbeat-home-update

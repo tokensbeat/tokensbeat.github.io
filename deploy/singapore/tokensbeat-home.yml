@@ -1,0 +1,14 @@
+# Tunnel tokensbeat-home on the Singapore host (tokensbeat/tokensbeat.github.io#16), run by cloudflared-home.service;
+# installed as /etc/cloudflared-home/tokensbeat-home.yml with __TUNNEL_ID__ replaced by the tunnel's id. Both names go
+# to the homepage's nginx, which serves the apex and answers www with a 301 to it. Metrics (/ready, the request
+# counter) on their own loopback port for the sheet's checks; AIGC's connector has 25241.
+tunnel: __TUNNEL_ID__
+credentials-file: /run/credentials/cloudflared-home.service/tunnel.json
+metrics: 127.0.0.1:25242
+protocol: http2
+ingress:
+  - hostname: tokensbeat.com
+    service: http://127.0.0.1:25390
+  - hostname: www.tokensbeat.com
+    service: http://127.0.0.1:25390
+  - service: http_status:404

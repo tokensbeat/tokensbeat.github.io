@@ -1,0 +1,49 @@
+[Unit]
+# The connector of Cloudflare tunnel tokensbeat-home on the Singapore host (tokensbeat/tokensbeat.github.io#16):
+# tokensbeat.com and www.tokensbeat.com to the homepage's nginx on 127.0.0.1:25390. Its own tunnel, its own unit and
+# its own metrics port (127.0.0.1:25242), so AIGC's tunnel (cloudflared-aigc) never restarts for the homepage. It runs
+# the host's /usr/local/bin/cloudflared as a dynamic user; systemd hands it the tunnel's credentials
+# (/etc/cloudflared-home/tunnel.json, root 0600) as a credential, which /etc/cloudflared-home/tokensbeat-home.yml names.
+Description=cloudflared connector of tunnel tokensbeat-home (tokensbeat.com, www.tokensbeat.com)
+After=network-online.target tokensbeat-home-web.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+DynamicUser=yes
+LoadCredential=tunnel.json:/etc/cloudflared-home/tunnel.json
+ExecStart=/usr/local/bin/cloudflared --no-autoupdate --config /etc/cloudflared-home/tokensbeat-home.yml tunnel run
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=60
+TimeoutStopSec=35
+UMask=0077
+MemoryMax=256M
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=cloudflared-home
+
+[Install]
+WantedBy=multi-user.target

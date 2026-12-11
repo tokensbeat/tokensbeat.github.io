@@ -1,0 +1,275 @@
+#!/bin/bash
+# home-release: the homepage's releases on the Singapore host (tokensbeat/tokensbeat.github.io#16), installed as
+# /usr/local/lib/tokensbeat-home/home-release and always run as tokensbeat-home, the owner of /srv/home:
+#   the timer (tokensbeat-home-update.service), or by hand: runuser -u tokensbeat-home -- <this> <command>
+#
+# The Release workflow (.github/workflows/release.yml) publishes every build of main, and every six hours a fresh one,
+# as a GitHub Release of the public repository, the newest marked latest: home.tar.gz (site/, the built site, and
+# release.txt: tag=, commit=, built_at=, csp=, referrer=) and home.tar.gz.sha256. /srv/home holds:
+#   releases/<tag>/          one release: site/, release.txt, and nginx-release.conf (written here: its root, its tag
+#                            and its headers, which /etc/tokensbeat-home/nginx.conf includes through current)
+#   current -> releases/<tag>   what nginx serves
+#   previous -> releases/<tag>  what it served before the last switch: the way back
+#   pin                      a tag: while it is there, update moves current to it and nowhere else
+#   rejected                 the newest tag that failed its checks: update leaves it until a newer one comes
+#
+#   update        (the timer) unless pinned: the newest release; fetched, its sha256 and contents checked, unpacked,
+#                 switched to, nginx reloaded, checked that it serves it (else switched back); the newest 5 kept
+#   back          the previous release, pinned (the way back; run it again to return)
+#   use <tag>     that release (fetched if it is not here), pinned
+#   unpin         the pin removed: the next update goes to the newest release
+#   status        what is served, pinned, rejected and kept
+#
+# A switch is a rename of the current link and a reload of nginx (SIGHUP to its master, whose pid file it writes):
+# nginx's new workers read the new root and headers together, the old ones finish what they serve.
+#
+# Settings, from the environment (the rehearsal sets them; the units do not): HOME_ROOT (/srv/home), HOME_REPO
+# (tokensbeat/tokensbeat.github.io), HOME_API (https://api.github.com), HOME_DOWNLOAD (https://github.com), HOME_OPS
+# (http://127.0.0.1:25391, nginx's operator port), HOME_PID (/run/tokensbeat-home/nginx.pid), HOME_KEEP (5).
+set -euo pipefail
+shopt -s inherit_errexit
+umask 022
+export LC_ALL=C
+
+ROOT=${HOME_ROOT:-/srv/home}
+REPO=${HOME_REPO:-tokensbeat/tokensbeat.github.io}
+API=${HOME_API:-https://api.github.com}
+DOWNLOAD=${HOME_DOWNLOAD:-https://github.com}
+OPS=${HOME_OPS:-http://127.0.0.1:25391}
+PIDFILE=${HOME_PID:-/run/tokensbeat-home/nginx.pid}
+KEEP=${HOME_KEEP:-5}
+
+TAG_RE='^site-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7}$'
+# Header values go into nginx's configuration between double quotes: no quote, backslash, "$", brace or line break.
+VALUE_RE="^[A-Za-z0-9 ;:'/.+=_*-]+$"
+MAX_ARCHIVE=$((200 * 1024 * 1024))
+MAX_SITE_KB=$((600 * 1024))
+MAX_FILES=20000
+
+log() { echo "home-release: $*"; }
+die() { echo "home-release: $*" >&2; exit 1; }
+
+link_tag() { if [ -L "$ROOT/$1" ]; then basename "$(readlink "$ROOT/$1")"; fi; }
+current_tag() { link_tag current; }
+previous_tag() { link_tag previous; }
+pinned_tag() { if [ -s "$ROOT/pin" ]; then head -n1 "$ROOT/pin"; fi; }
+valid_tag() { [[ $1 =~ $TAG_RE ]]; }
+
+# Points link $1 (current or previous) at releases/$2, in one rename.
+point() {
+  ln -sfn "releases/$2" "$ROOT/.$1.new"
+  mv -Tf "$ROOT/.$1.new" "$ROOT/$1"
+}
+
+# The newest release's tag, from GitHub's API (60 unauthenticated calls an hour per address; the timer makes 12).
+latest_tag() {
+  local tag
+  tag=$(curl -fsS --max-time 30 --retry 2 -H 'Accept: application/vnd.github+json' "$API/repos/$REPO/releases/latest" | jq -r '.tag_name // empty') ||
+    die "could not ask $API for the newest release of $REPO"
+  valid_tag "$tag" || die "the newest release's tag '$tag' is not site-<yyyymmddThhmmssZ>-<sha7>"
+  echo "$tag"
+}
+
+# Fetches release $1 into releases/$1: the sha256 checked, the archive's members checked before unpacking (regular
+# files and folders only, under site/ or release.txt, no ".."), then its contents checked. Leaves nothing on failure.
+# With $2 = reject, a failure after the download (the release's own fault, not the network's) writes its tag into
+# rejected, so the timer does not fetch it again every five minutes.
+fetch() {
+  local tag=$1 work want got kb n
+  work=$(mktemp -d "$ROOT/.incoming.XXXXXX")
+  FETCH_WORK=$work FETCH_TAG=$tag FETCH_REJECT=0
+  trap fetch_failed EXIT
+  local base="$DOWNLOAD/$REPO/releases/download/$tag"
+  curl -fsSL --max-time 60 --retry 2 --proto-redir =https -o "$work/home.tar.gz.sha256" "$base/home.tar.gz.sha256" || die "$tag: could not fetch home.tar.gz.sha256"
+  curl -fsSL --max-time 900 --retry 2 --proto-redir =https --max-filesize "$MAX_ARCHIVE" -o "$work/home.tar.gz" "$base/home.tar.gz" || die "$tag: could not fetch home.tar.gz"
+  want=$(awk 'NR == 1 && ($2 == "home.tar.gz" || $2 == "*home.tar.gz") { print $1 }' "$work/home.tar.gz.sha256")
+  [[ $want =~ ^[0-9a-f]{64}$ ]] || die "$tag: home.tar.gz.sha256 names no sha256 of home.tar.gz"
+  got=$(sha256sum "$work/home.tar.gz" | cut -d' ' -f1)
+  [ "${2:-}" = reject ] && FETCH_REJECT=1
+  [ "$got" = "$want" ] || die "$tag: home.tar.gz has sha256 $got, not $want"
+
+  tar -tvzf "$work/home.tar.gz" >"$work/list" || die "$tag: home.tar.gz is not a gzip tar"
+  if awk '{ t = substr($1, 1, 1) } t != "-" && t != "d" { bad = 1 } END { exit !bad }' "$work/list"; then
+    die "$tag: home.tar.gz holds something other than files and folders"
+  fi
+  tar -tzf "$work/home.tar.gz" >"$work/names"
+  n=$(wc -l <"$work/names")
+  [ "$n" -le "$MAX_FILES" ] || die "$tag: home.tar.gz holds $n entries (at most $MAX_FILES)"
+  if grep -Evq '^(release\.txt|site/([A-Za-z0-9._@+-]+/?)*)$' "$work/names" || grep -Eq '(^|/)\.\.?(/|$)' "$work/names"; then
+    die "$tag: home.tar.gz holds a name other than release.txt and site/... (or a . or .. part)"
+  fi
+  mkdir "$work/x"
+  tar -xzf "$work/home.tar.gz" -C "$work/x" --no-same-owner --no-same-permissions || die "$tag: could not unpack home.tar.gz"
+
+  check_release "$work/x" "$tag"
+  kb=$(du -sk "$work/x/site" | cut -f1)
+  if [ "$kb" -lt 100 ] || [ "$kb" -gt "$MAX_SITE_KB" ]; then die "$tag: site/ is $kb KB (from 100 KB to $MAX_SITE_KB KB)"; fi
+  write_conf "$work/x" "$tag"
+  mv -T "$work/x" "$ROOT/releases/$tag"
+  trap - EXIT
+  rm -rf -- "$work"
+  log "$tag: fetched and checked ($n entries, $kb KB, sha256 $got)"
+}
+
+fetch_failed() {
+  local rc=$?
+  rm -rf -- "$FETCH_WORK"
+  if [ "$rc" -ne 0 ] && [ "$FETCH_REJECT" = 1 ]; then
+    echo "$FETCH_TAG" >"$ROOT/rejected"
+    echo "home-release: $FETCH_TAG rejected: the timer leaves it until a newer release ('use $FETCH_TAG' forces it)" >&2
+  fi
+}
+
+# A release folder's own checks: its pages, and release.txt's tag (the one asked for), commit and headers, which the
+# homepage itself must carry too.
+check_release() {
+  local dir=$1 tag=$2 f commit
+  for f in index.html 404.html; do [ -s "$dir/site/$f" ] || die "$tag: site/$f is missing or empty"; done
+  [ -f "$dir/release.txt" ] || die "$tag: release.txt is missing"
+  [ "$(field "$dir" tag)" = "$tag" ] || die "$tag: release.txt says tag=$(field "$dir" tag)"
+  commit=$(field "$dir" commit)
+  if ! [[ $commit =~ ^[0-9a-f]{40}$ ]] || [[ $tag != *-"${commit:0:7}" ]]; then die "$tag: release.txt's commit '$commit' is not the tag's"; fi
+  for f in csp referrer; do [[ $(field "$dir" "$f") =~ $VALUE_RE ]] || die "$tag: release.txt's $f is missing or has a character nginx's configuration cannot hold"; done
+  grep -qF "<meta http-equiv=\"Content-Security-Policy\" content=\"$(field "$dir" csp)\" />" "$dir/site/index.html" || die "$tag: index.html does not carry release.txt's csp"
+}
+
+# The value of key $2 in $1/release.txt (the first "=" splits: the policy holds more).
+field() { sed -n "s/^$2=//p" "$1/release.txt" | head -n1; }
+
+write_conf() {
+  local dir=$1 tag=$2
+  {
+    echo "# Written by home-release for $tag (commit $(field "$dir" commit)); included by /etc/tokensbeat-home/nginx.conf."
+    echo "root $ROOT/releases/$tag/site;"
+    echo "set \$home_release \"$tag\";"
+    echo "set \$home_csp \"$(field "$dir" csp); frame-ancestors 'none'\";"
+    echo "set \$home_referrer \"$(field "$dir" referrer)\";"
+  } >"$dir/nginx-release.conf"
+}
+
+# Tells nginx to read current again and waits until its operator port names $1. Returns 1 if it never does; 0 at once
+# when nginx is not running (it reads current when it starts).
+reload() {
+  local tag=$1 pid served _
+  pid=$(cat "$PIDFILE" 2>/dev/null || true)
+  # The pid file is nginx's own; /proc/<pid>/comm, where /proc is there, makes sure the pid is still nginx's.
+  if ! [[ $pid =~ ^[0-9]+$ ]] || ! kill -0 "$pid" 2>/dev/null || { [ -r "/proc/$pid/comm" ] && [ "$(cat "/proc/$pid/comm")" != nginx ]; }; then
+    log "nginx is not running: it serves $tag when it starts"
+    return 0
+  fi
+  kill -HUP "$pid" || return 1
+  for _ in $(seq 1 40); do
+    served=$(curl -fsS --noproxy '*' --max-time 2 "$OPS/release" 2>/dev/null || true)
+    [ "$served" = "$tag" ] && return 0
+    sleep 0.25
+  done
+  log "nginx still serves '${served:-nothing}' 10 s after the reload, not $tag"
+  return 1
+}
+
+# Makes releases/$1 the current one (and the one it replaces the previous), then reloads nginx; switches back if
+# nginx does not serve it.
+switch_to() {
+  local tag=$1 was prev
+  was=$(current_tag) prev=$(previous_tag)
+  [ "$was" = "$tag" ] && return 0
+  [ -f "$ROOT/releases/$tag/nginx-release.conf" ] || die "$tag: no such release here"
+  point current "$tag"
+  if [ -n "$was" ]; then point previous "$was"; fi
+  touch "$ROOT/releases/$tag"
+  if ! reload "$tag"; then
+    if [ -n "$was" ]; then
+      point current "$was"
+      if [ -n "$prev" ]; then point previous "$prev"; else rm -f -- "$ROOT/previous"; fi
+      reload "$was" || true
+      die "$tag: nginx did not take it; back on $was"
+    fi
+    die "$tag: nginx did not take it"
+  fi
+  log "serving $tag (was ${was:-nothing})"
+}
+
+# Keeps the newest $KEEP releases (by when each was last switched to or fetched), and always current, previous, pin.
+prune() {
+  local keep_now cur prev pin d n=0
+  cur=$(current_tag) prev=$(previous_tag) pin=$(pinned_tag)
+  while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    n=$((n + 1))
+    keep_now=0
+    [ "$n" -le "$KEEP" ] && keep_now=1
+    case "$d" in "$cur" | "$prev" | "$pin") keep_now=1 ;; esac
+    [ "$keep_now" = 1 ] || { rm -rf -- "${ROOT:?}/releases/$d" && log "removed $d"; }
+  done <<<"$(ls -1t "$ROOT/releases")"
+}
+
+have() { [ -f "$ROOT/releases/$1/nginx-release.conf" ]; }
+
+cmd_update() {
+  local pin tag
+  pin=$(pinned_tag)
+  if [ -n "$pin" ]; then
+    [ "$(current_tag)" = "$pin" ] && { log "pinned to $pin: nothing to do"; return 0; }
+    if ! have "$pin"; then fetch "$pin"; fi
+    switch_to "$pin"
+    return 0
+  fi
+  tag=$(latest_tag)
+  [ "$(current_tag)" = "$tag" ] && { log "$tag is served: nothing to do"; return 0; }
+  [ "$(cat "$ROOT/rejected" 2>/dev/null || true)" = "$tag" ] && { log "$tag was rejected before: waiting for a newer release"; return 0; }
+  if ! have "$tag"; then fetch "$tag" reject; fi
+  switch_to "$tag"
+  rm -f -- "$ROOT/rejected"
+  prune
+}
+
+cmd_back() {
+  local prev
+  prev=$(previous_tag)
+  [ -n "$prev" ] || die "no previous release"
+  echo "$prev" >"$ROOT/pin"
+  switch_to "$prev"
+  log "pinned to $prev (unpin to follow the newest again)"
+}
+
+cmd_use() {
+  local tag=${1:-}
+  valid_tag "$tag" || die "use <tag>: '$tag' is not site-<yyyymmddThhmmssZ>-<sha7>"
+  if ! have "$tag"; then fetch "$tag"; fi
+  echo "$tag" >"$ROOT/pin"
+  switch_to "$tag"
+  log "pinned to $tag (unpin to follow the newest again)"
+}
+
+cmd_status() {
+  local d served
+  served=$(curl -fsS --noproxy '*' --max-time 2 "$OPS/release" 2>/dev/null || echo "nothing (nginx not answering)")
+  echo "served:   $served"
+  echo "current:  $(current_tag)"
+  echo "previous: $(previous_tag)"
+  echo "pin:      $(pinned_tag)"
+  echo "rejected: $(cat "$ROOT/rejected" 2>/dev/null || true)"
+  echo "releases (newest use first):"
+  while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    printf '  %s  commit %s  built %s  %s\n' "$d" "$(field "$ROOT/releases/$d" commit)" "$(field "$ROOT/releases/$d" built_at)" "$(du -sh "$ROOT/releases/$d" | cut -f1)"
+  done <<<"$(ls -1t "$ROOT/releases")"
+}
+
+main() {
+  local cmd=${1:-}
+  [ -d "$ROOT/releases" ] || die "$ROOT/releases is missing"
+  [ "$(id -u)" = "$(stat -c %u "$ROOT")" ] || die "run as the owner of $ROOT: runuser -u $(stat -c %U "$ROOT") -- $0 $*"
+  [ "$cmd" = status ] && { cmd_status; return 0; }
+  exec 9>"$ROOT/.lock"
+  flock -w 300 9 || die "another home-release holds $ROOT/.lock"
+  case "$cmd" in
+    update) cmd_update ;;
+    back) cmd_back ;;
+    use) cmd_use "${2:-}" ;;
+    unpin) rm -f -- "$ROOT/pin" && log "unpinned: the next update goes to the newest release" ;;
+    *) die "usage: home-release update | back | use <tag> | unpin | status" ;;
+  esac
+}
+
+main "$@"

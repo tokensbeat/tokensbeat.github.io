@@ -1,7 +1,9 @@
 # TokensBeat site
 
 TokensBeat's public website: the product pages, the docs and the legal documents, in English and Chinese. It is a
-Vite + React app, prerendered to static HTML, and published on GitHub Pages at <https://tokensbeat.github.io>.
+Vite + React app, prerendered to static HTML, and published on GitHub Pages at <https://tokensbeat.github.io>; it moves
+to <https://tokensbeat.com>, served from the Singapore host (`deploy/singapore`, issue #16). How it is built, published
+and served: the wiki page [Homepage](https://github.com/tokensbeat/prototype/wiki/Homepage).
 
 ## Develop
 
@@ -27,8 +29,14 @@ top-up status, API health).
 
 ## Publish
 
-`.github/workflows/pages.yml` checks, builds and publishes on every push to `main`, and every six hours to refresh the
-status page's snapshot (`status.json`). It can also be run by hand.
+Two workflows check and build on every push to `main`, every six hours (to refresh the status page's snapshot,
+`status.json`) and by hand:
+
+- `.github/workflows/pages.yml` publishes the build for https://tokensbeat.github.io (every page `noindex`) on GitHub
+  Pages, until the cutover retires it;
+- `.github/workflows/release.yml` publishes the build for https://tokensbeat.com (indexable) as a GitHub Release
+  (`home.tar.gz` and its sha256, packed by `scripts/release-pack.mjs`). The Singapore host's timer installs the newest
+  release within five minutes (`deploy/singapore`). A pull request runs its build and pack without publishing.
 
 ## Legal documents
 
