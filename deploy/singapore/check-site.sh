@@ -38,12 +38,12 @@ get() { "${CURL[@]}" -o "$work/b" -D "$work/h" -w '%{http_code}' "${@:2}" "$SITE
 header() { grep -i "^$1:" "$work/h" | head -n1 | cut -d: -f2- | sed 's/^ //; s/\r$//'; }
 
 # The headers every answer of the site carries; $1 names the answer. The policy is the pages' own (their <meta>),
-# plus frame-ancestors 'none'.
+# plus frame-ancestors 'none' unless it says frame-ancestors itself; the referrer policy is the pages' own.
 headers_ok() {
   local what=$1 csp
   csp=$(header content-security-policy)
-  if [ -n "$POLICY" ] && [ "$csp" = "$POLICY; frame-ancestors 'none'" ]; then :; else bad "$what: Content-Security-Policy is '$csp'"; return; fi
-  [ "$(header referrer-policy)" = "$REFERRER" ] || { bad "$what: Referrer-Policy is '$(header referrer-policy)'"; return; }
+  if [ -n "$POLICY" ] && [ "$csp" = "$HEADER_POLICY" ]; then :; else bad "$what: Content-Security-Policy is '$csp'"; return; fi
+  [ -n "$REFERRER" ] && [ "$(header referrer-policy)" = "$REFERRER" ] || { bad "$what: Referrer-Policy is '$(header referrer-policy)' (the pages': '$REFERRER')"; return; }
   [ "$(header x-content-type-options)" = nosniff ] || { bad "$what: no X-Content-Type-Options: nosniff"; return; }
   ok "$what: the policy, the referrer policy and nosniff"
 }
@@ -53,20 +53,23 @@ code=$(get /)
 POLICY=$(sed -n 's/.*<meta http-equiv="Content-Security-Policy" content="\([^"]*\)" \/>.*/\1/p' "$work/b" | head -n1)
 REFERRER=$(sed -n 's/.*<meta name="referrer" content="\([^"]*\)" \/>.*/\1/p' "$work/b" | head -n1)
 cp "$work/b" "$work/home.html"
+HEADER_POLICY="$POLICY; frame-ancestors 'none'"
+[[ $POLICY != *frame-ancestors* ]] || HEADER_POLICY=$POLICY
 if [ "$code" = 200 ] && [[ $(header content-type) == text/html* ]] && [ -n "$POLICY" ]; then ok "/ 200 text/html, with its policy"; else bad "/ answered $code $(header content-type)"; fi
 headers_ok /
 [ "$(header cache-control)" = no-cache ] && ok "/ Cache-Control: no-cache" || bad "/ Cache-Control is '$(header cache-control)'"
 [[ $(header etag) != "" ]] && ok "/ has an ETag" || bad "/ has no ETag"
 
-# Every page the sitemap lists, by its path on this origin (the sitemap names https://tokensbeat.com).
+# Every page the sitemap lists, by its path on this origin (the sitemap names https://tokensbeat.com, and nothing else).
 code=$(get /sitemap.xml)
-grep -o '<loc>[^<]*</loc>' "$work/b" | sed 's,<loc>https://[^/]*,,; s,</loc>,,' >"$work/pages"
+grep -o '<loc>[^<]*</loc>' "$work/b" | sed 's,<loc>,,; s,</loc>,,' >"$work/locs"
+sed -n 's,^https://tokensbeat\.com/,/,p' "$work/locs" >"$work/pages"
 n=$(wc -l <"$work/pages")
-if [ "$code" = 200 ] && [ "$n" -gt 0 ]; then ok "/sitemap.xml 200, $n pages"; else bad "/sitemap.xml answered $code with $n pages"; fi
+if [ "$code" = 200 ] && [ "$n" -gt 0 ] && [ "$n" = "$(wc -l <"$work/locs")" ]; then ok "/sitemap.xml 200, $n pages"; else bad "/sitemap.xml answered $code with $n pages of https://tokensbeat.com among $(wc -l <"$work/locs")"; fi
 failed_pages=0
 while IFS= read -r p; do
   c=$(get "$p")
-  if [ "$c" != 200 ] || [[ $(header content-type) != text/html* ]] || [ "$(header content-security-policy)" != "$POLICY; frame-ancestors 'none'" ]; then
+  if [ "$c" != 200 ] || [[ $(header content-type) != text/html* ]] || [ "$(header content-security-policy)" != "$HEADER_POLICY" ]; then
     bad "$p answered $c $(header content-type)"
     failed_pages=$((failed_pages + 1))
   fi
@@ -104,9 +107,9 @@ css=$(grep -o '/assets/[^"]*\.css' "$work/home.html" | head -n1)
 c=$(get "$asset")
 if [ -n "$asset" ] && [ "$c" = 200 ] && [ "$(header cache-control)" = "public, max-age=31536000, immutable" ] && [[ $(header content-type) == application/javascript* ]]; then ok "$asset 200, immutable for a year, application/javascript"; else bad "${asset:-no script in /} answered $c, Cache-Control '$(header cache-control)', $(header content-type)"; fi
 c=$(get "$css" -H 'Accept-Encoding: gzip')
-if [ -n "$css" ] && [ "$c" = 200 ] && [[ $(header content-encoding) =~ ^(gzip|br|zstd)$ ]]; then ok "$css compressed ($(header content-encoding))"; else bad "${css:-no stylesheet in /} answered $c, Content-Encoding '$(header content-encoding)'"; fi
+if [ -n "$css" ] && [ "$c" = 200 ] && [ "$(header content-encoding)" = gzip ]; then ok "$css gzip"; else bad "${css:-no stylesheet in /} answered $c, Content-Encoding '$(header content-encoding)'"; fi
 c=$(get / -H 'Accept-Encoding: gzip')
-[[ $(header content-encoding) =~ ^(gzip|br|zstd)$ ]] && ok "/ compressed ($(header content-encoding))" || bad "/ not compressed"
+[ "$c" = 200 ] && [ "$(header content-encoding)" = gzip ] && ok "/ gzip" || bad "/ answered $c, Content-Encoding '$(header content-encoding)'"
 c=$("${CURL[@]}" -o /dev/null -w '%{http_code}' -I "$SITE/")
 [ "$c" = 200 ] && ok "HEAD / 200" || bad "HEAD / answered $c"
 

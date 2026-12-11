@@ -28,6 +28,11 @@ export const TAG = /^site-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7}$/;
  */
 export const HEADER_VALUE = /^[A-Za-z0-9 ;:'/.+=_*-]+$/;
 
+/** What the host unpacks (deploy/singapore/home-release checks the same): files and folders, at most this many. */
+export const MAX_FILES = 20000;
+export const MAX_SITE_BYTES = 600 * 1024 * 1024;
+const NAME_PART = /^[A-Za-z0-9._@+-]+$/;
+
 const CSP_META = /<meta http-equiv="Content-Security-Policy" content="([^"]*)" \/>/g;
 const REFERRER_META = /<meta name="referrer" content="([^"]*)" \/>/g;
 
@@ -70,12 +75,34 @@ export function releaseText(r) {
   return `tag=${r.tag}\ncommit=${r.commit}\nbuilt_at=${r.builtAt}\ncsp=${r.csp}\nreferrer=${r.referrer}\n`;
 }
 
-/** @param {string} dir @returns {string[]} every file under `dir`, relative, with "/" */
-function filesUnder(dir) {
+/**
+ * The build as the host will take it, else an error: only files and folders (no link), each name of letters, digits
+ * and ._@+- (never "." or ".."), at most MAX_FILES entries and MAX_SITE_BYTES, so a build the host would refuse is
+ * never published.
+ * @param {{ name: string; kind: "file" | "dir" | "other"; size: number }[]} entries names relative to the build, with "/"
+ */
+export function checkMembers(entries) {
+  // The host counts release.txt and site/ too.
+  if (entries.length + 2 > MAX_FILES) throw new Error(`release-pack: the build has ${entries.length} entries (the host takes ${MAX_FILES - 2})`);
+  let bytes = 0;
+  for (const e of entries) {
+    if (e.kind === "other") throw new Error(`release-pack: ${e.name} is neither a file nor a folder (a link?): the host takes files and folders only`);
+    if (!e.name.split("/").every((part) => NAME_PART.test(part) && part !== "." && part !== "..")) throw new Error(`release-pack: the host refuses the name ${e.name}`);
+    bytes += e.size;
+  }
+  if (bytes > MAX_SITE_BYTES) throw new Error(`release-pack: the build is ${bytes} bytes (the host takes ${MAX_SITE_BYTES})`);
+}
+
+/** @param {string} dir every file, folder and other entry under `dir`, relative, with "/", by name */
+function entriesUnder(dir) {
   return readdirSync(dir, { withFileTypes: true, recursive: true })
-    .filter((e) => e.isFile())
-    .map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join("/"))
-    .sort();
+    .map((e) => {
+      const full = path.join(e.parentPath, e.name);
+      /** @type {"file" | "dir" | "other"} */
+      const kind = e.isFile() ? "file" : e.isDirectory() ? "dir" : "other";
+      return { name: path.relative(dir, full).split(path.sep).join("/"), kind, size: kind === "file" ? statSync(full).size : 0 };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
@@ -92,7 +119,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const tag = opt("tag");
   const commit = opt("commit");
 
-  const all = filesUnder(dist);
+  const entries = entriesUnder(dist);
+  checkMembers(entries);
+  const all = entries.filter((e) => e.kind === "file").map((e) => e.name);
   for (const f of ["index.html", "404.html"]) if (!all.includes(f) || statSync(path.join(dist, f)).size === 0) throw new Error(`release-pack: the build has no ${f}`);
   const pages = new Map(all.filter((f) => f.endsWith(".html")).map((f) => [f, readFileSync(path.join(dist, f), "utf8")]));
   const { csp, referrer } = pageHeaders(pages);

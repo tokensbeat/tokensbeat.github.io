@@ -6,8 +6,10 @@
 # The build job checks (typecheck, lint, tests, the public-text check), builds for SITE_ORIGIN (indexable: the sitemap
 # is written) with the live checks on API_ORIGIN and the status probe off, checks the build (scripts/check-dist.mjs and
 # the built-site tests), probes the status into it and packs it (scripts/release-pack.mjs: home.tar.gz and its
-# sha256). Only the publish job may write: it neither checks out nor installs anything, and it keeps the newest 20
-# releases. No secrets; the repository is public, so the host fetches the release without a token.
+# sha256). Only the publish job may write: it neither checks out nor installs anything, publishes only while the commit
+# it built is still main's head (a re-run of an old run, or a cron run overtaken by a push, never sends the host back),
+# and keeps the newest 20 releases. No secrets; the repository is public, so the host fetches the release without a
+# token.
 name: Release
 
 on:
@@ -21,8 +23,12 @@ on:
 permissions: {}
 
 concurrency:
-  group: release-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
 
 env:
   SITE_ORIGIN: https://tokensbeat.com
@@ -36,6 +42,7 @@ jobs:
       contents: read
     outputs:
       tag: ${{ steps.pack.outputs.tag }}
+      commit: ${{ steps.pack.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,12 +68,12 @@ jobs:
         run: node scripts/status-snapshot.mjs --dist dist
       - name: Pack (home.tar.gz and its sha256)
         id: pack
-        env:
-          SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
-          tag="site-$(date -u +%Y%m%dT%H%M%SZ)-${SHA:0:7}"
-          node scripts/release-pack.mjs --dist dist --out release --tag "$tag" --commit "$SHA"
+          sha=$(git rev-parse HEAD)
+          tag="site-$(date -u +%Y%m%dT%H%M%SZ)-${sha:0:7}"
+          node scripts/release-pack.mjs --dist dist --out release --tag "$tag" --commit "$sha"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "commit=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: home-release
@@ -92,11 +99,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.build.outputs.tag }}
+          COMMIT: ${{ needs.build.outputs.commit }}
         run: |
           (cd release && sha256sum -c home.tar.gz.sha256)
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$head" != "$COMMIT" ]; then
+            echo "main is at $head now, not $COMMIT: not publishing an older build"
+            exit 0
+          fi
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$TAG is published already (a re-run)"
+            exit 0
+          fi
           gh release create "$TAG" release/home.tar.gz release/home.tar.gz.sha256 --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "$TAG" --latest \
-            --notes "The site built from $GITHUB_SHA by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, for the Singapore host (deploy/singapore)."
+            --target "$COMMIT" --title "$TAG" --latest \
+            --notes "The site built from $COMMIT by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, for the Singapore host (deploy/singapore)."
       - name: Keep the newest 20 releases
         env:
           GH_TOKEN: ${{ github.token }}

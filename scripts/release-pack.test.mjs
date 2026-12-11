@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { HEADER_VALUE, pageHeaders, releaseText, TAG } from "./release-pack.mjs";
+import { checkMembers, HEADER_VALUE, MAX_FILES, MAX_SITE_BYTES, pageHeaders, releaseText, TAG } from "./release-pack.mjs";
 
 const CSP = "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-AbC+/9='; connect-src 'self' https://api.tokensbeat.com";
 const page = (csp = CSP, referrer = "strict-origin-when-cross-origin") =>
@@ -39,5 +39,19 @@ describe("release.txt", () => {
     expect(() => releaseText({ ...r, tag: "site-20261211T093000Z-0000000" })).toThrow(/is not of commit/);
     expect(() => releaseText({ ...r, tag: "site-20261211T093000Z-bf694b7", commit: "bf694b7" })).toThrow(/not a full sha/);
     expect(TAG.test("site-20261211T093000Z-bf694b7")).toBe(true);
+  });
+});
+
+describe("what the host takes", () => {
+  const file = (/** @type {string} */ name, size = 10) => ({ name, kind: /** @type {const} */ ("file"), size });
+  it("is files and folders with plain names", () => {
+    expect(() => checkMembers([{ name: "assets", kind: "dir", size: 0 }, file("assets/index-B2x_Ab-9.js"), file("zh/docs/codex/index.html"), file("og/home.png")])).not.toThrow();
+  });
+
+  it("refuses a link, a name the host refuses, too many entries or too many bytes", () => {
+    expect(() => checkMembers([{ name: "passwd.txt", kind: "other", size: 0 }])).toThrow(/neither a file nor a folder/);
+    for (const name of ["a b.html", "x/../y", "é.html", "a\nb"]) expect(() => checkMembers([file(name)]), name).toThrow(/refuses the name/);
+    expect(() => checkMembers(Array.from({ length: MAX_FILES }, (_, i) => file(`f${i}`)))).toThrow(/entries/);
+    expect(() => checkMembers([file("big.bin", MAX_SITE_BYTES + 1)])).toThrow(/bytes/);
   });
 });
