@@ -74,6 +74,7 @@ async function showSky(): Promise<void> {
       if (late()) return;
       // The graphics may be lost at any await: `drawn` is read afresh.
       if (await drawn?.show(t, light)) {
+        if (late()) return;
         art.querySelector(".still")?.remove();
         art.classList.add("lit");
         return;
@@ -122,8 +123,9 @@ function showRequest() {
 $(".ask-head").addEventListener("change", showRequest);
 showRequest();
 
+const copyLabel = copy.textContent;
+let copied = 0;
 copy.addEventListener("click", async () => {
-  const label = copy.textContent;
   try {
     await navigator.clipboard.writeText(code.textContent);
   } catch {
@@ -132,7 +134,8 @@ copy.addEventListener("click", async () => {
     getSelection()!.removeAllRanges();
   }
   copy.textContent = copy.dataset.done!;
-  setTimeout(() => (copy.textContent = label), 1600);
+  clearTimeout(copied);
+  copied = window.setTimeout(() => (copy.textContent = copyLabel), 1600);
 });
 
 /* ------------------------------------------------------------------ the tour: the six drawings, large, one after the other */
@@ -269,12 +272,14 @@ const ADDRESS = /^[^\s@"'<>,;]{1,64}@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,6
 /** The form, sending to `post`; while sign-up is closed the page has no such address, and its form stays shut. */
 function letterForm(sign: HTMLElement, form: HTMLFormElement, post: string) {
   const mail = $<HTMLInputElement>("#mail", sign);
+  const submit = $<HTMLButtonElement>("[type=submit]", sign);
+  const editions = $<HTMLFieldSetElement>("fieldset", sign);
   const note = $("#mail-note", sign);
 
   function show(state: FormState, focus = true) {
     sign.dataset.state = state;
     mail.readOnly = state === "wait";
-    $<HTMLButtonElement>("[type=submit]", sign).disabled = state === "wait";
+    submit.disabled = editions.disabled = state === "wait";
     put($("#said", sign), state === "wait" ? $(".busy", sign).textContent : "");
     const wrong = state === "empty" || state === "wrong";
     note.textContent = wrong ? note.dataset[state]! : "";
@@ -316,6 +321,7 @@ function letterForm(sign: HTMLElement, form: HTMLFormElement, post: string) {
     if (to === "again") void send();
     if (to === "ready") show("ready");
   });
+  submit.disabled = false;
 }
 const signUp = $("#signup");
 const signUpForm = $<HTMLFormElement>("form", signUp);

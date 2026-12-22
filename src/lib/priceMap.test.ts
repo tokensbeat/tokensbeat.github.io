@@ -158,9 +158,11 @@ describe("the rate a price is charged at", () => {
 
   it("is unknown for a speech or an embedding model without its own: no price rather than a wrong one", () => {
     const names = ["gpt-realtime-2.1", "gpt-realtime-2.1-mini", "gpt-4o-mini-tts", "gpt-transcribe", "qwen3-asr", "qwen3-asr-realtime", "qwen3-embedding-0.6b"];
-    const groups = list(0.3, ...names.map((name) => ({ name, pricing: token(1e-6, 1e-6) })));
-    expect(priced(groups).every(([, price]) => price === null)).toBe(true);
-    expect(priceMaps(groups, en)).toMatchObject({ tokens: [], pieces: [], unpriced: names.length });
+    for (const pricing of [token(1e-6, 1e-6), unit("per_request", 0.1)]) {
+      const groups = list(0.3, ...names.map((name) => ({ name, pricing })));
+      expect(priced(groups).every(([, price]) => price === null)).toBe(true);
+      expect(priceMaps(groups, en)).toMatchObject({ tokens: [], pieces: [], unpriced: names.length });
+    }
   });
 });
 

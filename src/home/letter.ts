@@ -41,6 +41,11 @@ async function send() {
 $("#go")!.addEventListener("click", () => void send());
 $("#again")!.addEventListener("click", () => void send());
 
+// Another mail's link opened in the same tab changes only what is behind the #: the page begins anew with it.
+addEventListener("hashchange", () => {
+  if (location.hash.startsWith("#t=")) location.reload();
+});
+
 // The other language keeps the link's token.
 if (token) $<HTMLAnchorElement>("#other")!.hash = `t=${token}`;
 

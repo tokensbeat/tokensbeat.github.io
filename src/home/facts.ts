@@ -3,8 +3,9 @@
  * them, facts.json holds the last ones committed): the public price list and the two download feeds. None is typed in.
  * homeFacts throws when the page can't be made from them; the build then takes the last answers it could be made from.
  *
- * A model shows once it has a name in models.json, which lists each maker's from cheap to dear. The $5.00 table and the
- * example day name their models; when one leaves the list, the nearest one of the same maker takes its place.
+ * A model shows once it has a name in models.json, which lists each maker's from cheap to dear, and a price the page has
+ * a place for. The $5.00 table and the example day name their models; when one leaves the list, the nearest one of the
+ * same maker takes its place, and in the example day the cheapest of its kind when the maker has none.
  */
 import type { Lang } from "@/i18n";
 import { cheapestFares, readPlaza, usd, type BillingMode, type Fare } from "@/lib/priceMap";
@@ -66,8 +67,19 @@ export const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(0)} MB`;
 export const cents = (c: number) => `$${(c / 100).toFixed(2)}`;
 /** A price as the list has it, at least with cents: "$0.175", "$14.00". */
 export const usdText = (price: number) => `$${usd(price)}`;
+/** A number without the noise of binary fractions, before it is rounded: 14.499999999999998 is 14.5. */
+const exact = (n: number) => Number(n.toPrecision(10));
 /** A film price per second, rounded up to a tenth of a cent. */
-export const filmPrice = (price: number) => `$${(Math.ceil(price * 1000 - 1e-6) / 1000).toFixed(3)}`;
+export const filmPrice = (price: number) => `$${(Math.ceil(exact(price * 1000)) / 1000).toFixed(3)}`;
+/** A film model's price for a size, or undefined where it has none. */
+export const sizePrice = (film: Pick<Fare, "tiers">, size: (typeof FILM_SIZES)[number]) => film.tiers.find((tier) => tier.label === size)?.price;
+
+/** Whether the page has a place for a price: text both ways and not free (the scale has no zero), a picture, film in a size the table shows. */
+function hasPlace(f: Fare): boolean {
+  if (f.mode === "token") return (f.input ?? 0) > 0 && (f.output ?? 0) > 0;
+  if (f.mode === "video") return FILM_SIZES.some((size) => sizePrice(f, size) !== undefined);
+  return f.mode === "image" && f.unit != null;
+}
 
 function must<T>(value: T | null | undefined | false, why: string): T {
   if (value === null || value === undefined || value === false) throw new Error(why);
@@ -84,7 +96,7 @@ export function homeFacts(facts: Facts) {
   const fares = new Map(cheapestFares(must(readPlaza({ groups: facts.groups }), "not a price list")).map((f) => [f.model, f]));
   const models: Model[] = IDS.flatMap((id) => {
     const fare = fares.get(id);
-    return fare && (fare.output != null || fare.unit != null) ? [{ ...fare, name: NAMES[id][0], maker: NAMES[id][1] }] : [];
+    return fare && hasPlace(fare) ? [{ ...fare, name: NAMES[id][0], maker: NAMES[id][1] }] : [];
   });
   const late = models.find((m) => m.peak);
   must(!late, `${late?.name} costs more at some hours, and the page has no words for that`);
@@ -125,7 +137,7 @@ export function homeFacts(facts: Facts) {
     let cost = model.unit ?? 0;
     if ("read" in use) cost = (model.input! * use.read + model.output! * use.written) / 1e6;
     if ("seconds" in use) cost = use.seconds * must(sizePrice(model, "720p"), `${model.name} has no price for 720p`);
-    const spent = Math.floor(cost * 100 + 0.5);
+    const spent = Math.round(exact(cost * 100));
     const before = left;
     left -= spent;
     return { ...use, model: model.name, spent, before, left };
@@ -138,10 +150,10 @@ export function homeFacts(facts: Facts) {
   const usual = starred.map((m) => m.upTo!).sort((a, b) => count(b) - count(a))[0];
 
   const makers = new Map<string, string[]>();
-  for (const m of models) if (m.mode !== "per_request") makers.set(m.maker, [...(makers.get(m.maker) ?? []), m.name]);
+  for (const m of models) makers.set(m.maker, [...(makers.get(m.maker) ?? []), m.name]);
 
-  // What a visitor could write, draw or film with and the page can't show: priced, but without a name here.
-  const unnamed = [...fares.values()].filter((f) => !NAMES[f.model] && ((f.output ?? 0) > 0 || f.mode === "image" || f.mode === "video")).map((f) => f.model);
+  // What a visitor could write, draw or film with and the page can't show: it has no name here.
+  const unnamed = [...fares.values()].filter((f) => !NAMES[f.model] && hasPlace(f)).map((f) => f.model);
 
   return {
     unnamed,
@@ -159,6 +171,3 @@ export function homeFacts(facts: Facts) {
     upTo: starred.length ? { usual, others: starred.filter((m) => m.upTo !== usual).map((m) => ({ name: m.name, upTo: m.upTo! })) } : null,
   };
 }
-
-/** A film model's price for a size, or undefined where it has none. */
-export const sizePrice = (m: Model, size: (typeof FILM_SIZES)[number]) => m.tiers.find((tier) => tier.label === size)?.price;

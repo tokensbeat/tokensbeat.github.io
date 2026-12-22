@@ -105,7 +105,6 @@ async function open({ at, size: [width, height] = [1440, 900], drawn = false, as
   await context.addInitScript(drawn ? withGraphics : withoutGraphics);
   await context.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    asked.push(url.pathname);
     if (url.origin === SITE) return route.fulfill(answer(url.pathname));
     if (url.pathname in API) return route.fulfill({ json: API[/** @type {keyof typeof API} */ (url.pathname)], headers: { "access-control-allow-origin": "*" } });
     wrong.push(`it asks outside: ${url.href}`);
@@ -113,6 +112,11 @@ async function open({ at, size: [width, height] = [1440, 900], drawn = false, as
   });
   const page = await context.newPage();
   page.setDefaultTimeout(30_000);
+  // Every request, whoever answers it: "/assets/x.js", or "POST /x" for what isn't a plain read.
+  page.on("request", (request) => {
+    const { pathname, search } = new URL(request.url());
+    asked.push(`${request.method() === "GET" ? "" : `${request.method()} `}${pathname}${search}`);
+  });
   page.on("pageerror", (error) => wrong.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") wrong.push(message.text());
@@ -241,12 +245,14 @@ async function warm(page) {
 }
 /** Waits until the sky has come to rest. @param {Page} page */
 async function atRest(page) {
-  for (let before = -1; ; ) {
+  let before = -1;
+  for (let i = 0; i < 75; i++) {
     const now = await framesDrawn(page);
     if (now === before) return;
     before = now;
     await page.waitForTimeout(400);
   }
+  assert.fail(`the sky doesn't come to rest: ${before} frames`);
 }
 /** @param {Page} page @param {number} dx @param {number} steps */
 async function drag(page, dx, steps) {
@@ -420,6 +426,9 @@ check("day to night is one fade of 0.9 seconds, none with reduced motion, and qu
   });
   await page.waitForTimeout(2500);
   assert.equal(await theme(), "light");
+  await page.locator(button).dblclick({ delay: 5 });
+  await page.waitForTimeout(2500);
+  assert.equal(await theme(), "light", "two quick clicks count as one");
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.deepEqual(await fades(), []);
   assert.equal(await theme(), "dark");
@@ -448,14 +457,22 @@ check("the file before and after, and the request in both formats, copied", { at
   await page.locator(".turn input").focus();
   await page.keyboard.press("Home");
   assert.equal(await page.locator(".turn").evaluate((turn) => turn instanceof HTMLElement && turn.style.getPropertyValue("--s")), "0%");
-  const code = page.locator("#ask-code");
-  await page.locator("#ask-model").selectOption("glm-5.4");
-  assert.match((await code.textContent()) ?? "", /chat\/completions[\s\S]*"model": "glm-5\.4"/);
+  const code = async () => (await page.locator("#ask-code").textContent()) ?? "";
+  const model = (await page.locator("#ask-model option").last().getAttribute("value")) ?? "";
+  await page.locator("#ask-model").selectOption(model);
+  assert.match(await code(), /v1\/chat\/completions/);
+  assert.ok((await code()).includes(`"model": "${model}"`), await code());
   await page.locator("[name=format][value=anthropic]").check({ force: true });
-  assert.match((await code.textContent()) ?? "", /v1\/messages[\s\S]*anthropic-version[\s\S]*"model": "glm-5\.4"/);
-  await page.locator("#ask-copy").click();
-  await page.waitForFunction((label) => document.querySelector("#ask-copy")?.textContent !== label, "Copy");
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await code.textContent());
+  assert.match(await code(), /v1\/messages[\s\S]*anthropic-version/);
+  assert.ok((await code()).includes(`"model": "${model}"`), await code());
+  const copy = page.locator("#ask-copy");
+  const label = (await copy.textContent()) ?? "";
+  await copy.click();
+  await copy.filter({ hasNotText: new RegExp(`^${label}$`) }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await code());
+  // Copied again while it still says so, it finds back to its own word.
+  await copy.click();
+  await copy.filter({ hasText: new RegExp(`^${label}$`) }).waitFor();
 });
 
 check("the tour goes round, stops for a visitor who steps, and closes with Escape where it was opened", { at: "/" }, async ({ page }) => {
@@ -489,10 +506,25 @@ check("without scripts everything can be read, and nothing that needs them shows
   assert.equal(await page.locator(".scale tbody tr").first().isVisible(), true);
 });
 
-check("the price map on /pricing/ shows the list's prices, and its list opens", { at: "/pricing/" }, async ({ page }) => {
+check("the price map on /pricing/ charges by the rules, and its list opens", { at: "" }, async ({ page }) => {
+  const token = { billing_mode: "token", input_price: 1e-6, output_price: 8e-6 };
+  const models = [
+    { name: "gpt-9", pricing: token },
+    { name: "claude-9", pricing: token, rate_multiplier: 2 },
+    { name: "gpt-9-tts", pricing: token },
+    { name: "gpt-image-9", pricing: { billing_mode: "image", per_request_price: 0.2 } },
+    { name: "wan-9", pricing: { billing_mode: "video", intervals: [{ tier_label: "480p", per_request_price: 0.1 }, { tier_label: "1080p", per_request_price: 0.4 }] } },
+  ];
+  await page.context().route("**/model-plaza/prices", (route) => route.fulfill({ json: { code: 0, data: { groups: [{ id: 1, name: "Chat", rate_multiplier: 0.5, models }] } }, headers: { "access-control-allow-origin": "*" } }));
+  await page.goto(`${SITE}/pricing/`);
   await page.locator(".s1-metro__station").first().waitFor();
   await page.locator("#pricing-map-list summary").click();
-  assert.ok((await page.locator("#pricing-map-list li li:visible").count()) > 10);
+  assert.deepEqual((await page.locator("#pricing-map-list li li:visible").allTextContents()).sort(), [
+    "claude-9, 2.00 / 16.00",
+    "gpt-9, 0.50 / 4.00",
+    "gpt-image-9, 0.20 / image",
+    "wan-9, 0.05 / s, 480p 0.05, 1080p 0.20",
+  ]);
 });
 
 /* ---- the letter */
@@ -511,7 +543,7 @@ if (!LETTER) {
   check("the letter: while sign-up is closed its pages say that the link doesn't work, and send nothing", { at: `/letter/confirm/#t=${TOKEN}` }, async ({ page, asked }) => {
     assert.equal(await page.locator("#slip").getAttribute("data-state"), "old");
     assert.equal(await page.locator("#go").isVisible(), false);
-    assert.ok(!asked.some((file) => file.includes("newsletter")));
+    assert.ok(!asked.some((request) => request.startsWith("POST") || request.includes(TOKEN)), asked.join(" "));
   });
 } else {
   /** Answers for the letter's server. @param {Page} page @param {() => { status?: number; abort?: boolean }} how */
@@ -582,7 +614,7 @@ if (!LETTER) {
       await page.locator("#go").click();
       await at("done");
       assert.deepEqual(posts, [{ to: `POST /${kind}`, body: { t: TOKEN, l: "zh" } }]);
-      assert.ok(!asked.some((file) => file.includes(TOKEN)), "the token is in an address");
+      assert.ok(!asked.some((request) => request.includes(TOKEN)), "the token is in an address");
       for (const [answered, said] of /** @type {const} */ ([[{ status: 410 }, "old"], [{ status: 404 }, "old"], [{ status: 429 }, "fail"], [{ status: 500 }, "fail"], [{ abort: true }, "fail"]])) {
         how = answered;
         await go(`#t=${TOKEN}`);
@@ -592,6 +624,14 @@ if (!LETTER) {
       how = {};
       await page.locator("#again").click();
       await at("done");
+      // Another mail's link in the same tab: the button sends the new one.
+      posts.length = 0;
+      const second = `${TOKEN.slice(1)}y`;
+      await page.evaluate((hash) => (location.hash = hash), `#t=${second}`);
+      await at("ask");
+      await page.locator("#go").click();
+      await at("done");
+      assert.deepEqual(posts, [{ to: `POST /${kind}`, body: { t: second, l: "zh" } }]);
       posts.length = 0;
       for (const cut of ["", "#t=short", `#t=${TOKEN}x`]) {
         await go(cut);

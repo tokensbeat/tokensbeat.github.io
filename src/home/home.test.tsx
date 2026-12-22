@@ -122,7 +122,9 @@ describe("once sign-up is open", () => {
     const { unmount } = render(<open.Home lang="en" facts={F} />);
     const form = document.querySelector<HTMLFormElement>("#signup form")!;
     expect(form).toHaveAttribute("data-post", "https://aha.example/api/public/newsletter");
-    for (const field of form.querySelectorAll("input, button")) expect(field).toBeEnabled();
+    for (const field of form.querySelectorAll("input")) expect(field).toBeEnabled();
+    // Its button waits for the script that sends the form: before that, a press would only load the page again.
+    expect(form.querySelector("button")).toBeDisabled();
     expect(screen.queryByText(sayIn("en")("f-soon"))).toBeNull();
     expect([...document.querySelectorAll(".answer")].map((e) => e.getAttribute("data-for"))).toEqual(["sent", "fail"]);
     unmount();

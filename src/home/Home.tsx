@@ -92,8 +92,7 @@ function Opening({ say, facts, lang }: Part) {
       </div>
       <div className="row title">
         <h1>
-          {say("over")}
-          <strong>{say("big")}</strong>
+          {say("over")} <strong>{say("big")}</strong>
         </h1>
         <div>
           <p>{say("lead", { makers: inWords(facts.makers.size, lang) })}</p>
@@ -557,7 +556,10 @@ function Issue({ say, lang }: Part) {
   );
 }
 
-/** The sign-up. While it is closed its fields can't be used and one line says that it opens soon; page.ts then leaves it alone. */
+/**
+ * The sign-up. While it is closed its fields can't be used and one line says that it opens soon; page.ts then leaves it
+ * alone. The button waits for page.ts, which alone can send the form.
+ */
 function SignUp({ say, lang }: Part) {
   const closed = !LETTER_API;
   return (
@@ -566,7 +568,7 @@ function SignUp({ say, lang }: Part) {
         <label htmlFor="mail">{say("f-mail")}</label>
         <div className="field">
           <input id="mail" type="email" autoComplete="email" inputMode="email" spellCheck="false" aria-describedby="mail-note" disabled={closed} />
-          <button className="pill" type="submit" disabled={closed}>
+          <button className="pill" type="submit" disabled>
             <span className="calm">{say("f-go")}</span>
             <span className="busy">{say("f-wait")}</span>
           </button>

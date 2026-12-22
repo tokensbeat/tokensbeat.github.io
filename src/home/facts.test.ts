@@ -55,7 +55,7 @@ describe("the prices", () => {
   });
 
   it("of film show three decimals, rounded up, never down", () => {
-    expect([0.089574, 0.134361, 0.253793, 0.017915, 0.09, 0.018].map(filmPrice)).toEqual(["$0.090", "$0.135", "$0.254", "$0.018", "$0.090", "$0.018"]);
+    expect([0.089574, 0.134361, 0.253793, 0.017915, 0.09, 0.018, 0.0900000005].map(filmPrice)).toEqual(["$0.090", "$0.135", "$0.254", "$0.018", "$0.090", "$0.018", "$0.091"]);
     for (const m of F.films) for (const tier of m.tiers) expect(Number(filmPrice(tier.price).slice(1))).toBeGreaterThanOrEqual(tier.price);
   });
 
@@ -114,10 +114,31 @@ describe("the example day", () => {
     expect(F.day.find((use) => use.what === "d-picture")!.spent).toBe(10);
   });
 
-  it("goes on with another model when its own leaves the list", () => {
+  it("rounds half a cent up", () => {
+    // $0.145 is 14.499999999999998 cents in binary fractions.
+    const facts = homeFacts(changed((g) => Object.assign(find(g, "nano-banana-3").pricing!, { per_request_price: 0.145, intervals: [] })));
+    expect(facts.day.find((use) => use.what === "d-picture")!.spent).toBe(15);
+  });
+
+  it("goes on with the maker's nearest model when its own leaves the list, else with the cheapest of its kind", () => {
     const day = homeFacts(without("claude-opus-5-5", "nano-banana-3")).day;
     expect(day.find((use) => use.what === "d-letter")!.model).toBe("Claude Sonnet 5.5");
     expect(day.find((use) => use.what === "d-picture")!.model).toBe("GPT Image 2");
+  });
+});
+
+describe("a price the page has no place for", () => {
+  it.each<[string, (groups: ListGroup[]) => unknown, string]>([
+    ["free text", (g) => Object.assign(find(g, "glm-5.4").pricing!, { input_price: 0, output_price: 0 }), "GLM-5.4"],
+    ["text free in one direction", (g) => Object.assign(find(g, "glm-5.4").pricing!, { input_price: 0 }), "GLM-5.4"],
+    ["film without a size", (g) => Object.assign(find(g, "wan3.0-video").pricing!, { intervals: [], per_request_price: 0.1 }), "Wan 3.0"],
+    ["film in other sizes", (g) => Object.assign(find(g, "wan3.0-video").pricing!, { intervals: [{ per_request_price: 0.1, tier_label: "4K" }] }), "Wan 3.0"],
+  ])("is left out everywhere, and nothing else changes: %s", (_, change, gone) => {
+    const facts = homeFacts(changed((g) => void change(g)));
+    const names = (f: typeof F) => [...f.texts, ...f.pictures, ...f.films].map((m) => m.name);
+    expect(names(facts)).toEqual(names(F).filter((name) => name !== gone));
+    expect([...facts.makers.values()].flat()).not.toContain(gone);
+    for (const m of facts.texts) expect(facts.along(m.input)).toBeCloseTo(F.along(m.input), 10);
   });
 });
 

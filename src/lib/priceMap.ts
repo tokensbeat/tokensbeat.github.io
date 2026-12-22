@@ -135,7 +135,7 @@ function rateOf(mode: BillingMode, g: PlazaGroup, m: PlazaModel): number | null 
   if (m.rate_multiplier != null) return m.rate_multiplier;
   if (mode === "video" && g.video_rate_independent) return Math.max(0, g.video_rate_multiplier ?? 1);
   if (mode === "image") return g.image_rate_independent ? (g.image_rate_multiplier ?? 1) : 1;
-  if (mode === "token" && NOT_CHAT.test(m.name)) return null;
+  if (mode !== "video" && NOT_CHAT.test(m.name)) return null;
   return g.rate_multiplier ?? 1;
 }
 

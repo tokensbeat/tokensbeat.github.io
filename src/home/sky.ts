@@ -294,6 +294,13 @@ export function sky(root: HTMLElement, { still, lost }: { still: boolean; lost: 
     gl.uniform1f(points.size, clamp(height / 720, 0.8, 1.12));
     gl.drawArrays(gl.POINTS, 0, stars.real + Math.round((stars.count - stars.real) * part));
   }
+  /** Says where the sky stands, and how far it can be turned in a window of this shape. */
+  function tell() {
+    const { reach } = lie(width, height);
+    root.setAttribute("aria-valuemin", String(Math.round(reach[0])));
+    root.setAttribute("aria-valuemax", String(Math.round(reach[1])));
+    root.setAttribute("aria-valuenow", String(Math.round(turn)));
+  }
   function resize() {
     const box = root.getBoundingClientRect();
     if (!box.width || !box.height) return;
@@ -302,6 +309,7 @@ export function sky(root: HTMLElement, { still, lost }: { still: boolean; lost: 
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
     draw();
+    if (now) tell();
   }
   resize();
   new ResizeObserver(resize).observe(root);
@@ -331,7 +339,7 @@ export function sky(root: HTMLElement, { still, lost }: { still: boolean; lost: 
     goal = null;
     speed = 0;
     draw();
-    root.setAttribute("aria-valuenow", String(Math.round(turn)));
+    tell();
   };
   function move(time: number) {
     const gap = time - last;
@@ -413,13 +421,10 @@ export function sky(root: HTMLElement, { still, lost }: { still: boolean; lost: 
       const scene = await (ready[theme] ??= prepare(theme, image!));
       if (wanted !== theme || gl.isContextLost()) return false;
       now = scene;
-      const { reach } = lie(width, height);
       root.removeAttribute("aria-hidden");
       root.tabIndex = 0;
       root.setAttribute("role", "slider");
       root.setAttribute("aria-label", root.dataset.name ?? "");
-      root.setAttribute("aria-valuemin", String(Math.round(reach[0])));
-      root.setAttribute("aria-valuemax", String(Math.round(reach[1])));
       rest();
       return true;
     },

@@ -22,18 +22,27 @@
     document.dispatchEvent(new CustomEvent("light", { detail: wait }));
     return Promise.race([Promise.all(wait), new Promise((done) => setTimeout(done, 1000))]);
   };
+  /* What was chosen last: a fade begins a moment later, and the next click must not wait for it. */
+  let chosen = read() || now();
   const set = (theme) => {
+    chosen = theme;
     if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(() => turn(theme)).ready.catch(() => {});
     else turn(theme);
   };
+  /* While the page fades, nothing on it can be hit: a click on the button then reaches only the root. */
+  const onButton = (e) => {
+    if (e.target !== root) return e.target.closest?.("#light");
+    const box = document.getElementById("light").getBoundingClientRect();
+    return e.clientX > box.left && e.clientX < box.right && e.clientY > box.top && e.clientY < box.bottom;
+  };
   root.dataset.js = "";
-  root.dataset.theme = read() || now();
+  root.dataset.theme = chosen;
   system.addEventListener("change", () => {
     if (!read()) set(now());
   });
   addEventListener("click", (e) => {
-    if (!e.target.closest?.("#light")) return;
-    const theme = root.dataset.theme === "dark" ? "light" : "dark";
+    if (!onButton(e)) return;
+    const theme = chosen === "dark" ? "light" : "dark";
     try {
       localStorage.setItem(KEY, theme);
     } catch {
