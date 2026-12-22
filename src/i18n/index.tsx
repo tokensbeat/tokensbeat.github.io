@@ -26,7 +26,8 @@ const CONTEXT = /^[a-z][a-z-]*::/;
 /** Keys asked for in Chinese that have no Chinese (tests read it; the page shows the English). */
 export const missingZh = new Set<string>();
 
-function fill(text: string, vars?: Vars): string {
+/** `{name}` places filled from `vars`; a name `vars` lacks stays as it is. */
+export function fill(text: string, vars?: Vars): string {
   if (!vars) return text;
   return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole));
 }
@@ -43,11 +44,6 @@ export function translate(lang: Lang, key: string, vars?: Vars): string {
 /** The BCP 47 tag for <html lang> and hreflang: en or zh-CN. */
 export function tagOf(lang: Lang): string {
   return lang === "zh" ? "zh-CN" : "en";
-}
-
-/** The homepage's path in a language: / or /zh/ (a page's: pagePath in src/content/site.ts). */
-export function pathOf(lang: Lang): string {
-  return lang === "zh" ? "/zh/" : "/";
 }
 
 /** The language of a path: /zh and below are Chinese, the rest English. */

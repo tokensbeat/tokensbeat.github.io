@@ -2,7 +2,7 @@
  * Whose model is it: a model id (and the platform of the group it is served in) to a vendor, for the vendor marks
  * and hues in model lists. The id rules follow the Vue ModelIcon.vue `iconKey`; the platform wins when it names a
  * vendor, so a group's header and its rows agree. As the console's vendor rules (the platform names are plain strings
- * here: the homepage has no API types).
+ * here: this site has no API types).
  */
 export type VendorId =
   | "anthropic" | "openai" | "google" | "qwen" | "deepseek" | "zhipu" | "kimi" | "minimax" | "xai"

@@ -2,15 +2,17 @@
 /**
  * Checks a build (dist/) before it is published: the build for SITE_ORIGIN, calling API_ORIGIN (both https origins
  * without a path, the values the build was given as VITE_HOME_SITE_URL and VITE_HOME_API_ORIGIN).
- *   - the pages the site cannot do without: both homepages, the 404 page, the docs, the legal documents, robots.txt;
+ *   - the files the site cannot do without: both home pages, the 404 page, the docs, the legal documents, the daily
+ *     letter's pages (its mails link to them), robots.txt, and the facts the pages were made from (scripts/facts.mjs:
+ *     the next build falls back on the published ones); no page still has a template's marker;
  *   - no source maps (vite.config.ts build.sourcemap stays false);
  *   - the canonical address is SITE_ORIGIN's;
  *   - every page carries the policy first in its head (src/seo/policy.ts): before any script, with API_ORIGIN in its
  *     connect-src and every inline script of the page allowed by its hash;
  *   - the 404 page has the script that sends old addresses where they live now (src/seo/moved.ts);
- *   - search engines: a build for https://tokensbeat.com is indexable (only the 404 page and the operators'
- *     commitment say noindex; robots.txt names the sitemap); any other origin is a preview: every page says noindex,
- *     and there is no sitemap;
+ *   - search engines: a build for https://tokensbeat.com is indexable (only the 404 page, the operators' commitment and
+ *     the letter's pages say noindex; robots.txt names the sitemap); any other origin is a preview: every page says
+ *     noindex, and there is no sitemap;
  *   - no status.json (the publishing workflow writes it after this check) and no other host's config file;
  *   - no reseller named in any text file (scripts/check-public-text.mjs).
  *
@@ -50,7 +52,10 @@ function files(dir) {
 const all = files(dist);
 const read = (/** @type {string} */ f) => readFileSync(path.join(dist, f), "utf8");
 
-for (const f of ["index.html", "zh/index.html", "404.html", "docs/index.html", "zh/docs/index.html", "legal/terms/index.html", "zh/legal/terms/index.html", "legal/privacy/index.html", "zh/legal/privacy/index.html", "robots.txt"]) {
+/** A page and its Chinese one, as files. */
+const both = (/** @type {string[]} */ ...pages) => pages.flatMap((p) => [`${p}index.html`, `zh/${p}index.html`]);
+const LETTER = both("letter/confirm/", "letter/unsubscribe/");
+for (const f of [...both("", "docs/", "legal/terms/", "legal/privacy/", "legal/admin-compliance/"), ...LETTER, "404.html", "robots.txt", "facts.json"]) {
   if (!existsSync(path.join(dist, f)) || statSync(path.join(dist, f)).size === 0) die(`the build has no ${f}`);
 }
 const map = all.find((f) => f.endsWith(".map"));
@@ -60,6 +65,7 @@ if (!read("index.html").includes(`<link rel="canonical" href="${site}/"`)) die(`
 const html = all.filter((f) => f.endsWith(".html"));
 for (const f of html) {
   const page = read(f);
+  if (/<!--\/?(?:head|light|body)-->/.test(page)) die(`${f} is a template, not a page`);
   const head = page.slice(0, page.indexOf("</head>"));
   const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]+)" \/>/.exec(head);
   if (!policy) die(`${f} carries no policy`);
@@ -78,7 +84,7 @@ if (!read("404.html").includes("var to=")) die("404.html has no redirect script 
 
 const noindex = html.filter((f) => /<meta name="robots" content="[^"]*noindex/.test(read(f)));
 if (site === PRODUCTION) {
-  const want = ["404.html", "legal/admin-compliance/index.html", "zh/legal/admin-compliance/index.html"];
+  const want = ["404.html", ...both("legal/admin-compliance/"), ...LETTER];
   if (noindex.join(" ") !== [...want].sort().join(" ")) die(`an indexable build marks these pages noindex: ${noindex.join(" ")}`);
   if (!/^Sitemap: https:\/\/tokensbeat\.com\/sitemap\.xml$/m.test(read("robots.txt")) || !all.includes("sitemap.xml")) die("robots.txt or sitemap.xml is missing");
 } else {

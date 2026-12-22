@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { App } from "@/App";
 import { assemble, pages } from "@/entry-server";
-import { appPagePath, appPageOfPath, CONTENT_PAGES, DOC_SLUGS, docPath, LEGAL_IDS, legalPath, type ContentPage } from "@/content/routes";
+import { appPagePath, CONTENT_PAGES, DOC_SLUGS, docPath, LEGAL_IDS, legalPath, type ContentPage } from "@/content/routes";
+import { PAGE_IDS } from "@/content/site";
+import FACTS from "@/home/facts.json";
 import { LANGS, missingZh, tagOf } from "@/i18n";
 import { CONTENT_DATA } from "./data";
 import { contentEntries, contentMeta } from "./head";
@@ -16,6 +18,8 @@ import { renderMarkdown } from "./markdown";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const TEMPLATE = readFileSync(path.join(ROOT, "index.html"), "utf8");
 const { articles } = CONTENT_DATA;
+/** Every address of this site a guide or a legal document may link to. */
+const KNOWN = new Set([...PAGE_IDS, ...CONTENT_PAGES].flatMap((p) => LANGS.map((l) => appPagePath(p, l))));
 /** Sections written here after the port (2026-11-02), as "<slug>#<section>": the Vue site never had them. */
 const ADDED_AFTER_PORT = new Set(["agent#phone-tasks", "compatible-apps#mika"]);
 
@@ -24,11 +28,6 @@ describe("the docs, ported from the Vue site", () => {
     expect(articles.map((a) => a.slug)).toEqual([...DOC_SLUGS]);
     expect(docPath("quickstart", "en")).toBe("/docs/");
     expect(docPath("codex", "zh")).toBe("/zh/docs/codex/");
-    expect(appPageOfPath("/docs")).toBe("docs:quickstart");
-    expect(appPageOfPath("/zh/docs/claude-code/")).toBe("docs:claude-code");
-    expect(appPageOfPath("/docs/quickstart/")).toBeNull();
-    expect(appPageOfPath("/legal/privacy/")).toBe("legal:privacy");
-    expect(appPageOfPath("/legal/usage-policy/")).toBeNull();
   });
 
   it("has the sections written here after the port: Phone tasks in the Aha app, and Mika with your own key", () => {
@@ -69,7 +68,7 @@ describe("the docs, ported from the Vue site", () => {
       const to = resolveContentHref(href, lang);
       expect(to, href).not.toBeNull();
       // A link to a section (#id) is its page's address plus the section's anchor (ContentPage gives sections their ids).
-      if (to!.href.startsWith("/")) expect(appPageOfPath(to!.href.split("#")[0]!), `${href} -> ${to!.href}`).not.toBeNull();
+      if (to!.href.startsWith("/")) expect(KNOWN.has(to!.href.split("#")[0]), `${href} -> ${to!.href}`).toBe(true);
       if (to!.href.startsWith("https://console.tokensbeat.com")) expect(new URL(to!.href).searchParams.get("lang"), href).toBe(lang === "zh" ? "zh" : null);
     }
     expect(resolveContentHref("/docs/billing", lang)!.href).toBe(docPath("billing", lang));
@@ -137,14 +136,11 @@ describe("the Markdown of the legal documents", () => {
 });
 
 describe.each(CONTENT_PAGES.flatMap((page) => LANGS.map((lang) => [page, lang] as const)))("%s in %s", (page, lang) => {
-  it("renders one h1 named by the main landmark, the head's language switch to its own address", () => {
+  it("renders one h1 named by the main landmark", () => {
     render(<App lang={lang} page={page} content={CONTENT_DATA} />);
     const h1s = screen.getAllByRole("heading", { level: 1 });
     expect(h1s).toHaveLength(1);
     expect(screen.getByRole("main")).toHaveAttribute("aria-labelledby", h1s[0].id);
-    const group = within(screen.getByRole("banner")).getByRole("group");
-    expect(within(group).getByRole("link", { name: "English" })).toHaveAttribute("href", appPagePath(page, "en"));
-    expect(within(group).getByRole("link", { name: "中文" })).toHaveAttribute("href", appPagePath(page, "zh"));
     expect(document.body.textContent).not.toMatch(/Tokensbeat/);
   });
 
@@ -166,9 +162,9 @@ describe("the content pages' prerender", () => {
   });
 
   it("writes the page id for the client, the language, the guide's title and its sections", () => {
-    const p = pages().find((x) => x.file === "zh/docs/codex/index.html")!;
+    const p = pages(FACTS).find((x) => x.file === "zh/docs/codex/index.html")!;
     const html = assemble(TEMPLATE, { ...p, body: p.render() });
-    expect(html).toContain(`<html lang="${tagOf("zh")}">`);
+    expect(html).toContain(`<html lang="${tagOf("zh")}" data-theme="light">`);
     expect(html).toContain('<div id="root" data-page="docs:codex">');
     expect(html).toContain('<link rel="canonical" href="https://tokensbeat.com/zh/docs/codex/" />');
     expect(html).toContain('<link rel="alternate" hreflang="en" href="https://tokensbeat.com/docs/codex/" />');
@@ -178,7 +174,7 @@ describe("the content pages' prerender", () => {
   });
 
   it("writes a legal document as HTML with its date", () => {
-    const p = pages().find((x) => x.file === "legal/privacy/index.html")!;
+    const p = pages(FACTS).find((x) => x.file === "legal/privacy/index.html")!;
     const html = assemble(TEMPLATE, { ...p, body: p.render() });
     expect(html).toContain('data-page="legal:privacy"');
     expect(html).toContain("<h2>1. Data we collect</h2>");

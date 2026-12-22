@@ -1,8 +1,7 @@
 /**
- * /start/ and /zh/start/: where the head's Get started leads (owner, 2026-11-02). A short title, then two choices side
- * by side (stacked on a phone), each a framed card with its picture, its address, one line of what it is and its one
- * action; the whole card is the link. The console (for building, on the night slab as the homepage's Serve rail is)
- * and Aha (the agent app, on paper). Under them, the docs and pricing for a visitor who is not sure yet.
+ * /start/ and /zh/start/: where invite links lead. A short title, then two choices side by side (stacked on a phone),
+ * each a framed card with its picture, its address, one line of what it is and its one action; the whole card is the
+ * link. The console (for building, on the night slab) and Aha (the agent app, on paper). Under them, the docs and pricing for a visitor who is not sure yet.
  *
  * A visitor who arrived with an invite code (?aff=CODE: a referral link to this page) goes to the console's sign-up
  * with it. The code is read in the browser after hydration (useSyncExternalStore: the prerendered page, and the first
@@ -69,7 +68,7 @@ export function Start() {
             action={t(S.console.go)}
             night
           />
-          <Choice id="aha" icon={MessagesSquare} host={new URL(AHA_URL).host} name={t(S.aha.name)} line={t(S.aha.line)} href={AHA_URL} action={t(C.nav.launchAha)} />
+          <Choice id="aha" icon={MessagesSquare} host={new URL(AHA_URL).host} name={t(S.aha.name)} line={t(S.aha.line)} href={AHA_URL} action={t(S.aha.go)} />
         </ul>
         <p className="h-start__more">
           <span>{t(S.notSure)}</span>

@@ -2,14 +2,14 @@
 # (deploy/singapore: its timer fetches the newest release every five minutes; tokensbeat/tokensbeat.github.io#16):
 #   - on a push to main, and by hand (a run by hand of another branch, or a pull request, builds, checks and packs it,
 #     never publishes it);
-#   - every six hours, to refresh the status page's snapshot (status.json), as the Pages workflow does.
+#   - every six hours, to refresh the home page's prices and the status page's snapshot, as the Pages workflow does.
 # The build job checks (typecheck, lint, tests, the public-text check), builds for SITE_ORIGIN (indexable: the sitemap
-# is written) with the live checks on API_ORIGIN and the status probe off, checks the build (scripts/check-dist.mjs and
-# the built-site tests), probes the status into it and packs it (scripts/release-pack.mjs: home.tar.gz and its
-# sha256). Only the publish job may write: it neither checks out nor installs anything, publishes only while the commit
-# it built is still main's head and its build is newer than the latest release (a re-run of an old run, or a cron run
-# overtaken by a push, never sends the host back), and keeps the newest 20 releases. No secrets; the repository is public, so the host fetches the release without a
-# token.
+# is written) with the live checks on API_ORIGIN and the status probe off, checks the build (scripts/check-dist.mjs, the
+# built-site tests and, but for the six-hourly run, scripts/browser.mjs in the runner's Chrome), probes the status into
+# it and packs it (scripts/release-pack.mjs: home.tar.gz and its sha256). Only the publish job may write: it neither
+# checks out nor installs anything, publishes only while the commit it built is still main's head and its build is newer
+# than the latest release (a re-run of an old run, or a cron run overtaken by a push, never sends the host back), and
+# keeps the newest 20 releases. No secrets; the repository is public, so the host fetches the release without a token.
 name: Release
 
 on:
@@ -64,6 +64,9 @@ jobs:
         run: |
           npm run check:dist
           npx vitest run src/seo/prerender.test.ts
+      - name: Open the build in a browser (every page, day and night, and what a visitor does)
+        if: github.event_name != 'schedule'
+        run: npm run check:browser
       - name: Probe the status into the build (status.json)
         run: node scripts/status-snapshot.mjs --dist dist
       - name: Pack (home.tar.gz and its sha256)

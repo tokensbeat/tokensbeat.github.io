@@ -1,0 +1,537 @@
+/*
+ * The product pages (src/page), in the site's type and colours (frame.css, theme.css): jade for the brand, the status
+ * hues for Live / Beta / Early access / Coming, the makers' own hues for models. Classes are `h-`. Colours only through
+ * tokens. A "night" slab is the night's paper inside a light page (data-theme="dark" on it).
+ */
+
+/* ------------------------------------------------------------------ frame */
+
+/* The page's column, as the home page's rows: paper between two hairlines. */
+#root { flex: 1; width: var(--h-col); margin: 0 auto; background: var(--s1-paper); border: solid var(--s1-rule); border-width: 0 1px; }
+.h-main { position: relative; outline: none; }
+.h-wrap { width: 100%; padding-inline: var(--h-gutter); }
+@media (max-width: 760px) { :root { --h-col: calc(100vw - 24px); --h-gutter: 16px; } }
+
+/* ------------------------------------------------------------------ type */
+
+.h-h1 {
+  font: 400 clamp(2.5rem, 1.7rem + 2.9vw, 4rem)/1.05 var(--s1-font-display); letter-spacing: -0.04em; color: var(--s1-ink);
+  text-wrap: balance; overflow-wrap: break-word;
+}
+.h-h1 em { font-style: normal; color: var(--c-primary-strong); }
+.h-h2 { font: 400 clamp(2rem, 1.6rem + 1.4vw, 3rem)/1.15 var(--s1-font-display); letter-spacing: -0.028em; text-wrap: balance; }
+.h-h3 { font: 400 1.25rem/1.25 var(--s1-font-display); letter-spacing: -0.012em; color: var(--s1-ink); }
+.h-lead { font-size: clamp(16.5px, 15.6px + 0.3vw, 18.5px); line-height: 1.58; color: var(--s1-ink-2); max-width: 40em; text-wrap: pretty; }
+.h-body { font-size: 15.5px; line-height: 1.6; color: var(--s1-ink-2); text-wrap: pretty; }
+.h-small { font-size: 14px; line-height: 1.55; color: var(--s1-ink-2); }
+
+/* The line over a heading: what it is about, as the home page names its chapters, then the status. */
+.h-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; }
+.h-eyebrow > span:first-child { padding: 6px 12px; border-radius: 99px; background: var(--c-primary-tint); font: 450 14px/20px var(--s1-font-sans); }
+
+.h-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
+.h-after { margin-top: 30px; }
+.h-after--row { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+
+/* The kit's buttons as the home page's pills: one colour for what to do first, a quiet one beside it. */
+.s1-btn:is(.s1-btn--go, .s1-btn--plain) {
+  gap: 8px; min-height: 44px; padding: 10px 24px; border: 0; border-radius: 99px; background-color: var(--pill); color: var(--ink);
+  font: 450 14px/1.3 var(--s1-font-sans); box-shadow: none; transition: background-color 0.2s;
+}
+.s1-btn.s1-btn--go { background-color: var(--sky); }
+.s1-btn:is(.s1-btn--go, .s1-btn--plain):hover:not(:disabled) { background-color: var(--lime); color: var(--ink); }
+.s1-btn:is(.s1-btn--go, .s1-btn--plain):active:not(:disabled) { transform: none; }
+.s1-btn:is(.s1-btn--go, .s1-btn--plain):disabled { background-color: var(--pill); color: var(--ink); opacity: 0.7; }
+.s1-btn--sm:is(.s1-btn--go, .s1-btn--plain) { min-height: 32px; padding: 5px 14px; font-size: 13px; }
+.h-btn__icon { width: 16px; height: 16px; flex: none; }
+
+.h-more {
+  display: inline-flex; align-items: center; gap: 7px; width: fit-content; color: var(--s1-ink);
+  font: 450 14px/1.3 var(--s1-font-sans);
+  text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--s1-ink-3); text-underline-offset: 5px;
+}
+.h-more:hover { color: var(--c-primary-strong); text-decoration-color: var(--c-primary); text-decoration-thickness: 2px; }
+.h-more__icon { width: 14px; height: 14px; flex: none; transition: transform 0.15s ease; }
+.h-more:hover .h-more__icon { transform: translateX(2px); }
+
+/* ------------------------------------------------------------------ status chips */
+
+/* Live, Beta, Early access, Coming: the word, the status's hue on its tint, and a shape that says it without colour: a
+   dot (live), a half dot (beta), a ring (early), a dashed ring in a dashed box (coming). */
+.h-chip {
+  display: inline-flex; align-items: center; gap: 7px; flex: none; box-sizing: border-box; padding: 3px 8px 3px 7px;
+  border: 1px solid; border-radius: 2px; vertical-align: middle;
+  font: 450 12px/1.25 var(--s1-font-sans); white-space: nowrap;
+}
+.h-chip--sm { padding: 2px 6px 2px 5px; gap: 6px; }
+.h-chip__dot { width: 7px; height: 7px; flex: none; box-sizing: border-box; border-radius: 50%; background: currentColor; }
+.h-chip--live { color: var(--s1-ok); background: var(--s1-ok-tint); border-color: color-mix(in srgb, var(--s1-ok) 50%, transparent); }
+.h-chip--live .h-chip__dot { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--s1-ok) 24%, transparent); }
+.h-chip--beta { color: var(--s1-warn); background: var(--s1-warn-tint); border-color: color-mix(in srgb, var(--s1-warn) 50%, transparent); }
+.h-chip--beta .h-chip__dot { background: linear-gradient(90deg, currentColor 50%, transparent 50%); border: 1.5px solid currentColor; }
+.h-chip--early { color: var(--s1-info); background: var(--s1-info-tint); border-color: color-mix(in srgb, var(--s1-info) 50%, transparent); }
+.h-chip--early .h-chip__dot { background: transparent; border: 1.5px solid currentColor; }
+.h-chip--coming { color: var(--s1-ink-2); background: transparent; border-style: dashed; border-color: var(--s1-ink-3); }
+.h-chip--coming .h-chip__dot { background: transparent; border: 1.5px dashed currentColor; }
+@media (forced-colors: active) { .h-chip { border-color: CanvasText; } }
+
+/* ------------------------------------------------------------------ the beat */
+
+.h-beat { display: block; width: 100%; height: 40px; overflow: visible; color: var(--s1-ink); }
+.h-beat path { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.h-beat__base { stroke: currentColor; opacity: 0.3; }
+.h-beat__pulse { stroke: var(--c-primary); stroke-width: 2px; stroke-dasharray: 14 86; stroke-dashoffset: 100; opacity: 0; }
+.h-beat.is-animated .h-beat__pulse { opacity: 1; animation: h-beat-run 3.6s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+@keyframes h-beat-run { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .h-beat.is-animated .h-beat__pulse { animation: none; stroke-dasharray: none; opacity: 0.9; }
+}
+
+/* ------------------------------------------------------------------ page hero */
+
+.h-hero { padding-top: clamp(36px, 6vw, 88px); }
+.h-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; }
+@media (min-width: 1024px) {
+  .h-hero__grid.has-visual { grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); gap: 56px; align-items: center; }
+}
+.h-hero__copy { display: grid; justify-items: start; gap: 22px; min-width: 0; }
+.h-hero__copy .h-eyebrow { margin-bottom: 0; }
+.h-hero__copy > .h-actions { margin-top: 6px; }
+.h-hero__note { max-width: 58ch; padding-left: 14px; border-left: 2px solid var(--c-primary); }
+.h-hero__visual { min-width: 0; display: grid; gap: 16px; }
+.h-hero__beat { margin-top: clamp(40px, 6vw, 80px); }
+
+/* ------------------------------------------------------------------ sections */
+
+.h-section { position: relative; padding-block: clamp(64px, 8vw, 112px); }
+/* A band: the second paper, the column's width, a square where its lines meet the column's. */
+.h-band { background: var(--s1-paper-2); border-block: 1px solid var(--s1-rule); }
+.h-band::after { content: ""; position: absolute; pointer-events: none; inset: -6px; background: var(--s1-corners); }
+.h-band > .h-wrap { position: relative; z-index: 1; }
+
+.h-section-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 64px; margin-bottom: clamp(32px, 4vw, 48px); }
+@media (min-width: 900px) {
+  .h-section-head:not(.is-stacked, .is-bare) { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: end; }
+}
+.h-section-head.is-stacked .h-lead { max-width: 62ch; }
+
+/* ------------------------------------------------------------------ cells */
+
+/* A grid of framed cells, hairlines between them, a square at each corner. */
+.h-cells {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--s1-rule); background: var(--c-surface-raised);
+}
+.h-cells::after { content: ""; position: absolute; inset: -6px; pointer-events: none; background: var(--s1-corners); }
+.h-cell {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: clamp(20px, 2.2vw, 28px);
+  box-shadow: -1px 0 0 var(--s1-rule), 0 -1px 0 var(--s1-rule);
+}
+@media (min-width: 640px) {
+  .h-cells[data-cols="2"], .h-cells[data-cols="3"], .h-cells[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) { .h-cells[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .h-cells[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.h-cell__top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 14px; }
+.h-cell__top .h-h3 { min-width: 0; }
+.h-cell__more { margin-top: auto; padding-top: 6px; }
+.h-cell__art { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.h-points { display: grid; gap: 6px; }
+.h-points li { position: relative; padding-left: 20px; font-size: 14.5px; line-height: 1.5; color: var(--s1-ink); }
+.h-points li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 10px; height: 1.5px; background: var(--c-primary); }
+
+/* ------------------------------------------------------------------ lines, steps, not yet */
+
+.h-lines { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 48px; border-top: 1px solid var(--s1-rule-strong); }
+@media (min-width: 768px) { .h-lines:not(.h-lines--one) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.h-lines li {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 14px; align-items: start; padding-block: 16px;
+  border-bottom: 0.5px solid var(--s1-rule); font-size: 15.5px; line-height: 1.55; color: var(--s1-ink);
+}
+.h-lines__icon { width: 18px; height: 18px; margin-top: 2px; color: var(--c-primary-strong); }
+
+.h-notyet {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 40px; margin-top: 28px;
+  padding: 22px clamp(20px, 2.4vw, 30px); border: 1px dashed var(--s1-ink-3);
+}
+@media (min-width: 768px) { .h-notyet { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); } }
+.h-notyet__title { display: grid; justify-items: start; align-content: start; gap: 10px; font: 400 1.35rem/1.15 var(--s1-font-display); }
+.h-notyet ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 32px; }
+@media (min-width: 768px) { .h-notyet ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.h-notyet li { position: relative; padding-left: 20px; font-size: 14.5px; line-height: 1.55; color: var(--s1-ink-2); }
+.h-notyet li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 10px; border-top: 1.5px dashed var(--s1-ink-3); }
+
+/* ------------------------------------------------------------------ night slabs */
+
+.h-night { background: var(--s1-paper-2); color: var(--s1-ink); border: 0.5px solid var(--s1-rule-strong); }
+.h-slab { position: relative; margin: 0; min-width: 0; }
+.h-slab__bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 11px 16px;
+  border-bottom: 0.5px solid var(--s1-rule); font: 450 13px/1.3 var(--s1-font-sans);
+}
+.h-slab__title { color: var(--s1-ink-2); }
+
+/* ------------------------------------------------------------------ rails: support / serve */
+
+.h-rails { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--s1-rule); position: relative; }
+.h-rails::after { content: ""; position: absolute; inset: -6px; pointer-events: none; background: var(--s1-corners); }
+@media (min-width: 768px) { .h-rails { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.h-rail { display: grid; align-content: start; gap: 18px; min-width: 0; padding: clamp(24px, 3.4vw, 44px); background: var(--c-surface-raised); }
+.h-rail--serve { border: 0; }
+.h-rail__tag { display: flex; align-items: center; gap: 10px; font: 450 14px/1.3 var(--s1-font-sans); color: var(--c-primary-strong); }
+.h-rail--serve .h-rail__tag { color: var(--c-primary); }
+.h-rail__tag span { color: var(--s1-ink-3); }
+.h-rail__title { font: 400 clamp(1.6rem, 1.4rem + 0.8vw, 2rem)/1.2 var(--s1-font-display); letter-spacing: -0.022em; }
+.h-rail .h-lines { border-top-width: 0.5px; }
+.h-rail--serve .h-lines__icon { color: var(--c-primary); }
+.h-rail__beat { height: 34px; }
+
+/* ------------------------------------------------------------------ the closing band */
+
+.h-cta { padding-block: clamp(56px, 8vw, 112px); }
+.h-cta__plate {
+  --h-cta-pad: clamp(28px, 5vw, 68px);
+  --h-cta-words: var(--s1-paper);
+  position: relative; padding: var(--h-cta-pad); background: var(--c-primary-strong); color: var(--h-cta-words);
+}
+.h-cta__plate::after { content: ""; position: absolute; inset: -6px; pointer-events: none; background: var(--s1-corners); }
+.h-cta__words { display: grid; justify-items: start; gap: 22px; }
+.h-cta__beat { width: min(420px, 100%); color: var(--s1-paper); }
+.h-cta__beat .h-beat__base { opacity: 0.45; }
+.h-cta__beat .h-beat__pulse { stroke: var(--s1-paper); }
+.h-cta__title { max-width: 20ch; font: 400 clamp(2rem, 1.6rem + 1.4vw, 3rem)/1.15 var(--s1-font-display); letter-spacing: -0.028em; text-wrap: balance; }
+.h-cta__lead { max-width: 56ch; font-size: 17px; line-height: 1.6; }
+.h-cta .h-actions { margin-top: 6px; }
+/*
+ * With a column of its own (a product page's art): the words, then the art under a rule on a phone; from 900 px the
+ * art beside the words behind a column rule, as a broadsheet sets a picture. The art runs to the plate's edges and its
+ * canvas is laid over it, so it never moves the words.
+ */
+.h-cta--aside .h-cta__plate { --h-cta-rule: color-mix(in srgb, var(--h-cta-words) 32%, transparent); display: grid; padding: 0; }
+.h-cta--aside .h-cta__words { container-type: inline-size; padding: var(--h-cta-pad); }
+.h-cta--aside .h-cta__title { max-width: none; }
+.h-cta__aside { position: relative; overflow: hidden; background: var(--c-cta-art-ground); min-height: clamp(210px, 58vw, 320px); border-top: 1px solid var(--h-cta-rule); }
+@media (min-width: 900px) {
+  .h-cta--aside .h-cta__plate { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+  .h-cta__aside { min-height: 0; border-top: 0; border-left: 1px solid var(--h-cta-rule); }
+}
+/* The product pages' art (CtaArt.tsx, a variation of the sharks or the stars per page) in a colour of its own beside
+   the band's words, on a ground of its own (--c-cta-art-ground on .h-cta__aside): bright jade on deep ink-jade by day,
+   mint on deep jade at night, so the two halves read as two colours. */
+.h-cta-art {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  color: var(--c-cta-art); font-family: var(--s1-font-mono); opacity: 0; transition: opacity 0.9s ease;
+}
+.h-cta-art[data-drawn] { opacity: 1; }
+/* A link in the plate's words keeps their colour. */
+.h-cta a:not(.s1-btn):hover { color: inherit; }
+
+/* ------------------------------------------------------------------ get started (/start/) */
+
+/* The title, then the two choices side by side from 768 px: framed cards, the console on the night slab, Aha on paper;
+   the whole card is its link. */
+.h-start { padding-bottom: clamp(24px, 4vw, 48px); }
+.h-start__in { display: grid; gap: clamp(34px, 4.4vw, 56px); }
+.h-start__head { display: grid; justify-items: start; gap: 20px; }
+.h-start__head .h-eyebrow { margin-bottom: 0; }
+.h-start__title { font-size: clamp(2.5rem, 1.4rem + 3.2vw, 4.4rem); }
+.h-start__choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+@media (min-width: 768px) { .h-start__choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }
+.h-start__choice {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: 12px;
+  min-width: 0; padding: clamp(24px, 3.2vw, 44px); border: 0.5px solid var(--s1-rule-strong); background: var(--c-surface-raised);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.h-start__choice.h-night { background: color-mix(in srgb, var(--c-primary) 7%, var(--s1-paper-2)); }
+.h-start__choice::after { content: ""; position: absolute; inset: -6px; pointer-events: none; background: var(--s1-corners); }
+.h-start__choice:hover { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface-raised)); }
+.h-start__choice.h-night:hover { background: color-mix(in srgb, var(--c-primary) 11%, var(--s1-paper-2)); }
+.h-start__choice:has(.h-start__go:focus-visible) { outline: 2px solid var(--c-primary); outline-offset: 4px; }
+.h-start__icon {
+  display: grid; place-items: center; width: 52px; height: 52px; box-sizing: border-box; margin-bottom: 8px;
+  border: 0.5px solid color-mix(in srgb, var(--c-primary) 45%, transparent); background: var(--c-primary-tint); color: var(--c-primary-strong);
+}
+.h-start__choice.h-night .h-start__icon { color: var(--c-primary); }
+.h-start__icon svg { width: 24px; height: 24px; stroke-width: 1.5; }
+.h-start__host { font: 450 14px/1.3 var(--s1-font-sans); color: var(--s1-ink-2); overflow-wrap: anywhere; }
+.h-start__name { font: 400 clamp(1.75rem, 1.45rem + 1vw, 2.25rem)/1.15 var(--s1-font-display); letter-spacing: -0.022em; color: var(--s1-ink); text-wrap: balance; }
+.h-start__line { max-width: 32em; font-size: 16.5px; line-height: 1.55; color: var(--s1-ink-2); text-wrap: pretty; }
+.h-start__go { margin-top: 14px; }
+/* The button's box stretched over the card makes the card the link. A press must not move the button (its transform
+   would shrink the stretched box under the pointer, and the click would miss the link). */
+.h-start__go::after { content: ""; position: absolute; inset: 0; }
+.h-start__go:active:not(:disabled) { transform: none; }
+.h-start__go:focus-visible { outline: none; }
+.h-start__more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; font-size: 15px; color: var(--s1-ink-2); }
+
+/* ------------------------------------------------------------------ 404 */
+
+.h-404 { padding-bottom: clamp(48px, 9vw, 120px); }
+.h-404__in { display: grid; justify-items: start; gap: 18px; }
+.h-404 .h-h1 > span, .h-404 .h-h1 > em { display: block; }
+
+/* ------------------------------------------------------------------ figures (src/page/figures.tsx) */
+
+/* A screenshot as a paper sets a photograph (after s1lin.tokensbeat.com's TokensBeat feature): a hairline browser frame
+   on an offset plate, the credit at the right under it, then the caption with its number. The plate is the ink at a
+   whisper, so it shows on the paper and on a band's second paper alike. */
+.h-fig { --h-fig-plate: 12px; display: grid; gap: 0; min-width: 0; margin: 0; }
+.h-fig__frame {
+  position: relative; min-width: 0; border: 0.5px solid var(--s1-rule-strong); background: var(--s1-paper);
+  box-shadow: 0 1px 0 var(--s1-rule), var(--h-fig-plate) var(--h-fig-plate) 0 -1px color-mix(in srgb, var(--s1-ink) 7%, transparent);
+}
+.h-fig__bar {
+  display: flex; align-items: center; gap: 10px; height: 28px; padding-inline: 10px; overflow: hidden;
+  border-bottom: 0.5px solid var(--s1-rule-strong); color: var(--s1-ink-2);
+  font: 400 12px/1 var(--s1-font-sans); white-space: nowrap;
+}
+.h-fig__dots { width: 26px; height: 6px; flex: none; background: radial-gradient(circle 3px at 3px 3px, var(--s1-ink-3) 98%, transparent) 0 0 / 10px 6px repeat-x; }
+.h-fig__host { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The capture's shape is kept before it arrives (1600 x 1000), on the second paper. */
+.h-fig__view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--s1-paper-2); }
+.h-fig__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The reader's theme picks the capture; the other one is not displayed, so the browser never fetches it (both lazy). */
+.h-fig__img--dark { display: none; }
+:root[data-theme="dark"] .h-fig__img--light { display: none; }
+:root[data-theme="dark"] .h-fig__img--dark { display: block; }
+
+/* The credit at the right edge under the plate, as a press photo's; the caption under it, its number in jade. */
+.h-fig__cap { display: grid; gap: 6px; margin-top: calc(var(--h-fig-plate) + 8px); }
+.h-fig__credit {
+  justify-self: end; max-width: 100%; color: var(--s1-ink-2); text-align: right; text-wrap: balance;
+  font: 450 12px/1.4 var(--s1-font-sans);
+}
+.h-fig__credit-part { white-space: nowrap; }
+.h-fig__text { max-width: 62ch; font-size: 14px; line-height: 1.5; color: var(--s1-ink-2); text-wrap: pretty; }
+.h-fig__no { margin-right: 10px; color: var(--c-primary-strong); font: 450 13px/1 var(--s1-font-sans); }
+@media (max-width: 639px) { .h-fig { --h-fig-plate: 8px; } }
+
+/* What is not open yet: the frame dashed, the view hatched, no picture; a ring and the words in the middle. */
+.h-fig__frame.is-pending { border-style: dashed; border-color: var(--s1-ink-3); box-shadow: none; background: transparent; }
+.h-fig__frame.is-pending .h-fig__bar { border-bottom-style: dashed; border-bottom-color: var(--s1-ink-3); }
+.h-fig__frame.is-pending .h-fig__view {
+  display: grid; place-items: center; background: repeating-linear-gradient(-45deg, transparent 0 9px, color-mix(in srgb, var(--s1-ink) 9%, transparent) 9px 10px);
+}
+.h-fig__pending {
+  display: grid; justify-items: center; gap: 8px; padding: 12px 16px; background: var(--s1-paper); text-align: center;
+  border: 0.5px dashed var(--s1-ink-3);
+}
+.h-fig__pending-ring { width: 18px; height: 18px; border: 1.5px dashed var(--s1-ink-2); border-radius: 50%; }
+.h-fig__pending-label { font: 450 13px/1.3 var(--s1-font-sans); color: var(--s1-ink); }
+.h-fig__pending-note { max-width: 24ch; font-size: 13px; line-height: 1.4; color: var(--s1-ink-2); }
+
+/* A figure beside its section's points: from 1024 px the picture takes the wider column, at the left or (flip) the
+   right; the points are numbered under a rule in the ink, as a feature's list runs beside its picture. */
+.h-spread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 64px; align-items: start; }
+@media (min-width: 1024px) {
+  .h-spread { grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); }
+  .h-spread--flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr); }
+  .h-spread--flip > .h-fig { order: 2; }
+}
+.h-spread__copy { display: grid; align-content: start; gap: 26px; min-width: 0; }
+.h-spread__points { border-top: 1px solid var(--s1-ink); }
+.h-spread__points li {
+  display: grid; grid-template-columns: 2.6em minmax(0, 1fr); column-gap: 6px; row-gap: 6px; padding-block: 16px 18px;
+  border-bottom: 0.5px solid var(--s1-rule-strong);
+}
+.h-spread__n { grid-row: span 2; padding-top: 6px; font: 500 11px/1.3 var(--s1-font-mono); letter-spacing: 0.1em; color: var(--c-primary-strong); }
+.h-spread__title { font: 400 1.25rem/1.25 var(--s1-font-display); letter-spacing: -0.012em; color: var(--s1-ink); }
+.h-spread__points .h-body { grid-column: 2; }
+/* A point that is a sentence alone, in the ink, a step larger. */
+.h-spread__line { grid-column: 2; font-size: 16.5px; line-height: 1.5; color: var(--s1-ink); text-wrap: pretty; }
+.h-spread__points li:has(> .h-spread__line) .h-spread__n { grid-row: auto; padding-top: 4px; }
+
+/* Aha's apps as a page of a paper. A rule in the ink over the page; the lead story across it, its picture at the left
+   and its words beside it in a larger hand, the first letter dropped; under it the others two by two, a column rule
+   between the two, a hairline under each row. One column on a phone, each story its picture then its words. */
+.h-stories { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--s1-ink); }
+.h-story { display: grid; align-content: start; gap: 22px; min-width: 0; padding-block: 30px 34px; border-bottom: 0.5px solid var(--s1-rule-strong); }
+.h-story__words { display: grid; justify-items: start; align-content: start; gap: 10px; min-width: 0; }
+.h-story__title { font: 400 clamp(1.5rem, 1.35rem + 0.6vw, 1.85rem)/1.2 var(--s1-font-display); letter-spacing: -0.022em; color: var(--s1-ink); }
+.h-story__body { max-width: 52ch; font-size: 15.5px; line-height: 1.6; color: var(--s1-ink-2); text-wrap: pretty; }
+.h-story__words .h-more { margin-top: 6px; }
+.h-story--lead .h-story__title { font-size: clamp(2rem, 1.6rem + 1.4vw, 3rem); line-height: 1.1; }
+.h-story--lead .h-story__body { font: 400 clamp(1.1rem, 1rem + 0.35vw, 1.25rem)/1.45 var(--s1-font-display); color: var(--s1-ink); }
+@media (min-width: 900px) {
+  .h-stories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .h-story--lead { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 52px; padding-block: 36px 40px; }
+  .h-story--lead .h-story__words { padding-top: 34px; }
+  .h-story:not(.h-story--lead):nth-child(even) { padding-right: 36px; box-shadow: inset -0.5px 0 0 var(--s1-rule-strong); }
+  .h-story:not(.h-story--lead):nth-child(odd) { padding-left: 36px; }
+}
+
+/* ------------------------------------------------------------------ product pages */
+
+/* Aha's tiles (the Aha page's picture). */
+.h-tiles__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 480px) { .h-tiles__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.h-tiles__grid li {
+  display: grid; align-content: start; gap: 14px; min-height: 120px; padding: 18px;
+  box-shadow: inset -0.5px 0 0 var(--s1-rule), inset 0 -0.5px 0 var(--s1-rule); font-size: 14.5px; font-weight: 550; line-height: 1.35;
+}
+.h-tiles__icon { width: 22px; height: 22px; color: var(--c-primary); }
+
+/* The base URL with Copy (AI models). */
+.h-endpoint {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 10px 10px 16px;
+  border: 0.5px solid var(--s1-rule-strong); background: var(--c-surface-raised);
+}
+.h-endpoint__label { font: 450 13px/1.3 var(--s1-font-sans); color: var(--s1-ink-2); }
+.h-endpoint__url { min-width: 0; margin-right: auto; font: 600 14px/1.4 var(--s1-font-mono); color: var(--c-primary-strong); overflow-wrap: anywhere; }
+
+/* The code examples (AI models): the kit's tabs on a night slab. */
+.h-snippets .s1-tabs__list { padding-inline: 6px; border-bottom-width: 0.5px; border-bottom-color: var(--s1-rule); }
+.h-snippets .s1-tabs__tab[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--c-primary); }
+.h-snippets .s1-tabs__panel { padding-top: 0; }
+.h-snippets__file {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 0 18px;
+  font: 400 12px/1.4 var(--s1-font-mono); color: var(--s1-ink-2);
+}
+.h-snippets pre { margin: 0; padding: 12px 0 14px; overflow-x: auto; scrollbar-width: thin; color-scheme: dark; font: 400 13px/1.75 var(--s1-font-mono); color: var(--s1-ink); }
+.h-snippets pre:focus-visible { outline: 2px solid var(--c-primary); outline-offset: -3px; }
+.h-snippets pre code { display: block; width: max-content; min-width: 100%; }
+.h-snippets__line { display: block; padding-inline: 18px; white-space: pre; }
+.h-snippets__line.is-key { background: color-mix(in srgb, var(--c-primary) 14%, transparent); box-shadow: inset 2px 0 0 var(--c-primary); }
+.h-snippets mark { background: none; color: var(--c-primary); font-weight: 600; }
+.h-snippets__note { padding: 12px 18px 16px; border-top: 0.5px dashed var(--s1-rule-strong); font-size: 13.5px; line-height: 1.55; color: var(--s1-ink-2); }
+@media (max-width: 479px) { .h-snippets pre { font-size: 12px; } .h-snippets__line { padding-inline: 14px; } }
+
+/* The API styles (AI models). */
+.h-apis { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--s1-rule); background: var(--c-surface-raised); }
+.h-apis::after { content: ""; position: absolute; inset: -6px; pointer-events: none; background: var(--s1-corners); }
+@media (min-width: 640px) { .h-apis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .h-apis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.h-apis li { display: grid; gap: 8px; min-width: 0; padding: 22px 24px; box-shadow: -1px 0 0 var(--s1-rule), 0 -1px 0 var(--s1-rule); }
+.h-apis__name { font: 400 1.45rem/1.15 var(--s1-font-display); }
+.h-apis code { font: 500 13px/1.4 var(--s1-font-mono); color: var(--c-primary-strong); overflow-wrap: anywhere; }
+/* Proper names (cURL, Node.js) keep their case. */
+.h-snippets .s1-tabs__tab { text-transform: none; letter-spacing: 0.02em; font-size: 12.5px; }
+
+/* ------------------------------------------------------------------ pricing, help, status */
+
+.h-visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* The table of price units: framed; under 768 px each row is a card, cells labelled. */
+.h-table {
+  position: relative; width: 100%; border-collapse: collapse; border: 0.5px solid var(--s1-rule-strong); background: var(--c-surface-raised);
+  font-size: 15px; line-height: 1.5;
+}
+.h-table th, .h-table td { padding: 15px 22px; text-align: left; vertical-align: top; border-bottom: 0.5px solid var(--s1-rule); }
+.h-table thead th {
+  background: var(--s1-paper-2); border-bottom: 1px solid var(--s1-rule-strong); color: var(--s1-ink-2);
+  font: 450 13px/1.3 var(--s1-font-sans);
+}
+.h-table tbody th { font-weight: 600; color: var(--s1-ink); }
+.h-table td { color: var(--s1-ink-2); }
+.h-table--price th[scope="row"] { width: 24%; }
+.h-table--price td:last-child { width: 16%; }
+@media (max-width: 767px) {
+  .h-table, .h-table tbody, .h-table tr, .h-table th, .h-table td { display: block; width: auto !important; }
+  .h-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .h-table tr { padding: 14px 18px; border-bottom: 0.5px solid var(--s1-rule); }
+  .h-table th, .h-table td { padding: 0; border: 0; }
+  .h-table td { margin-top: 8px; }
+  .h-table td[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: 3px; color: var(--s1-ink-2);
+    font: 450 13px/1.3 var(--s1-font-sans);
+  }
+}
+
+/* A ticket's way (the help page's picture). */
+.h-flow__list { padding: 10px 20px 4px; }
+.h-flow__list li { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 14px; padding-block: 14px; font-size: 14.5px; line-height: 1.5; }
+.h-flow__list li:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: 34px; bottom: -8px; border-left: 1px dashed var(--s1-rule-strong); }
+.h-flow__dot { width: 12px; height: 12px; margin-top: 5px; border: 2px solid var(--c-primary); border-radius: 50%; box-sizing: border-box; }
+.h-flow__beat { padding: 0 20px 16px; height: 48px; }
+
+/* The guides (help). */
+.h-guides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+@media (min-width: 640px) { .h-guides { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .h-guides { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.h-guides__group { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.h-guides__head { font: 450 14px/1.3 var(--s1-font-sans); color: var(--c-primary-strong); }
+.h-guides__group ul { border-top: 1px solid var(--s1-rule-strong); }
+.h-guides__link {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px;
+  border-bottom: 0.5px solid var(--s1-rule); text-decoration: none; color: var(--s1-ink); font-size: 15.5px; font-weight: 550;
+}
+.h-guides__link:hover { color: var(--c-primary-strong); }
+.h-guides__arrow { width: 15px; height: 15px; flex: none; color: var(--s1-ink-3); }
+.h-guides__link:hover .h-guides__arrow { color: var(--c-primary); }
+
+/* One balance (the pricing page's picture). */
+.h-balance__body { display: grid; gap: 16px; padding: 20px 20px 24px; }
+.h-balance__figure { font: 400 clamp(4rem, 2.6rem + 4vw, 6.5rem)/0.9 var(--s1-font-display); color: var(--c-money); }
+.h-balance__figure span { color: var(--s1-ink-2); }
+.h-balance__body ul { display: grid; gap: 4px; }
+.h-balance__body li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px; font-size: 14px; }
+.h-balance__beat { height: 22px; }
+.h-paused {
+  margin-top: 20px; padding: 10px 14px; border-left: 3px solid var(--s1-warn); background: var(--s1-warn-tint);
+  font-size: 14.5px; color: var(--s1-ink);
+}
+
+/* The status board: a night slab, each part with its state in words, a shape and its hue. */
+.h-status-section { padding-top: clamp(40px, 5vw, 64px); }
+.h-status { padding: clamp(18px, 3vw, 34px); }
+.h-status__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.h-status__title { font: 400 clamp(1.8rem, 1.4rem + 1.2vw, 2.5rem)/1.05 var(--s1-font-display); }
+.h-status__overall { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.h-status__dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--s1-ink-3); }
+.h-status__overall.is-ok .h-status__dot { background: var(--s1-ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--s1-ok) 22%, transparent); }
+.h-status__overall.is-problem .h-status__dot { background: var(--s1-bad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--s1-bad) 22%, transparent); }
+.h-status__overall.is-unknown .h-status__dot { background: var(--s1-warn); }
+.h-status__beat { margin-block: 14px 6px; height: 36px; }
+.h-status__row {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 32px; align-items: start; padding-block: 18px;
+  border-top: 0.5px solid var(--s1-rule);
+}
+@media (min-width: 768px) { .h-status__row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.h-status__name { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 14px; align-items: start; }
+.h-status__name h3 { font: 400 1.4rem/1.15 var(--s1-font-display); }
+.h-status__name p { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--s1-ink-2); }
+.h-status__state-dot { width: 12px; height: 12px; margin-top: 7px; box-sizing: border-box; border-radius: 50%; background: var(--s1-ink-3); }
+.h-status__state-dot.is-operational { background: var(--s1-ok); }
+.h-status__state-dot.is-problem { background: var(--s1-bad); }
+.h-status__state-dot.is-unknown { background: var(--s1-warn); }
+.h-status__state-dot.is-checking { background: transparent; border: 2px solid var(--s1-ink-3); }
+.h-status__state-dot.is-unchecked { background: transparent; border: 1.5px dashed var(--s1-ink-2); }
+.h-status__state { display: grid; justify-items: start; gap: 6px; }
+@media (max-width: 767px) { .h-status__state { padding-left: 28px; } }
+.h-status__label {
+  padding: 3px 9px; border: 1px solid var(--s1-rule-strong); border-radius: 2px; color: var(--s1-ink);
+  font: 450 13px/1.3 var(--s1-font-sans);
+}
+.h-status__label.is-operational { color: var(--s1-ok); background: var(--s1-ok-tint); border-color: color-mix(in srgb, var(--s1-ok) 50%, transparent); }
+.h-status__label.is-problem { color: var(--s1-bad); background: var(--s1-bad-tint); border-color: color-mix(in srgb, var(--s1-bad) 50%, transparent); }
+.h-status__label.is-unknown { color: var(--s1-warn); background: var(--s1-warn-tint); border-color: color-mix(in srgb, var(--s1-warn) 50%, transparent); }
+.h-status__label.is-unchecked { border-style: dashed; color: var(--s1-ink-2); }
+.h-status__source { font-size: 13.5px; line-height: 1.5; color: var(--s1-ink-2); }
+
+/* ------------------------------------------------------------------ the price map (/pricing/, page/PriceMap.tsx) */
+
+/* The @s1lin MetroMaps: by the token (zones, interchanges), then by the piece; ghost lines while the prices come. */
+/* On a phone the map runs down the page and the names and prices stand in one column across the fare zones: a zone's
+   dashed edge would strike through a price, which then reads as an old one (2026-11-03). There the shading alone marks
+   the zones. */
+.h-pricemap__map[data-layout="down"] .s1-metro__zone-edge { display: none; }
+/* There a zone's name runs up its band, placed by the kit's width estimate, which leaves out letter-spacing: spaced,
+   "ZONE 1 · UNDER $0.50" overran its band and lost its last characters (2026-11-03). Unspaced, as in Chinese. */
+.h-pricemap__map[data-layout="down"] .s1-metro__zone-name { letter-spacing: 0; }
+.h-pricemap__map { margin-top: 4px; }
+.h-pricemap__map .s1-metro__caption { font-size: 14px; }
+.h-pricemap__map .s1-empty { min-height: 360px; align-content: center; }
+.h-pricemap__more { margin: 16px 0 0; }
+.h-pricemap__piece { margin-top: clamp(36px, 5vw, 56px); }
+.h-pricemap__lede { margin: 6px 0 0; max-width: 62ch; }
+.h-pricemap__piece .h-pricemap__map { margin-top: 18px; }
+/* The same prices as a list, with every size: a line a family. */
+.h-pricemap__list { margin-top: clamp(28px, 4vw, 44px); border-block: 1px solid var(--s1-rule); font-size: 14px; line-height: 1.6; }
+.h-pricemap__list > summary { padding: 14px 0; font-weight: 450; cursor: pointer; }
+.h-pricemap__list > p { margin-top: 10px; color: var(--s1-ink-2); }
+.h-pricemap__list > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 18px 32px; padding: 12px 0 24px; }
+.h-pricemap__list ul ul { color: var(--s1-ink-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

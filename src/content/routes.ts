@@ -1,16 +1,17 @@
 /**
- * Every address the site prerenders, beyond its twelve pages (./site.ts): the docs and the legal documents that
+ * Every address the site prerenders, beyond its own pages (./site.ts): the docs and the legal documents that
  * tokensbeat.com has always had at /docs and /legal/<id> (the Vue site's DocsView and LegalDocumentView), now pages of
- * this site in English and Chinese:
+ * this site in English and Chinese, and the daily letter's two small pages:
  *   /docs/                    the quickstart (the Vue site's /docs)      /zh/docs/
  *   /docs/<slug>/             every other guide                          /zh/docs/<slug>/
  *   /legal/<id>/              terms, privacy, admin-compliance           /zh/legal/<id>/
+ *   /letter/<id>/             confirm, unsubscribe                       /zh/letter/<id>/
  * The words live in src/docs/data.ts, loaded only by the pages that show them (src/main.tsx); this module is the light
- * part every page needs (addresses and the head's links). An "app page" is one of the twelve, a content page
- * ("docs:<slug>", "legal:<id>") or the 404 page; the client learns which from the root's data-page.
+ * part every page needs (addresses). An "app page" is one of the site's own, a content page ("docs:<slug>",
+ * "legal:<id>"), one of the letter's ("letter:<id>") or the 404 page; the client learns which from the root's data-page.
  */
 import type { Lang } from "@/i18n";
-import { pageOfPath, pagePath, type PageId } from "./site";
+import { pagePath, type PageId } from "./site";
 
 /** The guides, in the docs' order (src/docs/data.ts DOC_ARTICLES must list exactly these, in this order). */
 export const DOC_SLUGS = [
@@ -41,8 +42,13 @@ export const LEGAL_IDS = ["terms", "privacy", "admin-compliance"] as const;
 export type LegalId = (typeof LEGAL_IDS)[number];
 export const LEGAL_UNLISTED: readonly LegalId[] = ["admin-compliance"];
 
+/** The daily letter's two small pages, where its mails' links lead (src/home/Letter.tsx): noindex, not in the sitemap. */
+export const LETTER_IDS = ["confirm", "unsubscribe"] as const;
+export type LetterId = (typeof LETTER_IDS)[number];
+
 export type ContentPage = `docs:${DocSlug}` | `legal:${LegalId}`;
-export type AppPage = PageId | ContentPage | "404";
+export type LetterPage = `letter:${LetterId}`;
+export type AppPage = PageId | ContentPage | LetterPage | "404";
 
 export const CONTENT_PAGES: readonly ContentPage[] = [
   ...DOC_SLUGS.map((s) => `docs:${s}` as const),
@@ -70,16 +76,6 @@ export function appPagePath(page: AppPage, lang: Lang): string {
   if (page === "404") return pagePath("home", lang);
   if (page.startsWith("docs:")) return docPath(page.slice(5) as DocSlug, lang);
   if (page.startsWith("legal:")) return legalPath(page.slice(6) as LegalId, lang);
+  if (page.startsWith("letter:")) return `${prefix(lang)}/letter/${page.slice(7)}/`;
   return pagePath(page as PageId, lang);
-}
-
-/** The app page an address shows (the dev server, which has no data-page), or null. */
-export function appPageOfPath(pathname: string): AppPage | null {
-  const rest = pathname.replace(/^\/zh(?=\/|$)/, "").replace(/^\/+|\/+$/g, "");
-  if (rest === "docs") return `docs:${DOCS_HOME}`;
-  const doc = /^docs\/([a-z0-9-]+)$/.exec(rest)?.[1];
-  if (doc && doc !== DOCS_HOME && (DOC_SLUGS as readonly string[]).includes(doc)) return `docs:${doc as DocSlug}`;
-  const legal = /^legal\/([a-z0-9-]+)$/.exec(rest)?.[1];
-  if (legal && (LEGAL_IDS as readonly string[]).includes(legal)) return `legal:${legal as LegalId}`;
-  return pageOfPath(pathname);
 }

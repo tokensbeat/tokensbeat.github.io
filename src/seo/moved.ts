@@ -11,7 +11,8 @@
  *     their `redirect` (never a provider code or token);
  *   - the admin is admin.tokensbeat.com, same path (the React admin maps old /admin/... paths itself), and the admin's
  *     own sign-in (/login?redirect=/admin/...) its /login;
- *   - a consultant's earnings (/consult/earnings) are Aha's consulting desk.
+ *   - a consultant's earnings (/consult/earnings) are Aha's consulting desk;
+ *   - six pages this site had itself (GONE) lead to the home page.
  * The Vue app's custom pages (/custom/<id>) and its setup wizard (/setup) have no page anywhere since the Vue app's own
  * host, vue.tokensbeat.com, was retired (2026-11-16): they stay a 404 here, and a sign-in for one is the console's.
  * api.tokensbeat.com sends every browser path here (the backend's server.ui_redirect_origin), so its old links land
@@ -111,6 +112,9 @@ export const LEGACY_AUTH_PATHS = [
   "/auth/oidc/callback",
 ] as const;
 
+/** Pages this site had until 2026-12, each in both languages: the home page in the language asked for. */
+const GONE = ["agents", "build", "database", "storage", "supabase", "workspace"];
+
 /** The tables for this site: `sitePaths` are its own pages' addresses ("/", "/zh/docs/codex/"…). */
 export function movedTables(sitePaths: readonly string[]): MovedTables {
   const exact: Record<string, MovedRule> = { ...CONSOLE_PAGES };
@@ -121,6 +125,10 @@ export function movedTables(sitePaths: readonly string[]): MovedTables {
   exact["/home"] = ["site", "/", "q"];
   exact["/docs/quickstart"] = ["site", "/docs/", "q"];
   exact["/zh/docs/quickstart"] = ["site", "/zh/docs/", "q"];
+  for (const slug of GONE) {
+    exact[`/${slug}`] = ["site", "/", "n"];
+    exact[`/zh/${slug}`] = ["site", "/zh/", "n"];
+  }
   const site: Record<string, string> = {};
   for (const p of sitePaths) site[p.length > 1 ? p.replace(/\/$/, "").toLowerCase() : p] = p;
   return {

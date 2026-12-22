@@ -1,40 +1,17 @@
 /*
- * Chinese typography (the pages under /zh/ are lang="zh-CN"; the 404 page has Chinese lines in an English page), as
- * the console's: mono caps labels are tracked for Latin letters; in Chinese, tracking pulls
- * characters apart, uppercase does nothing and at 10–11 px the strokes blur. So in Chinese: no tracking anywhere,
- * small labels at least 12 px, the display serif falls back to a Chinese serif, and no italics (Chinese has none: the
- * browser would slant the characters). `:lang(zh)` on the element itself matches what it inherits too.
+ * Chinese typography in what React renders (the pages under /zh/ are lang="zh-CN"; the 404 page has Chinese lines in an
+ * English page). Tracking set for Latin letters pulls characters apart or into each other, so there is none; Chinese has
+ * no italics (the browser would slant the characters). `:lang(zh)` on the element itself matches what it inherits too.
  */
-body:lang(zh),
-body:lang(zh) * {
+#root:lang(zh),
+#root :lang(zh) {
   letter-spacing: 0 !important;
 }
-:is(
-    .h-eyebrow, .h-chip, .h-head__link, .h-more, .h-slab__bar, .h-group__title span, .h-rail__tag, .h-foot__head, .h-foot__meta,
-    .h-steps__n, .h-table thead th, .h-table__group th, .h-guides__head, .h-endpoint__label, .h-status__label, .s1-tabs__tab, .h-fig__credit,
-    .h-fig__no, .h-fig__pending-label, .j__bar, .j__stop
-  ):lang(zh) {
-  font-size: 12px;
-}
-.h-table td[data-label]:lang(zh)::before { font-size: 12px; }
-.s1-btn:lang(zh) { font-family: var(--s1-font-sans); font-size: 13px; font-weight: 600; }
-:is(
-    .h-h1, .h-h2, .h-h3, .h-faq__q, .h-cta__title, .h-rail__title, .h-notyet__title, .h-apis__name, .h-status__title, .h-story__title,
-    .h-story--lead .h-story__body, .h-spread__title, .h-h1 *, .j__note i
-  ):lang(zh) {
-  font-family: var(--s1-font-display), "Songti SC", "Noto Serif SC", "Source Han Serif SC", "Noto Serif CJK SC", "Microsoft YaHei", serif;
-}
-.h-h1:lang(zh) { line-height: 1.12; }
-.h-h2:lang(zh), .h-cta__title:lang(zh) { line-height: 1.2; }
+.h-h1:lang(zh) { font-size: clamp(2.25rem, 1.7rem + 2vw, 3.25rem); line-height: 1.2; }
+.h-h2:lang(zh), .h-cta__title:lang(zh) { line-height: 1.25; }
 /* A closing headline beside art is no larger than lets seven characters fit the words' column, down to a 320 px phone. */
-.h-cta--aside .h-cta__title:lang(zh) { font-size: min(clamp(2.1rem, 1.3rem + 2.6vw, 3.9rem), 100cqi / 7.4); line-height: 1.16; }
-/* Headings of two clauses: a line breaks at the comma, never inside a word (机 | 器人), and anywhere rather than
-   overflow on a phone. */
-:is(.j__plate .h-h2, .h-home-paper .h-h2, .h-spread__title):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }
-:is(.j__plate, .h-home-paper) .h-h2:lang(zh) { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.6rem); font-weight: 600; }
-.j__h1:lang(zh) { font-weight: 600; }
-/* The chart's notes: the names at 12.5 px in the sans, their lines in the Chinese serif, upright. */
-.j__note b:lang(zh) { font: 500 13px/1.3 var(--s1-font-sans); }
-.j__note i:lang(zh) { font-size: 14px; font-style: normal; line-height: 1.35; }
-.h-h3:lang(zh), .h-faq__q:lang(zh) { line-height: 1.3; }
+.h-cta--aside .h-cta__title:lang(zh) { font-size: min(clamp(2rem, 1.6rem + 1.4vw, 3rem), 100cqi / 7.4); }
+/* Headings break at their commas, their spaces and a \u200b in their words, never inside a word (机 | 器人), and
+   anywhere rather than overflow. */
+:is(.h-h1, .h-h2, .h-cta__title, .h-spread__title, .h-docs__title):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }
 em:lang(zh) { font-style: normal; }

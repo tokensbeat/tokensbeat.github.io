@@ -12,9 +12,9 @@
  * Each has its words in both languages: the address on its frame, the alternative text, the caption and the credit.
  */
 import type { Lang } from "@/i18n";
-import type { Bi } from "./home";
 
-export type ShotId = "latex" | "beads" | "metro" | "diary" | "news" | "aha" | "newkey" | "models" | "workspaces" | "ticket";
+type Bi = Readonly<Record<Lang, string>>;
+export type ShotId = "latex" | "beads" | "metro" | "diary" | "news" | "newkey" | "models" | "ticket";
 export type Theme = "light" | "dark";
 
 export interface Shot {
@@ -86,16 +86,6 @@ export const SHOTS: Readonly<Record<ShotId, Shot>> = {
     caption: { en: "The nameplate and the edition's line, above the first story.", zh: "报头和这一期的信息，在第一条新闻之上。" },
     credit: { en: "news.tokensbeat.com · 6 Nov 2026", zh: "news.tokensbeat.com · 2026 年 11 月 6 日" },
   },
-  aha: {
-    id: "aha",
-    host: AHA,
-    alt: {
-      en: "Aha's start screen: the composer under What shall we make today?, five things to try, and three examples Aha has made: a contract brief, a launch deck and a budget sheet.",
-      zh: "Aha 的首页：「今天，我们做点什么？」下面是输入框和五件可以试试的事，还有 Aha 做过的三个示例：合同摘要、发布会幻灯片和支出对比表。",
-    },
-    caption: { en: "Aha, the first app on the runtime, as a person opens it.", zh: "Aha：运行时上的第一个应用，打开时的样子。" },
-    credit: ahaCredit,
-  },
   newkey: {
     id: "newkey",
     host: CONSOLE,
@@ -114,16 +104,6 @@ export const SHOTS: Readonly<Record<ShotId, Shot>> = {
       zh: "服务广场的模型页：Anthropic、OpenAI、Google 和开放权重模型的厂商，各自列出模型状态和最低价，还推荐了一个入门模型。",
     },
     caption: { en: "Models by maker, each with its status and its price.", zh: "按厂商列出的模型，各带状态和价格。" },
-    credit: consoleCredit,
-  },
-  workspaces: {
-    id: "workspaces",
-    host: CONSOLE,
-    alt: {
-      en: "The console's Workspaces page: a drawing of the workspace's desktop with Opera and a terminal, beside what is installed: Claude Code, Codex, Opera, VS Code and the toolchain.",
-      zh: "控制台的工作区页：左边画着工作区桌面上的 Opera 和终端，右边是装好的软件：Claude Code、Codex、Opera、VS Code 和工具链。",
-    },
-    caption: { en: "What a workspace comes with, as the console lists it.", zh: "控制台列出的工作区自带软件。" },
     credit: consoleCredit,
   },
   ticket: {

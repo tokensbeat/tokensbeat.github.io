@@ -1,9 +1,14 @@
 /**
- * The price maps (src/page/PriceMap.tsx, on the homepage and /pricing/): the gateway's public price list
- * (GET /api/v1/model-plaza/prices) as metro lines, one a model family (./family.ts, with its logo), each model a
- * station once, at the lowest price a group sells it for: the model's price times the group's rate, at standard hours,
- * the base tier. The price list has only the groups anyone can buy from (no exclusive, private or subscription group:
- * the gateway leaves them out) and only what this file reads.
+ * What the gateway's public price list (GET /api/v1/model-plaza/prices) charges for each model (readPlaza,
+ * cheapestFares), for the home page's tables (src/home/facts.ts) and the price maps of /pricing/
+ * (src/page/PriceMap.tsx). The maps are metro lines, one a model family (./family.ts, with its logo), each model a
+ * station once, at the lowest price a group sells it for, at standard hours, the base tier. The price list has only the
+ * groups anyone can buy from (no exclusive, private or subscription group: the gateway leaves them out) and only what
+ * this file reads.
+ *
+ * The rate a price is multiplied by (rateOf): the model's own, when the list sends one; else the group's. The group's
+ * rate is its chat models': pictures stand on the list as they are charged, and for a speech or an embedding model the
+ * list does not say, so without a rate of its own such a model has no price here.
  *
  * Two maps (owner 2026-11-02): models priced by the token sit at their output price per 1M tokens on a log
  * axis in five fare zones (a model whose output is free, an embedding, at its input price on a square stop); models
@@ -14,8 +19,7 @@
  * No status (owner 2026-11-03: "show the map in the home page, but no status"): a stop's card is its prices and where
  * they come from, never the model's health, whatever a body sends; status stays in the plaza, for people signed in.
  *
- * The same price rules as the console's price map and billing rate: keep the two the same. The homepage has no API types, and the body comes over the network, so readPlaza takes only what
- * it can read and leaves out anything else.
+ * The body comes over the network, so readPlaza takes only what it can read and leaves out anything else.
  */
 import { createElement } from "react";
 import type { MetroAxis, MetroFare, MetroInterchange, MetroLine, MetroStation, MetroZone } from "@/components/s1lin/metro-map";
@@ -30,11 +34,18 @@ export interface PlazaPricing {
   input_price?: number | null;
   output_price?: number | null;
   per_request_price?: number | null;
-  intervals?: { per_request_price?: number | null }[];
+  /** The size tiers of a model priced by the piece ("480p", "1K"). */
+  intervals?: { per_request_price?: number | null; tier_label?: string }[];
+  /** The most input tokens the price holds for, where longer requests cost more. */
+  base_input_tokens?: number;
 }
 export interface PlazaModel {
   name: string;
   pricing?: PlazaPricing | null;
+  /** The model's own rate in the group, billed instead of the group's. */
+  rate_multiplier?: number;
+  /** The largest time-of-day multiplier above 1, where the price is not the same all day. */
+  peak_multiplier?: number;
 }
 export interface PlazaGroup {
   id: number;
@@ -67,8 +78,13 @@ export function readPlaza(body: unknown): PlazaGroup[] | null {
             input_price: num(p.input_price),
             output_price: num(p.output_price),
             per_request_price: num(p.per_request_price),
-            intervals: Array.isArray(p.intervals) ? p.intervals.filter(isRecord).map((iv) => ({ per_request_price: num(iv.per_request_price) })) : [],
+            intervals: Array.isArray(p.intervals)
+              ? p.intervals.filter(isRecord).map((iv) => ({ per_request_price: num(iv.per_request_price), tier_label: typeof iv.tier_label === "string" ? iv.tier_label : undefined }))
+              : [],
+            base_input_tokens: num(p.base_input_tokens) ?? undefined,
           },
+          rate_multiplier: num(m.rate_multiplier) ?? undefined,
+          peak_multiplier: num(m.peak_multiplier) ?? undefined,
         },
       ];
     });
@@ -96,8 +112,14 @@ export interface Fare {
   /** USD per 1M tokens; null when the plaza gives none. */
   input: number | null;
   output: number | null;
-  /** USD per image, request or second of video. */
+  /** USD per image, request or second of video: the lowest tier's. */
   unit: number | null;
+  /** The named size tiers' prices, as the list orders them. */
+  tiers: { label: string; price: number }[];
+  /** The most input tokens the token prices hold for; null when they hold for any. */
+  upTo: number | null;
+  /** The price is higher at some hours. */
+  peak: boolean;
 }
 
 const modeOf = (m: PlazaModel): BillingMode => {
@@ -105,26 +127,33 @@ const modeOf = (m: PlazaModel): BillingMode => {
   return mode === "per_request" || mode === "image" || mode === "video" ? mode : "token";
 };
 
-/** The rate a billing mode is charged at in this group: images and video follow their own where the group sets one. */
-function rateOf(mode: BillingMode, g: PlazaGroup): number {
+/** Speech and embedding models, by name: the list has no kind for them. */
+const NOT_CHAT = /(?:^|-)(?:realtime|tts|transcribe|asr|embedding)(?:-|$)/;
+
+/** The rate a model is charged at in this group; null when the list does not say (the head of this file). */
+function rateOf(mode: BillingMode, g: PlazaGroup, m: PlazaModel): number | null {
+  if (m.rate_multiplier != null) return m.rate_multiplier;
   if (mode === "video" && g.video_rate_independent) return Math.max(0, g.video_rate_multiplier ?? 1);
-  if (mode === "image" && g.image_rate_independent) return g.image_rate_multiplier ?? 1;
+  if (mode === "image") return g.image_rate_independent ? (g.image_rate_multiplier ?? 1) : 1;
+  if (mode !== "video" && NOT_CHAT.test(m.name)) return null;
   return g.rate_multiplier ?? 1;
 }
 
 /** The price times the rate and scale, kept to 10 significant digits so float noise never sorts or shows. */
-const scaled = (v: number | null | undefined, rate: number, scale = 1) => (v == null || !Number.isFinite(v) ? null : Number((v * rate * scale).toPrecision(10)));
+const scaled = (v: number | null | undefined, rate: number | null, scale = 1) => (v == null || rate == null || !Number.isFinite(v) ? null : Number((v * rate * scale).toPrecision(10)));
 
 export function fareOf(group: PlazaGroup, model: PlazaModel): Fare {
   const mode = modeOf(model);
-  const rate = rateOf(mode, group);
+  const rate = rateOf(mode, group, model);
   const p = model.pricing;
-  const base = { model: model.name, family: familyOf(model.name), group, mode };
+  const tiers = (p?.intervals ?? []).flatMap((iv) => {
+    const price = scaled(iv.per_request_price, rate);
+    return price == null ? [] : [{ label: iv.tier_label ?? "", price }];
+  });
+  const base = { model: model.name, family: familyOf(model.name), group, mode, tiers: tiers.filter((tier) => tier.label), upTo: p?.base_input_tokens ?? null, peak: (model.peak_multiplier ?? 1) > 1 };
   if (mode === "token") return { ...base, input: scaled(p?.input_price, rate, 1_000_000), output: scaled(p?.output_price, rate, 1_000_000), unit: null };
   // With size tiers, the tiers are the prices (the console's table shows them, not the base): the lowest of them.
-  const tiers = (p?.intervals ?? []).map((iv) => iv.per_request_price).filter((v): v is number => v != null);
-  const unit = tiers.length ? Math.min(...tiers) : (p?.per_request_price ?? null);
-  return { ...base, input: null, output: null, unit: scaled(unit, rate) };
+  return { ...base, input: null, output: null, unit: tiers.length ? Math.min(...tiers.map((tier) => tier.price)) : scaled(p?.per_request_price, rate) };
 }
 
 /** What a fare costs: a token model's output (or its input when the output is free), a unit model's price; 0 is free; else none. */
@@ -171,6 +200,12 @@ const UNIT: Record<Exclude<BillingMode, "token">, [suffix: string, note: string]
   video: ["unit::s", "USD per second of video"],
 };
 
+/** The sizes among a stop's figures, "480p 0.09, 720p 0.18"; "" when it has none. */
+export function sizesOf(figures: MetroStation["figures"]): string {
+  const sizes = Object.entries(figures ?? {}).filter(([name]) => !["input", "output", "unit"].includes(name));
+  return sizes.map(([name, price]) => `${name} ${usd(price as number)}`).join(", ");
+}
+
 /** A model's stop: its prices and where they come from; never a status. */
 function station(f: Fare, t: T, href: ((model: string, groupId: number) => string) | undefined): MetroStation {
   const x = placeOf(f);
@@ -189,7 +224,10 @@ function station(f: Fare, t: T, href: ((model: string, groupId: number) => strin
     };
   }
   const [suffix, note] = UNIT[f.mode];
-  return { ...base, unit: f.mode, value: f.unit == null ? undefined : `${usd(f.unit)} / ${t(suffix)}`, note: `${t(note)} · ${from}`, figures: { unit: f.unit } };
+  // Every size, where they don't all cost the same.
+  const sized = f.tiers.some((tier) => tier.price !== f.unit) ? f.tiers : [];
+  const figures = { unit: f.unit, ...Object.fromEntries(sized.map((tier) => [tier.label, tier.price])) };
+  return { ...base, unit: f.mode, value: f.unit == null ? undefined : `${usd(f.unit)} / ${t(suffix)}`, note: [sizesOf(figures), t(note), from].filter(Boolean).join(" · "), figures };
 }
 
 const along = (a: Fare, b: Fare) => cost(a) - cost(b) || a.model.localeCompare(b.model);

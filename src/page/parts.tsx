@@ -1,18 +1,15 @@
 /**
- * The parts every page is built from, after v4's site components (the earlier Vue site): the status
- * chip, the beat line, a page's hero, a section and its head, feature cells, lines with icons, numbered steps, "Not
- * there yet", the Support / Serve rails, questions, the closing band and a code slab. Drawn in the @s1lin kit's
- * character (serif display, mono labels, hairlines, "+" corners) in the console's colours (src/styles/theme.css).
+ * The parts the product pages are built from, after v4's site components (the earlier Vue site): the status chip, the
+ * beat line, a page's hero, a section and its head, feature cells, lines with icons, "Not there yet", the Support /
+ * Serve rails and the closing band, in the site's type and colours (src/styles/frame.css, theme.css).
  *
- * A "night" slab is the kit's own night paper inside the page (data-theme="dark" on the element): the code, the
- * proof board and the orbit's legend stay dark on light paper, and sit a step above the paper at night.
+ * A "night" slab is the night's paper inside the page (data-theme="dark" on the element): it stays dark on light paper
+ * and sits a step above the paper at night.
  */
 import type { ReactNode } from "react";
-import { useRef } from "react";
-import { ArrowRight, ArrowUpRight, Check, Plus, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, type LucideIcon } from "lucide-react";
 import { Button, type ButtonSize, type ButtonVariant } from "@/components/s1lin/button";
 import { cn } from "@/components/s1lin/cn";
-import { useOverflow } from "@/components/s1lin/use-overflow";
 import { C } from "@/content/copy";
 import type { SiteStatus } from "@/content/site";
 import { useT } from "@/i18n";
@@ -208,23 +205,6 @@ export function Lines({ items, icon: Icon = Check, one = false }: { items: strin
   );
 }
 
-/** Numbered steps, in order. */
-export function Steps({ items, five = false }: { items: { title: string; body: string }[]; five?: boolean }) {
-  return (
-    <ol className={cn("h-steps", five && "h-steps--5")}>
-      {items.map((s, i) => (
-        <li key={s.title}>
-          <span className="h-steps__n" aria-hidden="true">
-            {String(i + 1).padStart(2, "0")}
-          </span>
-          <h3 className="h-h3">{s.title}</h3>
-          <p className="h-body">{s.body}</p>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 /** What is not there yet, said plainly, in a dashed frame. */
 export function NotYet({ id, items, title }: { id: string; items: string[]; title?: string }) {
   const t = useT();
@@ -253,7 +233,7 @@ export function SupportServe({ id, support, serve }: { id: string; support: stri
           <div className="h-rail">
             <p className="h-rail__tag">
               <span>01</span>
-              {t(C.nav.support)}
+              {t(C.common.support)}
             </p>
             <h2 id={`${id}-support`} className="h-rail__title">
               {t(C.common.supportTitle)}
@@ -263,7 +243,7 @@ export function SupportServe({ id, support, serve }: { id: string; support: stri
           <div className="h-rail h-rail--serve h-night" data-theme="dark">
             <p className="h-rail__tag">
               <span>02</span>
-              {t(C.nav.serve)}
+              {t(C.common.serve)}
             </p>
             <h2 className="h-rail__title">{t(C.common.serveTitle)}</h2>
             <Lines items={serve} one />
@@ -271,44 +251,6 @@ export function SupportServe({ id, support, serve }: { id: string; support: stri
           </div>
         </div>
       </div>
-    </section>
-  );
-}
-
-/**
- * Questions and their answers, each a disclosure that works without script. On its own it is a section with the
- * title beside the list; `embedded`, it is the title over the list, to sit in a column of another section.
- */
-export function FaqList({ id, items, title, embedded = false }: { id: string; items: { id: string; question: string; answer: string }[]; title?: string; embedded?: boolean }) {
-  const t = useT();
-  const body = (
-    <>
-      <h2 id={id} className="h-h2 h-faq__title">
-        {title ?? t(C.common.faqTitle)}
-      </h2>
-      <div className="h-faq__list">
-        {items.map((item) => (
-          <details key={item.id} className="h-faq__item" data-faq={item.id}>
-            <summary>
-              <span className="h-faq__q">{item.question}</span>
-              <Plus className="h-faq__icon" aria-hidden="true" focusable="false" />
-            </summary>
-            <p className="h-body">{item.answer}</p>
-          </details>
-        ))}
-      </div>
-    </>
-  );
-  if (embedded) {
-    return (
-      <section className="h-faq h-faq--embedded" aria-labelledby={id}>
-        {body}
-      </section>
-    );
-  }
-  return (
-    <section className="h-section" aria-labelledby={id}>
-      <div className="h-wrap h-faq">{body}</div>
     </section>
   );
 }
@@ -338,23 +280,5 @@ export function CtaBand({ id, title, lead, aside, children }: { id: string; titl
         </div>
       </div>
     </section>
-  );
-}
-
-/** Code on a night slab, under a bar with its name (a note in jade, and an action such as Copy); a long line scrolls inside it. */
-export function CodeSlab({ title, note, code, action, className }: { title: string; note?: string; code: string; action?: ReactNode; className?: string }) {
-  const pre = useRef<HTMLPreElement>(null);
-  const over = useOverflow(pre);
-  return (
-    <figure className={cn("h-slab h-night h-code", className)} data-theme="dark">
-      <figcaption className="h-slab__bar">
-        <span className="h-slab__title">{title}</span>
-        {note && <span className="h-slab__note">{note}</span>}
-        {action && <span className="h-slab__action">{action}</span>}
-      </figcaption>
-      <pre ref={pre} tabIndex={over ? 0 : undefined} role={over ? "region" : undefined} aria-label={over ? title : undefined}>
-        <code>{code}</code>
-      </pre>
-    </figure>
   );
 }

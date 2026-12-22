@@ -6,11 +6,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { prop, rules } from "../test/css";
+import { colour, contrast, prop, rules } from "../test/css";
 
 const SRC = join(import.meta.dirname, "..");
-const THEME = readFileSync(join(SRC, "styles/theme.css"), "utf8");
-const ALL = [...rules(readFileSync(join(SRC, "styles/home.css"), "utf8")), ...rules(readFileSync(join(SRC, "i18n/zh.css"), "utf8"))];
+const ALL = [...rules(readFileSync(join(SRC, "styles/pages.css"), "utf8")), ...rules(readFileSync(join(SRC, "i18n/zh.css"), "utf8"))];
 
 /** The declarations of the rule with exactly this selector (the last one wins, as in the cascade). */
 function rule(selector: string): string {
@@ -33,11 +32,10 @@ function sizeAt(body: string, vw: number, col: number): number {
   return Function(`return ${js}`)() as number;
 }
 
-/** The words' column of the band at a viewport this wide: the page's gutters and the plate's padding taken off. */
+/** The words' column of the band at a viewport this wide: the page's column less its gutters and the plate's padding. */
 function columnAt(vw: number): number {
-  const gutter = Math.min(Math.max(16, vw * 0.04), 48);
   const pad = Math.min(Math.max(28, vw * 0.05), 68);
-  const plate = Math.min(vw, 1320) - 2 * gutter;
+  const plate = vw <= 760 ? vw - 24 - 2 * 16 : Math.min(vw - 48, 1142) - 2 * 32;
   return (vw >= 900 ? (plate * 1.08) / 2.08 : plate) - 2 * pad;
 }
 
@@ -56,47 +54,21 @@ describe("the closing band", () => {
       expect(sizeAt(titleZh, vw, col) * 7, `seven characters at ${vw}`).toBeLessThanOrEqual(col);
     }
   });
-
 });
 
-describe("the product pages' closing art and the head's menu", () => {
-  it("draws each product page's art in a colour of its own, beside the band's words, laid over its column", () => {
+describe("the product pages' closing art", () => {
+  it("is drawn in a colour of its own, beside the band's words, laid over its column", () => {
     const art = rule(".h-cta-art");
     expect(prop(art, "color")).toBe("var(--c-cta-art)");
     expect(prop(art, "position")).toBe("absolute");
     expect(prop(art, "inset")).toBe("0");
-    // A colour by day and at night (the system's dark scheme and data-theme="dark"), never the words' own.
-    const values = [...THEME.matchAll(/--c-cta-art:\s*([^;]+);/g)].map((m) => m[1].trim().toLowerCase());
-    expect(values).toHaveLength(3);
-    expect(values[1]).toBe(values[2]);
-    expect(values[0]).not.toBe(values[1]);
-    for (const v of values) expect(v).toMatch(/^#[0-9a-f]{6}$/);
-  });
-
-  it("gives the art half a ground unlike the words half's, with the art readable on it, by day and at night", () => {
     expect(prop(rule(".h-cta__aside"), "background")).toBe("var(--c-cta-art-ground)");
-    const grounds = [...THEME.matchAll(/--c-cta-art-ground:\s*(#[0-9a-fA-F]{6})/g)].map((m) => m[1]);
-    const arts = [...THEME.matchAll(/--c-cta-art:\s*(#[0-9a-fA-F]{6})/g)].map((m) => m[1]);
-    const strong = [...THEME.matchAll(/--c-primary-strong:\s*(#[0-9a-fA-F]{6})/g)].map((m) => m[1]);
-    expect(grounds).toHaveLength(3);
-    expect(grounds[1]).toBe(grounds[2]);
-    // The words half's ground is --c-primary-strong (light, dark, data-theme dark); the words are the page's paper.
-    const words = [strong[0], strong[1], strong[2]];
-    const light = (hex: string) => {
-      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-    };
-    const ratio = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
-    for (const i of [0, 1]) {
-      expect(ratio(arts[i], grounds[i]), `art on its ground, theme ${i}`).toBeGreaterThanOrEqual(3);
-      expect(ratio(grounds[i], words[i]), `the two halves differ, theme ${i}`).toBeGreaterThanOrEqual(1.5);
-    }
   });
 
-  it("draws the menu's icons as lines in the menu's jade, with no tile, border or fill round them", () => {
-    const icon = rule(".h-item__icon");
-    expect(prop(icon, "color")).toBe("var(--c-primary-strong)");
-    for (const name of ["background", "background-color", "border", "box-shadow"]) expect(prop(icon, name), name).toBeUndefined();
-    expect(ALL.some((r) => /\.h-item__icon/.test(r.selector) && /(^|;)\s*(background|border)/.test(r.body))).toBe(false);
+  it.each(["light", "dark"] as const)("is readable on its ground, and the ground is not the words half's (%s)", (theme) => {
+    // The words half's ground is --c-primary-strong; its words are the page's paper.
+    const [art, ground, words] = ["--c-cta-art", "--c-cta-art-ground", "--c-primary-strong"].map((name) => colour(theme, name));
+    expect(contrast(art, ground)).toBeGreaterThanOrEqual(3);
+    expect(contrast(ground, words)).toBeGreaterThanOrEqual(1.5);
   });
 });

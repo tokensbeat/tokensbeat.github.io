@@ -1,22 +1,20 @@
 /**
- * The product pages' closing art (ctaArt.ts): each page's variation is drawn by the homepage's own engines through
- * their options, and every option left out leaves the homepage's art as it was.
+ * The product pages' closing art (ctaArt.ts): each page's variation is drawn by one of two engines through its options,
+ * and every option left out leaves the engine's own art as it is.
  */
 import type { CtaArtId } from "./CtaArt";
-import { SKIES, TEXTS, WATERS } from "./ctaArt";
-import { moonArt } from "./orbitMoonArt";
+import { SKIES, WATERS } from "./ctaArt";
 import { AsciiWater, type InkContext } from "./sharks/render";
 import { startSharkWater } from "./sharks/water";
 import { World } from "./sharks/world";
 import { drawGlyphSky, layGlyphSky, makeStars, pulseAt, startStarField, type GlyphContext } from "./starField";
-import { drawText, fontFor, inkOf, startTextArt, type TextContext } from "./textArt";
 
-const IDS: CtaArtId[] = ["aha", "storage", "database", "supabase", "pricing", "models", "help", "status", "workspace", "agents", "build"];
+const IDS: CtaArtId[] = ["aha", "pricing", "models", "help", "status"];
 
 /** A context that records each glyph and where it was set. */
 function glyphs() {
   const set: { text: string; x: number; y: number; alpha: number }[] = [];
-  const ctx: GlyphContext & TextContext & InkContext = {
+  const ctx: GlyphContext & InkContext = {
     globalAlpha: 1,
     fillStyle: "",
     font: "",
@@ -44,15 +42,15 @@ function run(world: World, seconds: number) {
 describe("the closing art of the product pages", () => {
   it("gives each page with a closing band one variation, from one engine", () => {
     for (const id of IDS) {
-      const engines = [WATERS[id], SKIES[id], TEXTS[id]].filter(Boolean);
+      const engines = [WATERS[id], SKIES[id]].filter(Boolean);
       expect(engines, id).toHaveLength(1);
     }
-    expect(Object.keys({ ...WATERS, ...SKIES, ...TEXTS }).sort()).toEqual([...IDS].sort());
+    expect(Object.keys({ ...WATERS, ...SKIES }).sort()).toEqual([...IDS].sort());
   });
 });
 
 describe("the water's options", () => {
-  it("leave the homepage's water number for number when left out", () => {
+  it("leave the water number for number when left out", () => {
     const a = run(new World(), 3);
     const b = run(new World(2026, {}), 3);
     expect(b.fish.map((f) => [f.x, f.y])).toEqual(a.fish.map((f) => [f.x, f.y]));
@@ -161,71 +159,12 @@ describe("the sky's options", () => {
     const raf = vi.fn();
     vi.stubGlobal("requestAnimationFrame", raf);
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduced-motion"), addEventListener() {}, removeEventListener() {} }));
-    const field = startStarField(canvas, () => false, SKIES.models!);
+    const field = startStarField(canvas, SKIES.models!);
     expect(canvas.dataset.state).toBe("still");
     expect(canvas).toHaveAttribute("data-drawn");
     expect(set.length).toBeGreaterThan(20);
     expect(raf).not.toHaveBeenCalled();
     field.stop();
-    vi.unstubAllGlobals();
-  });
-});
-
-describe("the moons and the text art", () => {
-  it("light a moon from another side on a lower floor only when asked", () => {
-    expect(moonArt(40, "live", {})).toBe(moonArt(40, "live"));
-    const right = moonArt(300, "live", { from: [1, -0.3, 0], floor: 0.1 }).split("\n");
-    const mid = right[right.length >> 1];
-    const half = mid.length >> 1;
-    const dense = (s: string) => [...s].filter((c) => "@%#".includes(c)).length;
-    expect(dense(mid.slice(half))).toBeGreaterThan(dense(mid.slice(0, half)) + 10);
-  });
-
-  it("goes through the phases, builds the moon through the four states and turns the moons round the planet, every frame the same size", () => {
-    for (const id of ["workspace", "build", "agents"] as const) {
-      const art = TEXTS[id]!();
-      const sizes = new Set([0, 1.3, 2.7, 4.2, 9.9, art.still].map((t) => art.frame(t).split("\n").map((l) => l.length).join(",")));
-      expect(sizes.size, id).toBe(1);
-      expect(art.frame(1.3), id).not.toBe(art.frame(4.2));
-    }
-    const build = TEXTS.build!();
-    expect(build.frame(build.still)).toBe(moonArt(300, "live"));
-  });
-
-  it("fits a frame in the canvas, centred, the ramp's dots fainter than its densest glyph", () => {
-    const { ctx, set } = glyphs();
-    const art = TEXTS.agents!();
-    const text = art.frame(0);
-    const lines = text.split("\n");
-    drawText(ctx, text, 600, 420, "#fff", "monospace", 0.9);
-    const size = fontFor(lines[0].length, lines.length, 600, 420, 0.9);
-    expect(lines[0].length * size * 0.6).toBeLessThanOrEqual(600 * 0.9 + 1e-6);
-    for (const g of set) {
-      expect(g.x).toBeGreaterThan(0);
-      expect(g.x).toBeLessThan(600);
-      expect(g.y).toBeGreaterThan(0);
-      expect(g.y).toBeLessThan(420);
-    }
-    expect(inkOf(".")).toBeLessThan(inkOf("@"));
-    expect(inkOf("@")).toBe(1);
-  });
-
-  it("draws the still frame once and asks for no frames under reduced motion", () => {
-    const { ctx, set } = glyphs();
-    const canvas = document.createElement("canvas");
-    Object.defineProperty(canvas, "clientWidth", { value: 600 });
-    Object.defineProperty(canvas, "clientHeight", { value: 420 });
-    vi.spyOn(canvas, "getContext").mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
-    const raf = vi.fn();
-    vi.stubGlobal("requestAnimationFrame", raf);
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduced-motion"), addEventListener() {}, removeEventListener() {} }));
-    const art = TEXTS.build!();
-    const handle = startTextArt(canvas, art);
-    expect(canvas.dataset.state).toBe("still");
-    expect(canvas).toHaveAttribute("data-drawn");
-    expect(set.map((g) => g.text).join("")).toBe(art.frame(art.still).replace(/[\s]/g, ""));
-    expect(raf).not.toHaveBeenCalled();
-    handle.stop();
     vi.unstubAllGlobals();
   });
 });
@@ -251,9 +190,8 @@ describe("a closing band's art after stop", () => {
   });
 
   it.each([
-    ["the water", (c: HTMLCanvasElement) => startSharkWater(c, WATERS.storage)],
-    ["the sky", (c: HTMLCanvasElement) => startStarField(c, () => false, SKIES.models)],
-    ["the moons", (c: HTMLCanvasElement) => startTextArt(c, TEXTS.build!())],
+    ["the water", (c: HTMLCanvasElement) => startSharkWater(c, WATERS.aha)],
+    ["the sky", (c: HTMLCanvasElement) => startStarField(c, SKIES.models!)],
   ])("draws nothing more once stopped, though its font arrives later (%s)", async (_, start) => {
     const { canvas, set, arrive } = late();
     const handle = start(canvas);

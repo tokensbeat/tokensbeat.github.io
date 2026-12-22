@@ -23,4 +23,14 @@ export default tseslint.config(
     extends: [js.configs.recommended],
     languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: globals.node },
   },
+  {
+    // Its checks run inside the pages it opens.
+    files: ["scripts/browser.mjs"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ["src/**/*.js"],
+    extends: [js.configs.recommended],
+    languageOptions: { ecmaVersion: 2023, globals: globals.browser },
+  },
 );

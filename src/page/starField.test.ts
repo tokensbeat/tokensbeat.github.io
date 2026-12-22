@@ -1,17 +1,20 @@
-import { drawSky, makeStars, MAX_STARS, starAlpha, starCount, STARS, startStarField, type Glows, type SkyContext } from "./starField";
+import { makeStars, MAX_STARS, starAlpha, startStarField, type GlyphContext } from "./starField";
 
-/** A context that counts what is drawn. */
+const STARS = makeStars();
+const SKY = { glyphs: ".+*" };
+
+/** A context that counts the frames drawn. */
 function recorder() {
-  const calls = { clear: 0, rect: 0, arc: 0 };
-  const ctx: SkyContext = {
+  const calls = { clear: 0 };
+  const ctx: GlyphContext = {
     globalAlpha: 1,
     fillStyle: "",
+    font: "",
+    textAlign: "start",
+    textBaseline: "alphabetic",
     setTransform: () => undefined,
     clearRect: () => void calls.clear++,
-    fillRect: () => void calls.rect++,
-    beginPath: () => undefined,
-    arc: () => void calls.arc++,
-    fill: () => undefined,
+    fillText: () => undefined,
   };
   return { ctx, calls };
 }
@@ -77,7 +80,7 @@ afterEach(() => {
   Reflect.deleteProperty(document, "hidden");
 });
 
-describe("the hero's stars", () => {
+describe("the stars", () => {
   it("are the same sky every time (the server and the browser agree), placed in fractions of the canvas", () => {
     expect(makeStars()).toEqual(makeStars());
     expect(STARS).toHaveLength(MAX_STARS);
@@ -87,9 +90,6 @@ describe("the hero's stars", () => {
       expect(s.y).toBeGreaterThanOrEqual(0);
       expect(s.y).toBeLessThan(1);
     }
-    expect(starCount(0, 0)).toBe(0);
-    expect(starCount(1440, 1200)).toBeLessThanOrEqual(MAX_STARS);
-    expect(starCount(390, 700)).toBeGreaterThan(50);
   });
 
   it("twinkle gently: some hold still, the rest dim slowly and never brighten past their own light", () => {
@@ -110,39 +110,9 @@ describe("the hero's stars", () => {
     for (const s of still.slice(0, 20)) expect(starAlpha(s, 7)).toBe(s.a);
   });
 
-  it("draws a canvas's share of the sky: specks as squares, the larger stars as discs", () => {
-    const { ctx, calls } = recorder();
-    drawSky(ctx, STARS, 300, 800, 400, 0, ["#fff", "#ccf", "#ffc"]);
-    expect(calls.clear).toBe(1);
-    expect(calls.rect + calls.arc).toBeGreaterThanOrEqual(300);
-    expect(calls.rect).toBeGreaterThan(0);
-    expect(calls.arc).toBeGreaterThan(0);
-    expect(ctx.globalAlpha).toBe(1);
-  });
-
-  it("give the bright stars a soft glow, stamped from one image per tint, as faint as the star at that moment", () => {
-    const { ctx } = recorder();
-    const stamps: { image: unknown; alpha: number; size: number }[] = [];
-    ctx.drawImage = (image, _x, _y, size) => void stamps.push({ image, alpha: ctx.globalAlpha, size });
-    const glows = [{ id: "white" }, { id: "cool" }, { id: "warm" }] as unknown as Glows;
-    const bright = STARS.slice(0, 300).filter((s) => s.r > 1.3);
-    expect(bright.length).toBeGreaterThan(3);
-    drawSky(ctx, STARS, 300, 800, 400, 2, ["#fff", "#ccf", "#ffc"], glows);
-    expect(stamps).toHaveLength(bright.length);
-    for (const s of bright) {
-      const stamp = stamps.find((p) => p.image === glows[s.tint] && Math.abs(p.size - s.r * 8) < 1e-9 && Math.abs(p.alpha - starAlpha(s, 2)) < 1e-9);
-      expect(stamp, `a glow for the star at ${s.x}, ${s.y}`).toBeDefined();
-    }
-    // Without glows (a canvas that cannot make them) the stars are drawn all the same.
-    stamps.length = 0;
-    drawSky(ctx, STARS, 300, 800, 400, 2, ["#fff", "#ccf", "#ffc"]);
-    expect(stamps).toHaveLength(0);
-  });
-
-  it("move only while on screen, the tab is shown and the reader has not paused them", () => {
-    let paused = false;
+  it("move only while on screen and the tab is shown", () => {
     const { canvas, calls, frames, step, setHidden, scroll } = rig();
-    const field = startStarField(canvas, () => paused);
+    const field = startStarField(canvas, SKY);
     expect(canvas.dataset.state).toBe("moving");
     expect(canvas).toHaveAttribute("data-drawn");
     const drawn = calls.clear;
@@ -167,21 +137,14 @@ describe("the hero's stars", () => {
     scroll(true);
     expect(frames.size).toBe(1);
 
-    // The orbit's Pause stops the stars too.
-    paused = true;
-    field.sync();
-    expect(canvas.dataset.state).toBe("paused");
-    expect(frames.size).toBe(0);
-
     field.stop();
-    paused = false;
     setHidden(false);
     expect(frames.size).toBe(0);
   });
 
   it("hold still under reduced motion: one sky drawn, no frames asked for", () => {
     const { canvas, calls, frames, step } = rig({ reduced: true });
-    startStarField(canvas);
+    startStarField(canvas, SKY);
     expect(canvas.dataset.state).toBe("still");
     expect(canvas).toHaveAttribute("data-drawn");
     expect(calls.clear).toBe(1);
@@ -192,7 +155,7 @@ describe("the hero's stars", () => {
 
   it("do not start off screen", () => {
     const { canvas, frames } = rig({ intersecting: false });
-    startStarField(canvas);
+    startStarField(canvas, SKY);
     expect(canvas.dataset.state).toBe("off");
     expect(frames.size).toBe(0);
   });

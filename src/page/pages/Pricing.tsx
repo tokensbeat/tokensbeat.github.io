@@ -15,19 +15,13 @@ import { PriceMap } from "../PriceMap";
 import { CtaArt } from "../CtaArt";
 import { BeatLine, CtaBand, FeatureCells, Lines, LinkButton, PageHero, Section, SectionHead, StatusChip } from "../parts";
 
-type Row = "models" | "images" | "sessions" | "workspaces" | "aha" | "agents" | "database" | "storage" | "realtime";
+type Row = "models" | "images" | "sessions" | "aha";
 const ROWS: readonly (readonly [Row, SiteStatus])[] = [
   ["models", "live"],
   ["images", "live"],
   ["sessions", "live"],
-  ["workspaces", "beta"],
   ["aha", "live"],
-  ["agents", "early"],
-  ["database", "early"],
-  ["storage", "early"],
-  ["realtime", "early"],
 ];
-const BALANCE: readonly Row[] = ["models", "images", "sessions", "workspaces", "aha"];
 
 export function Pricing() {
   const { lang, t } = useI18n();
@@ -61,7 +55,7 @@ export function Pricing() {
         visual={
           <div className="h-slab h-night h-balance" data-theme="dark" aria-hidden="true">
             <p className="h-slab__bar">
-              <span className="h-slab__title">{t(C.home.diagram.billing)}</span>
+              <span className="h-slab__title">{t(P.pay.balance)}</span>
               <span>USD</span>
             </p>
             <div className="h-balance__body">
@@ -69,7 +63,7 @@ export function Pricing() {
                 $5<span>+</span>
               </p>
               <ul>
-                {BALANCE.map((id) => (
+                {ROWS.map(([id]) => (
                   <li key={id}>
                     <span>{t(P.table[id])}</span>
                     <BeatLine animated={false} className="h-balance__beat" />

@@ -1,8 +1,8 @@
 /**
- * All the Chinese on the site, keyed by the English (src/i18n/index.tsx). The pages' words are the Vue site's own
- * (./zh-site.ts, generated with src/content/copy.ts from its English and Chinese site locales, the brand written
- * TokensBeat); the code examples' notes are its storefront's; the kit's words are the console's. i18n.test.ts renders
- * every Chinese page and fails on any English left without Chinese.
+ * The Chinese of the pages React renders, keyed by the English (src/i18n/index.tsx): the product pages' words
+ * (./zh-site.ts), the code examples' notes, the maps' and the kit's. i18n.test.ts renders every Chinese page and fails
+ * on any English left without Chinese. The home page and every page's head and foot have theirs beside the English
+ * (src/home/words.json).
  */
 import { ZH_SITE } from "./zh-site";
 
@@ -23,16 +23,8 @@ export const ZH: Readonly<Record<string, string>> = {
   "kit:: and ": " 和 ",
   // the head and the foot
   "Language": "语言",
-  "Switch to dark mode": "切换到深色模式",
-  "Switch to light mode": "切换到浅色模式",
-  "Dark mode": "深色模式",
-  "Light mode": "浅色模式",
-  "TokensBeat home": "TokensBeat 首页",
   // Aha's apps on the Aha page (src/page/pages/Aha.tsx)
   "Open in Aha": "在 Aha 中打开",
-  // the homepage orbit
-  "Pause the orbit": "暂停轨道动画",
-  "Play the orbit": "播放轨道动画",
   // the AI models page's code examples (Vue storefront.ts snippets)
   "Code examples": "代码示例",
   "Merge this into your Codex config. A Best price key works, or a key pinned to an OpenAI route.":
@@ -40,7 +32,7 @@ export const ZH: Readonly<Record<string, string>> = {
   "Set TOKENSBEAT_API_KEY in your shell first.": "请先在终端中设置 TOKENSBEAT_API_KEY。",
   "Install the SDK with python -m pip install openai.": "先运行 python -m pip install openai 安装 SDK。",
   "Install the SDK with npm install openai.": "先运行 npm install openai 安装 SDK。",
-  // the price maps on the homepage and the pricing page (src/page/PriceMap.tsx, src/lib/priceMap.ts) and the AI models page's link to them
+  // the price maps on the pricing page (src/page/PriceMap.tsx, src/lib/priceMap.ts) and the AI models page's link to them
   "The price map": "价格地图",
   "AI API pricing is a mess. Here's the map.": "AI API 的价格一团乱，这是地图。",
   "One line a model family, one stop a model, placed by its output price: cheaper on the left, pricier on the right, in fare zones. Where models of different families cost the same, the lines meet at an interchange. Each price is the lowest TokensBeat charges for that model, in USD per 1M tokens, live from the Service Plaza.":
@@ -59,7 +51,7 @@ export const ZH: Readonly<Record<string, string>> = {
   "Models priced per image or per request cannot sit on a token axis. They have their own small map, in USD per piece; the unit is on every stop.":
     "按张或按次计价的模型放不进 token 的坐标轴，它们有自己的小地图，单位美元 / 件；每站标明单位。",
   "Price map of models priced per image or request": "按张或按次计价模型的价格地图",
-  "The lowest price per image, request or second; size tiers are in the console.": "每张、每次或每秒的最低价；尺寸档位见控制台。",
+  "The lowest price per image, request or second; a stop's card has the other sizes.": "每张、每次或每秒的最低价；其他尺寸的价格在每站的卡片上。",
   "USD per piece · log scale": "美元 / 件 · 对数刻度",
   "The price map as a list": "价格地图的列表版",
   "Priced per 1M tokens, input / output": "按每百万 token 计价，输入 / 输出",
@@ -91,6 +83,4 @@ export const ZH: Readonly<Record<string, string>> = {
   "unit::req": "次",
   "unit::s": "秒",
   // the social card's description (public/og)
-  "TokensBeat: Galaxies of Intelligence. Born from Within. Your creation at the core, the Bedrock ring and the Vanguard orbit around it.":
-    "TokensBeat：星汉灿烂，若出其里。你的创造在中心，四周是基座内环与护航外圈。",
 };
