@@ -4,7 +4,7 @@
  * (ΔE × 100 in OKLab, the dataviz validator's normal-vision floor) in both themes. The reds: Gemini beside Claude
  * (a darker rust by day) and MiniMax (a plum by day, a pink at night, away from Kimi's magenta). The cool hues: GPT's
  * cyan, DeepSeek's blue (Gemini's old one, a deep blue by day so it stays off Qwen's violet) and GLM's green. Before
- * 2026-11-02 Gemini, DeepSeek and GLM shared one blue (ΔE 2–5). Byte-identical in the console and the homepage.
+ * 2026-11-02 Gemini, DeepSeek and GLM shared one blue (ΔE 2–5). The hues are the console's.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -15,8 +15,8 @@ const css = readFileSync(path.join(import.meta.dirname, "theme.css"), "utf8");
 const block = (from: string, to: string) => css.slice(css.indexOf(from), css.indexOf(to));
 const hues = (text: string) => Object.fromEntries([...text.matchAll(/--c-vendor-([\w-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2]]));
 const THEMES = {
-  light: hues(block(":root,", "@media (prefers-color-scheme: dark)")),
-  dark: hues(block("@media (prefers-color-scheme: dark)", '[data-theme="dark"],')),
+  light: hues(block(":root {", '[data-theme="dark"] {')),
+  dark: hues(block('[data-theme="dark"] {', ":root,")),
 };
 
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);

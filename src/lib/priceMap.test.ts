@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "@/i18n";
-import { cheapestFares, dollars, fareLabel, interchange, priceMaps, readPlaza, tokenAxis, usd, zones, type PlazaGroup } from "./priceMap";
+import { cheapestFares, dollars, fareLabel, interchange, priceMaps, readPlaza, sizesOf, tokenAxis, usd, zones, type PlazaGroup } from "./priceMap";
 
 const en = (key: string, vars?: Record<string, string | number>) => translate("en", key, vars);
 const zh = (key: string, vars?: Record<string, string | number>) => translate("zh", key, vars);
@@ -25,7 +25,7 @@ const BODY = {
           { name: "hailuo-3", pricing: unit("per_request", null, [1.36, 2.72]) },
           { name: "o5-preview", pricing: null },
           { name: "qwen-3.8", pricing: token(4e-7, 1.2e-6) },
-          { name: "gemini-embedding-2", pricing: token(1.5e-7, 0) },
+          { name: "gemini-embedding-2", rate_multiplier: 1, pricing: token(1.5e-7, 0) },
           { name: "jev-1", pricing: unit("per_request", 0.002) },
           { name: "mystery-1", pricing: token(1e-6, 2e-6) },
         ],
@@ -139,6 +139,44 @@ describe("the cheapest offer (review 2026-11-02)", () => {
     const maps = priceMaps(groups, en);
     expect(maps.pieces).toEqual([]);
     expect(maps.unpriced).toBe(1);
+  });
+});
+
+describe("the rate a price is charged at", () => {
+  const list = (rate: number, ...models: Record<string, unknown>[]) => readPlaza({ data: { groups: [{ id: 1, name: "g", rate_multiplier: rate, models }] } })!;
+  const priced = (groups: PlazaGroup[]) => cheapestFares(groups).map((f) => [f.model, f.output ?? f.unit]);
+
+  it("is the group's for a chat model, and none for a picture, which stands on the list as it is charged", () => {
+    expect(priced(list(0.3, { name: "gpt-6", pricing: token(1e-6, 1e-5) }, { name: "gpt-image-2", pricing: unit("image", 0.15) }))).toEqual([["gpt-6", 3], ["gpt-image-2", 0.15]]);
+  });
+
+  it("is the model's own wherever the list sends one, for every kind of price", () => {
+    const own = (name: string, pricing: unknown) => ({ name, pricing, rate_multiplier: 0.5 });
+    const all = [own("gpt-6", token(1e-6, 1e-5)), own("gpt-realtime-2", token(1e-6, 1e-5)), own("gpt-image-2", unit("image", 0.1)), own("wan3", unit("video", 0.2)), own("hailuo-3", unit("per_request", 1))];
+    expect(priced(list(0.3, ...all)).map(([, price]) => price)).toEqual([5, 5, 0.05, 0.1, 0.5]);
+  });
+
+  it("is unknown for a speech or an embedding model without its own: no price rather than a wrong one", () => {
+    const names = ["gpt-realtime-2.1", "gpt-realtime-2.1-mini", "gpt-4o-mini-tts", "gpt-transcribe", "qwen3-asr", "qwen3-asr-realtime", "qwen3-embedding-0.6b"];
+    const groups = list(0.3, ...names.map((name) => ({ name, pricing: token(1e-6, 1e-6) })));
+    expect(priced(groups).every(([, price]) => price === null)).toBe(true);
+    expect(priceMaps(groups, en)).toMatchObject({ tokens: [], pieces: [], unpriced: names.length });
+  });
+});
+
+describe("a model priced by its size", () => {
+  const sized = (...prices: number[]) => ({ billing_mode: "video", per_request_price: null, intervals: prices.map((p, i) => ({ per_request_price: p, tier_label: ["480p", "720p", "1080p"][i] })) });
+  const stop = (pricing: unknown) => priceMaps(readPlaza({ data: { groups: [{ id: 1, name: "Video", rate_multiplier: 1, models: [{ name: "wan3", pricing }] }] } }), en).pieces[0].stations[0];
+
+  it("stands at its smallest, and names every size exactly", () => {
+    const wan = stop(sized(0.089574, 0.179148, 0.358296));
+    expect([wan.x, wan.value]).toEqual([0.089574, "0.089574 / s"]);
+    expect(sizesOf(wan.figures)).toBe("480p 0.089574, 720p 0.179148, 1080p 0.358296");
+    expect(wan.note).toBe("480p 0.089574, 720p 0.179148, 1080p 0.358296 · USD per second of video · from Video");
+  });
+
+  it("says nothing of sizes that all cost the same", () => {
+    expect(stop(sized(0.1, 0.1)).note).toBe("USD per second of video · from Video");
   });
 });
 

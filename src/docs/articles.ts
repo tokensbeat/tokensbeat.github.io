@@ -11,7 +11,7 @@
  * the account pages (/keys, /purchase, /plaza/models…) the console's (src/docs/links.ts).
  *
  * Loaded by the pages that show it only (src/main.tsx imports this module before it hydrates a content page; the
- * prerender imports it directly), so the homepage's script does not carry the docs.
+ * prerender imports it directly), so the other pages' script does not carry the docs.
  */
 export type DocText = { en: string; zh: string }
 const l = (en: string, zh: string): DocText => ({ en, zh })
@@ -577,7 +577,7 @@ $reply.choices[0].message.content` },
     sections: [
       { id: 'generate', title: l('Generate an image', '生成图片'), blocks: [
         { type: 'text', text: l('POST /v1/images/generations with a Best price key or a key pinned to the Draw route. The example uses gpt-image-2; the Draw route also has gemini-3.1-flash-image and gemini-3-pro-image-preview. The response follows the OpenAI Images format, with each image as base64 data in data[].b64_json. The example uses jq to save it.', '使用「最优价格」密钥或固定在 Draw 线路上的密钥调用 POST /v1/images/generations。示例使用 gpt-image-2；Draw 线路还提供 gemini-3.1-flash-image 与 gemini-3-pro-image-preview。响应遵循 OpenAI Images 格式，每张图片以 base64 数据返回在 data[].b64_json 中。示例使用 jq 保存图片。') },
-        { type: 'code', label: 'cURL · Bash', code: imageGenerate },
+        { type: 'code', label: 'cURL · Bash · images/generations', code: imageGenerate },
         { type: 'table', headings: [l('Field', '字段'), l('Notes', '说明')], rows: [
           [l('prompt', 'prompt'), l('Required. Describe the image.', '必填，描述图片内容。')],
           [l('n', 'n'), l('Number of images, at least 1.', '图片数量，至少为 1。')],
@@ -587,7 +587,7 @@ $reply.choices[0].message.content` },
       ] },
       { id: 'edit', title: l('Edit an image', '编辑图片'), blocks: [
         { type: 'text', text: l('POST /v1/images/edits accepts multipart form data with one or more image files of up to 20 MB each. JSON requests must reference images by URL in images[].image_url; uploaded file IDs are not supported.', 'POST /v1/images/edits 接受 multipart 表单，可上传一个或多个图片文件，每个不超过 20 MB。JSON 请求需通过 images[].image_url 以 URL 引用图片，不支持上传后的文件 ID。') },
-        { type: 'code', label: 'cURL · Bash', code: imageEdit },
+        { type: 'code', label: 'cURL · Bash · images/edits', code: imageEdit },
       ] },
       { id: 'billing', title: l('Billing and limits', '计费与限制'), blocks: [
         { type: 'list', items: [

@@ -1,10 +1,12 @@
 # Builds the site and publishes it on GitHub Pages:
 #   - on a push to main, and by hand (a run by hand of another branch builds and checks it, never publishes it);
-#   - every six hours, to refresh the status page's snapshot (status.json: the API's and Aha's health, probed when the
-#     site is published; /status/ calls it Unknown once it is 13 hours old).
+#   - every six hours, to refresh the home page's prices and downloads (scripts/facts.mjs) and the status page's
+#     snapshot (status.json: the API's and Aha's health, probed when the site is published; /status/ calls it Unknown
+#     once it is 13 hours old).
 # The build job checks (typecheck, lint, tests, the public-text check), builds for SITE_ORIGIN with the live checks on
 # API_ORIGIN and the status probe off, checks the build (scripts/check-dist.mjs and the built-site tests), then probes
-# the status into dist/ and uploads it. Only the deploy job may write to Pages. No secrets.
+# the status into dist/ and uploads it. If the price list can't be read, the build keeps the last good one and leaves a
+# warning on the run. Only the deploy job may write to Pages. No secrets.
 name: Pages
 
 on:

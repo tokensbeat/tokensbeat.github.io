@@ -125,6 +125,11 @@ describe("the old addresses that leave tokensbeat.com", () => {
     expect(inlined(`${from}?redirect=https%3A%2F%2Fevil.example`)).toBe(`${C}/login`);
   });
 
+  it.each(["agents", "build", "database", "storage", "supabase", "workspace"])("sends /%s/, a page this site had, to the home page in its language", (slug) => {
+    for (const from of [`/${slug}`, `/${slug}/`, `/${slug.toUpperCase()}/?ref=x#top`]) expect(inlined(from), from).toBe("/");
+    for (const from of [`/zh/${slug}`, `/zh/${slug}/`]) expect(inlined(from), from).toBe("/zh/");
+  });
+
   it("sends a consultant's earnings to Aha's consulting desk", () => {
     expect(inlined("/consult/earnings?x=1#y")).toBe("https://aha.tokensbeat.com/#/consult/desk");
   });

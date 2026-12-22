@@ -12,7 +12,7 @@ import { App } from "@/App";
 import type { PageId } from "@/content/site";
 import { SHOT_HEIGHT, SHOT_WIDTH, SHOTS, type ShotId } from "@/content/shots";
 import { LANGS } from "@/i18n";
-import { BUILT_PAGES } from "@/page/pages";
+import { PAGE_COMPONENTS } from "@/page/pages";
 import { prop, rules } from "@/test/css";
 
 const SRC = join(import.meta.dirname, "..");
@@ -22,23 +22,19 @@ const CJK = /[㐀-鿿]/;
 const PAGE_SHOTS: Partial<Record<PageId, ShotId[]>> = {
   aha: ["latex", "beads", "metro", "diary", "news"],
   models: ["newkey", "models"],
-  workspace: ["workspaces"],
   help: ["ticket"],
-  agents: ["aha"],
 };
 
 /** The section (by its h2) each screenshot illustrates, in English. */
 const SECTION_OF: Partial<Record<PageId, Record<string, string>>> = {
   aha: { latex: "Apps that live inside Aha.", news: "Apps that live inside Aha." },
   models: { newkey: "Choose how each key is routed.", models: "Prices and health, model by model." },
-  workspace: { workspaces: "A real machine, not a notebook." },
   help: { ticket: "Talk to a person." },
-  agents: { aha: "Aha is the first app on it." },
 };
 
 const figures = () => [...document.querySelectorAll<HTMLElement>("figure.h-fig[data-shot]")].filter((f) => f.dataset.shot !== "pending");
 
-describe.each(BUILT_PAGES.flatMap((page) => LANGS.map((lang) => [page, lang] as const)))("%s in %s", (page, lang) => {
+describe.each((Object.keys(PAGE_COMPONENTS) as PageId[]).flatMap((page) => LANGS.map((lang) => [page, lang] as const)))("%s in %s", (page, lang) => {
   beforeEach(() => {
     render(<App lang={lang} page={page} />);
   });
@@ -136,7 +132,7 @@ describe("the captures", () => {
 });
 
 describe("the figures' stylesheet", () => {
-  const ALL = rules(readFileSync(join(SRC, "styles/home.css"), "utf8"));
+  const ALL = rules(readFileSync(join(SRC, "styles/pages.css"), "utf8"));
   const body = (selector: string) => ALL.filter((r) => r.selector === selector).map((r) => r.body).join(";");
 
   it("keeps the capture's shape before it arrives", () => {
@@ -144,13 +140,8 @@ describe("the figures' stylesheet", () => {
     expect(SHOT_WIDTH / SHOT_HEIGHT).toBe(16 / 10);
   });
 
-  it("shows the light capture by day and the dark one at night, by the system's theme and by the reader's choice", () => {
-    // The system's dark theme applies only inside its media query (rules() reads through @media, so check the source).
-    const css = readFileSync(join(SRC, "styles/home.css"), "utf8");
-    expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \.h-fig__img--light \{ display: none; \}\s*:root:not\(\[data-theme="light"\]\) \.h-fig__img--dark \{ display: block; \}\s*\}/);
+  it("shows the light capture by day and the dark one at night", () => {
     expect(prop(body(".h-fig__img--dark"), "display")).toBe("none");
-    expect(prop(body(':root:not([data-theme="light"]) .h-fig__img--light'), "display")).toBe("none");
-    expect(prop(body(':root:not([data-theme="light"]) .h-fig__img--dark'), "display")).toBe("block");
     expect(prop(body(':root[data-theme="dark"] .h-fig__img--light'), "display")).toBe("none");
     expect(prop(body(':root[data-theme="dark"] .h-fig__img--dark'), "display")).toBe("block");
   });

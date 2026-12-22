@@ -1,10 +1,10 @@
 /**
- * Each page's head, written into the prerendered HTML by scripts/prerender.mjs: the title and description v4 gives the
- * page (src/content/seo.ts) in the page's language, the canonical address and its language alternates (hreflang en,
- * zh-CN and x-default on the English), Open Graph and Twitter cards, and structured data: the organization, the site
- * and the questions on the homepage; on every page a WebPage and (below the homepage) its breadcrumb; the API on the AI
- * models page; the questions on the database page. Also robots.txt and sitemap.xml. The docs and the legal documents
- * build their heads from the same parts (src/docs/head.ts: headFromMeta).
+ * Each page's head, written into the prerendered HTML by scripts/prerender.mjs: its title and description
+ * (src/content/seo.ts) in the page's language, the canonical address and its language alternates (hreflang en, zh-CN
+ * and x-default on the English), Open Graph and Twitter cards, and structured data: the organization and the site on the
+ * home page; on every page a WebPage and (below the home page) its breadcrumb; the API on the AI models page. Also
+ * robots.txt and sitemap.xml. The docs and the legal documents build their heads from the same parts (src/docs/head.ts:
+ * headFromMeta).
  *
  * The public origin is VITE_HOME_SITE_URL at build time (no trailing slash), https://tokensbeat.com by default: this
  * site is tokensbeat.com. Search engines index only that build: any other origin (a preview such as
@@ -15,7 +15,8 @@ import { C } from "@/content/copy";
 import { AHA_URL, API_BASE_URL, CONSOLE_ORIGIN } from "@/content/links";
 import { SEO } from "@/content/seo";
 import { pagePath, type PageId } from "@/content/site";
-import { LANGS, tagOf, translate, type Lang } from "@/i18n";
+import { sayIn } from "@/home/words";
+import { fill, LANGS, tagOf, translate, type Lang, type Vars } from "@/i18n";
 
 /** tokensbeat.com: the one origin whose build search engines may index. */
 export const PRODUCTION_SITE_URL = "https://tokensbeat.com";
@@ -23,23 +24,17 @@ export const SITE_URL = (import.meta.env.VITE_HOME_SITE_URL || PRODUCTION_SITE_U
 /** Whether this build is for search engines: tokensbeat.com's own, not a preview. */
 export const INDEXABLE = SITE_URL === PRODUCTION_SITE_URL && import.meta.env.VITE_HOME_NOINDEX !== "1";
 export const SITE_NAME = "TokensBeat";
-/** The social cards (public/og), 1200 x 630, one per language. */
-export const OG_IMAGE = { en: "/og/home.png", zh: "/og/home-zh.png", width: 1200, height: 630 } as const;
-const OG_ALT = "TokensBeat: Galaxies of Intelligence. Born from Within. Your creation at the core, the Bedrock ring and the Vanguard orbit around it.";
+/** What a link to any page shows (public/og): the top of the home page, 1200 x 630, one per language. */
+export const OG_IMAGE = { en: "/og/home.jpg", zh: "/og/home-zh.jpg", width: 1200, height: 630 } as const;
 
 export function pageUrl(page: PageId, lang: Lang): string {
   return `${SITE_URL}${pagePath(page, lang)}`;
 }
 
-export function pageMeta(page: PageId, lang: Lang) {
+/** A page's words for search and sharing; `vars` fill their `{name}` places. */
+function pageMeta(page: PageId, lang: Lang, vars?: Vars) {
   const text = SEO[page][lang];
-  return {
-    title: text.title,
-    description: text.description,
-    url: pageUrl(page, lang),
-    image: `${SITE_URL}${OG_IMAGE[lang]}`,
-    imageAlt: translate(lang, OG_ALT),
-  };
+  return { title: text.title, description: fill(text.description, vars), url: pageUrl(page, lang) };
 }
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -57,23 +52,8 @@ export type JsonLd = Record<string, unknown>;
 const ORG_ID = `${SITE_URL}/#organization`;
 const SITE_ID = `${SITE_URL}/#website`;
 
-/** The questions a page shows, as FAQPage data; `items` are already in the page's language. */
-function faqPage(page: PageId, lang: Lang, items: { q: string; a: string }[]): JsonLd {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "@id": `${pageUrl(page, lang)}#faq`,
-    inLanguage: tagOf(lang),
-    mainEntity: items.map((x) => ({
-      "@type": "Question",
-      name: x.q,
-      acceptedAnswer: { "@type": "Answer", text: x.a },
-    })),
-  };
-}
-
-export function structuredData(page: PageId, lang: Lang): JsonLd[] {
-  const meta = pageMeta(page, lang);
+export function structuredData(page: PageId, lang: Lang, vars?: Vars): JsonLd[] {
+  const meta = pageMeta(page, lang, vars);
   const out: JsonLd[] = [];
   if (page === "home") {
     out.push(
@@ -117,15 +97,6 @@ export function structuredData(page: PageId, lang: Lang): JsonLd[] {
       ],
     });
   }
-  if (page === "database") {
-    out.push(
-      faqPage(
-        page,
-        lang,
-        (["js", "psql", "price"] as const).map((id) => ({ q: translate(lang, C.database.faq[`${id}Q`]), a: translate(lang, C.database.faq[`${id}A`]) })),
-      ),
-    );
-  }
   if (page === "models") {
     out.push({
       "@context": "https://schema.org",
@@ -160,7 +131,7 @@ export function headFromMeta(m: HeadMeta, lang: Lang): string {
   const e = escapeHtml;
   const url = m.urls[lang];
   const image = `${SITE_URL}${OG_IMAGE[lang]}`;
-  const imageAlt = translate(lang, OG_ALT);
+  const imageAlt = sayIn(lang)("card-alt");
   const lines = [
     `<title>${e(m.title)}</title>`,
     `<meta name="description" content="${e(m.description)}" />`,
@@ -189,13 +160,10 @@ export function headFromMeta(m: HeadMeta, lang: Lang): string {
   return lines.join("\n    ");
 }
 
-/** The tags for one of the twelve pages' <head>, after the charset and viewport. */
-export function headTags(page: PageId, lang: Lang): string {
-  const m = pageMeta(page, lang);
-  return headFromMeta(
-    { title: m.title, description: m.description, urls: { en: pageUrl(page, "en"), zh: pageUrl(page, "zh") }, jsonLd: structuredData(page, lang) },
-    lang,
-  );
+/** The tags for one of the site's pages' <head>, after the charset and viewport. */
+export function headTags(page: PageId, lang: Lang, vars?: Vars): string {
+  const { title, description } = pageMeta(page, lang, vars);
+  return headFromMeta({ title, description, urls: { en: pageUrl(page, "en"), zh: pageUrl(page, "zh") }, jsonLd: structuredData(page, lang, vars) }, lang);
 }
 
 /** robots.txt: every page allowed; the sitemap only in an indexable build (a preview has none, its pages say noindex). */
@@ -203,7 +171,7 @@ export function robotsTxt(): string {
   return INDEXABLE ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n` : "User-agent: *\nAllow: /\n";
 }
 
-/** The twelve pages' entries for the sitemap: each page's address in every language. */
+/** The site's pages' entries for the sitemap: each page's address in every language. */
 export function pageEntries(pages: readonly PageId[]): Record<Lang, string>[] {
   return pages.map((page) => ({ en: pageUrl(page, "en"), zh: pageUrl(page, "zh") }));
 }

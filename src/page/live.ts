@@ -1,7 +1,7 @@
 /**
  * The three things the site reads live, from the API origin (API_ORIGIN), with no cookie and no credential:
  *   GET /api/v1/settings/public     whether top-ups are open (the pricing page hides its top-up button when they are not)
- *   GET /api/v1/model-plaza/prices  the plaza's public price list (the price maps on the homepage and /pricing/)
+ *   GET /api/v1/model-plaza/prices  the plaza's public price list (the price maps on /pricing/)
  *   GET /health                     the API gateway's health (the status page)
  * and the status snapshot beside the pages (GET /status.json on this origin: scripts/status-snapshot.mjs, run when the
  * site is published and every six hours).

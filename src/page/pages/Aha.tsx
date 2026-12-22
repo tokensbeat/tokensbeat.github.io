@@ -1,9 +1,9 @@
 /**
- * /aha/: v4's SiteAhaView. Aha, the agent app we run on our own platform: what it does (with its storage, and Aha Code,
- * the coding agent in early access inside Aha for Windows), its apps (LaTeX and TokensBeat News among them), each set as a story with its
- * own screenshot (../figures.tsx), and its store.
+ * /aha/: v4's SiteAhaView. Aha, the agent app we run on our own platform: what it does (with its storage, and Aha Work,
+ * the coding agent in early access inside Aha for Windows), its apps (LaTeX and TokensBeat News among them), each set as
+ * a story with its own screenshot (../figures.tsx), and its store.
  */
-import { BookOpen, Gift, LayoutGrid, MessageCircle, Sparkles, SquareTerminal, Zap } from "lucide-react";
+import { BookOpen, FileText, Gift, LayoutGrid, MessageCircle, Sparkles, Zap } from "lucide-react";
 import { C } from "@/content/copy";
 import { ahaAppUrl, docUrl, links, NEWS_URL } from "@/content/links";
 import { pagePath, type SiteStatus } from "@/content/site";
@@ -16,19 +16,18 @@ const TILES = [
   { id: "chat", icon: MessageCircle, label: C.aha.today.chatTitle },
   { id: "research", icon: BookOpen, label: C.aha.today.researchTitle },
   { id: "images", icon: Sparkles, label: C.aha.today.imagesTitle },
+  { id: "documents", icon: FileText, label: C.aha.today.documentsTitle },
   { id: "apps", icon: LayoutGrid, label: C.aha.apps.eyebrow },
   { id: "store", icon: Gift, label: C.aha.store.eyebrow },
-  { id: "workspace", icon: SquareTerminal, label: C.aha.today.workspaceTitle },
 ] as const;
 
-const TODAY: readonly (readonly ["chat" | "research" | "images" | "documents" | "video" | "session" | "workspace" | "storage" | "code", SiteStatus])[] = [
+const TODAY: readonly (readonly ["chat" | "research" | "images" | "documents" | "video" | "session" | "storage" | "code", SiteStatus])[] = [
   ["chat", "live"],
   ["research", "live"],
   ["images", "live"],
   ["documents", "live"],
   ["video", "beta"],
   ["session", "live"],
-  ["workspace", "beta"],
   ["storage", "live"],
   // Released inside Aha for Windows, shown for the accounts TokensBeat turns on (2026-11-16).
   ["code", "early"],
@@ -83,8 +82,7 @@ export function Aha() {
             status,
             title: t(A.today[`${id}Title`]),
             body: t(A.today[`${id}Body`]),
-            ...(id === "workspace" ? { href: pagePath("workspace", lang), linkLabel: t(C.common.learnMore) } : {}),
-            ...(id === "storage" ? { href: to.plazaStorage, linkLabel: t(C.footer.plaza) } : {}),
+            ...(id === "storage" ? { href: to.plazaStorage, linkLabel: t(C.common.plaza) } : {}),
           }))}
         />
       </Section>
@@ -115,11 +113,6 @@ export function Aha() {
           </li>
         </ul>
         <NotYet id="aha-store-missing" items={[t(A.store.consult)]} />
-      </Section>
-
-      <Section id="aha-reach" band>
-        <SectionHead id="aha-reach" eyebrow={t(A.reach.eyebrow)} title={t(A.reach.title)} lead={t(A.reach.lead)} status="coming" />
-        <More href={pagePath("build", lang)}>{t(C.pages.build.name)}</More>
       </Section>
 
       <CtaBand id="aha-cta" title={t(A.cta.title)} lead={t(A.cta.lead)} aside={<CtaArt art="aha" />}>

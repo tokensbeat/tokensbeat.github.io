@@ -1,20 +1,18 @@
 /**
- * The hero's night sky: a scatter of stars on one canvas, a few of them twinkling. The stars are fixed by a seed (the
- * same sky on every visit, in every browser) and placed in fractions of the canvas, so a resize only redraws them.
- * Most hold still; about half dim and come back slowly (a sine of 3 to 9 s, a few of 10 to 16 s, never brighter than
- * their own light and never faster than once in 3 s, so nothing flashes). The colours are the theme's star tokens
- * (--c-star, --c-star-cool, --c-star-warm in theme.css), read from the canvas.
+ * The stars in characters beside some pages' closing words (./ctaArt.ts): a scatter of stars in one ink (the canvas's
+ * colour, read again when the theme changes), fixed by a seed (the same sky on every visit, in every browser) and
+ * placed in fractions of the canvas, so a resize only redraws them; joined into constellations, turning round a pole
+ * star, set on a lattice under a wave of light, or gathered in a band (SkyOptions). Most stars hold still; about half
+ * dim and come back slowly (a sine of 3 to 9 s, a few of 10 to 16 s, never brighter than their own light and never
+ * faster than once in 3 s, so nothing flashes).
  *
  * startStarField runs it: one requestAnimationFrame loop drawing at most 30 times a second, only while the canvas is on
- * screen (IntersectionObserver), the tab is shown (visibilitychange) and the reader has not paused it. Under reduced
- * motion it draws one still sky and never loops. The canvas says what it is doing in data-state (moving, still,
- * paused, hidden, off) and gets data-drawn once it holds a sky, which the stylesheet fades in: the server sends an
- * empty canvas over the night ground, so there is nothing to mismatch and no flash.
- *
- * The product pages' closing bands draw variations of this sky (./ctaArt.ts, SkyOptions): the same seeded stars and
- * twinkle, set as characters in one ink (the canvas's colour, read again when the theme changes) beside the band's
- * words, and joined into constellations, turning round a pole star, or crossed by a wave of light.
+ * screen (IntersectionObserver) and the tab is shown (visibilitychange). Under reduced motion it draws one still sky
+ * and never loops. The canvas says what it is doing in data-state (moving, still, hidden, off) and gets data-drawn once
+ * it holds a sky, which the stylesheet fades in.
  */
+
+import type { ArtHandle } from "./lazyArt";
 
 export interface Star {
   /** Position, as fractions of the canvas's width and height. */
@@ -29,11 +27,9 @@ export interface Star {
   /** Seconds per twinkle. */
   period: number;
   phase: number;
-  /** 0 white, 1 cool, 2 warm. */
-  tint: 0 | 1 | 2;
 }
 
-/** The most stars a canvas holds (a large hero); a smaller one draws the first of them. */
+/** The most stars a canvas holds; a smaller one draws the first of them. */
 export const MAX_STARS = 620;
 /** One star per this many square CSS pixels. */
 const AREA_PER_STAR = 2600;
@@ -63,17 +59,11 @@ export function makeStars(seed = 2026, count = MAX_STARS): Star[] {
     const slow = kind > 0.9;
     const tw = kind < 0.45 ? 0 : slow ? 0.55 + rand() * 0.3 : 0.25 + rand() * 0.45;
     const period = slow ? 10 + rand() * 6 : 3 + rand() * 6;
-    const hue = rand();
-    stars.push({ x: rand(), y: rand(), r, a, tw, period, phase: rand() * Math.PI * 2, tint: hue < 0.7 ? 0 : hue < 0.88 ? 1 : 2 });
+    // A draw nothing uses any more (a star's tint): without it every seed would give another sky.
+    rand();
+    stars.push({ x: rand(), y: rand(), r, a, tw, period, phase: rand() * Math.PI * 2 });
   }
   return stars;
-}
-
-export const STARS: readonly Star[] = makeStars();
-
-/** How many stars a canvas of `w` x `h` CSS pixels holds. */
-export function starCount(w: number, h: number): number {
-  return Math.max(0, Math.min(MAX_STARS, Math.round((w * h) / AREA_PER_STAR)));
 }
 
 /** A star's light at `t` seconds: its full light, dimmed by up to `tw` of it as it twinkles. */
@@ -83,78 +73,13 @@ export function starAlpha(s: Star, t: number): number {
   return s.a * (1 - s.tw * dip);
 }
 
-/** The subset of CanvasRenderingContext2D the sky uses (tests pass a recorder). */
-export type SkyContext = Pick<CanvasRenderingContext2D, "setTransform" | "clearRect" | "fillRect" | "beginPath" | "arc" | "fill"> & {
-  globalAlpha: number;
-  fillStyle: string | CanvasGradient | CanvasPattern;
-  drawImage?: (image: CanvasImageSource, x: number, y: number, w: number, h: number) => void;
-};
-
-/** The glows of the bright stars, one per tint: a soft radial fade drawn once and stamped on each such star. */
-export type Glows = readonly [CanvasImageSource, CanvasImageSource, CanvasImageSource];
-
-/** The glow round a bright star reaches this many times its radius. */
-const GLOW = 4;
-
-/** The three glows (white, cool, warm) as small canvases, made once in the browser; null where a canvas cannot draw. */
-export function makeGlows(colours: readonly [string, string, string]): Glows | null {
-  const sprites = colours.map((colour) => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 32;
-    const g = c.getContext("2d");
-    if (!g) return null;
-    const fade = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    fade.addColorStop(0, colour);
-    fade.addColorStop(1, "transparent");
-    g.globalAlpha = 0.4;
-    g.fillStyle = fade;
-    g.fillRect(0, 0, 32, 32);
-    return c;
-  });
-  return sprites.every(Boolean) ? (sprites as unknown as Glows) : null;
-}
-
-/**
- * Draws the first `n` stars at `t` seconds on a `w` x `h` (CSS px) canvas, one colour at a time; the bright ones get
- * their soft glow when `glows` are given.
- */
-export function drawSky(ctx: SkyContext, stars: readonly Star[], n: number, w: number, h: number, t: number, colours: readonly [string, string, string], glows: Glows | null = null): void {
-  ctx.clearRect(0, 0, w, h);
-  for (const tint of [0, 1, 2] as const) {
-    ctx.fillStyle = colours[tint];
-    for (let i = 0; i < n; i++) {
-      const s = stars[i];
-      if (s.tint !== tint) continue;
-      const alpha = starAlpha(s, t);
-      const x = s.x * w;
-      const y = s.y * h;
-      ctx.globalAlpha = alpha;
-      if (s.r < 0.8) {
-        ctx.fillRect(x - s.r, y - s.r, s.r * 2, s.r * 2);
-        continue;
-      }
-      ctx.beginPath();
-      ctx.arc(x, y, s.r, 0, Math.PI * 2);
-      ctx.fill();
-      if (s.r > 1.3 && glows && ctx.drawImage) {
-        // A soft glow round the bright ones, fading with the star.
-        const g = s.r * GLOW;
-        ctx.drawImage(glows[tint], x - g, y - g, g * 2, g * 2);
-      }
-    }
-  }
-  ctx.globalAlpha = 1;
-}
-
-/* ------------------------------------------------------------------ the sky as characters (the closing bands) */
-
-/** A variation of the sky in characters (the product pages' closing bands); options left out are the hero's own. */
+/** One page's sky. */
 export interface SkyOptions {
   /** The glyphs of a speck, a small star and a bright one, in that order. */
   glyphs: string;
-  /** Which sky (the hero's is 2026). */
+  /** Which sky (2026). */
   seed?: number;
-  /** Stars per area, as a multiple of the hero's (1). */
+  /** Stars per area, as a multiple of one in every AREA_PER_STAR (1). */
   density?: number;
   /** Groups of nearby bright stars joined by dotted lines, up to this many (none). */
   constellations?: number;
@@ -181,7 +106,7 @@ export interface GlyphSky {
   linked: ReadonlySet<number>;
 }
 
-/** The subset of CanvasRenderingContext2D the sky in characters uses (tests pass a recorder). */
+/** The subset of CanvasRenderingContext2D the sky uses (tests pass a recorder). */
 export type GlyphContext = Pick<CanvasRenderingContext2D, "setTransform" | "clearRect" | "fillText"> & {
   globalAlpha: number;
   fillStyle: string | CanvasGradient | CanvasPattern;
@@ -387,29 +312,16 @@ export function drawGlyphSky(ctx: GlyphContext, sky: GlyphSky, w: number, h: num
   return drawn;
 }
 
-export type SkyState = "moving" | "still" | "paused" | "hidden" | "off";
-
-export interface StarFieldHandle {
-  /** Re-reads the reader's pause (and everything else) and starts or stops the loop. */
-  sync(): void;
-  stop(): void;
-}
+export type SkyState = "moving" | "still" | "hidden" | "off";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
-/**
- * Runs the sky on `canvas` (see the top of this file); `paused` is asked on every sync. With `options` it is a sky in
- * characters (SkyOptions), in the canvas's colour and font, read again when the theme changes.
- */
-export function startStarField(canvas: HTMLCanvasElement, paused: () => boolean = () => false, options?: SkyOptions): StarFieldHandle {
-  const ctx = canvas.getContext("2d") as (SkyContext & Partial<GlyphContext>) | null;
-  if (!ctx) return { sync: () => undefined, stop: () => undefined };
+/** Runs the sky on `canvas` (see the top of this file), in the canvas's colour and font. */
+export function startStarField(canvas: HTMLCanvasElement, options: SkyOptions): ArtHandle {
+  const ctx = canvas.getContext("2d") as GlyphContext | null;
+  if (!ctx) return { stop: () => undefined };
   const reduced = window.matchMedia?.(REDUCED) ?? null;
-  const css = getComputedStyle(canvas);
-  const colour = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-  const colours = [colour("--c-star", "#eef2fb"), colour("--c-star-cool", "#bcd0ff"), colour("--c-star-warm", "#ffe2bd")] as const;
-  const glows = options ? null : makeGlows(colours);
-  const glyphStars = options ? (options.seed == null ? STARS : makeStars(options.seed)) : STARS;
+  const stars = makeStars(options.seed);
   let sky: GlyphSky | null = null;
   let ink = "";
   let family = "";
@@ -418,7 +330,7 @@ export function startStarField(canvas: HTMLCanvasElement, paused: () => boolean 
     ink = now.color;
     family = now.fontFamily || "ui-monospace, monospace";
   };
-  if (options) readInk();
+  readInk();
 
   let w = 0;
   let h = 0;
@@ -429,9 +341,8 @@ export function startStarField(canvas: HTMLCanvasElement, paused: () => boolean 
   let inView = typeof IntersectionObserver !== "function";
 
   const draw = () => {
-    if (!w || !h) return;
-    if (options && sky) drawGlyphSky(ctx as GlyphContext, sky, w, h, t, ink, family, options);
-    else drawSky(ctx, STARS, starCount(w, h), w, h, t, colours, glows);
+    if (!sky) return;
+    drawGlyphSky(ctx, sky, w, h, t, ink, family, options);
     canvas.dataset.drawn = "";
   };
   const resize = () => {
@@ -444,7 +355,7 @@ export function startStarField(canvas: HTMLCanvasElement, paused: () => boolean 
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (options) sky = layGlyphSky(glyphStars, w, h, options);
+    sky = layGlyphSky(stars, w, h, options);
     draw();
   };
 
@@ -457,7 +368,7 @@ export function startStarField(canvas: HTMLCanvasElement, paused: () => boolean 
     draw();
   };
   const state = (): SkyState =>
-    reduced?.matches ? "still" : paused() ? "paused" : document.hidden ? "hidden" : !inView ? "off" : "moving";
+    reduced?.matches ? "still" : document.hidden ? "hidden" : !inView ? "off" : "moving";
   const sync = () => {
     const now = state();
     canvas.dataset.state = now;
@@ -485,13 +396,11 @@ export function startStarField(canvas: HTMLCanvasElement, paused: () => boolean 
   };
   reduced?.addEventListener?.("change", onMotion);
   document.addEventListener("visibilitychange", sync);
-  // A sky in characters takes the canvas's colour, which the theme sets; and a canvas cannot ask for a web font.
-  const dark = options ? (window.matchMedia?.("(prefers-color-scheme: dark)") ?? null) : null;
-  dark?.addEventListener?.("change", recolour);
-  const theme = options && typeof MutationObserver === "function" ? new MutationObserver(recolour) : null;
-  theme?.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+  // The canvas's colour is the theme's; and a canvas cannot ask for a web font.
+  const theme = typeof MutationObserver === "function" ? new MutationObserver(recolour) : null;
+  theme?.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   let stopped = false;
-  if (options) document.fonts?.load?.(`500 12px ${family}`).then(() => !stopped && draw(), () => undefined);
+  document.fonts?.load?.(`500 12px ${family}`).then(() => !stopped && draw(), () => undefined);
   const resizer = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
   resizer?.observe(canvas);
   const observer =
@@ -507,11 +416,9 @@ export function startStarField(canvas: HTMLCanvasElement, paused: () => boolean 
   sync();
 
   return {
-    sync,
     stop() {
       stopped = true;
       reduced?.removeEventListener?.("change", onMotion);
-      dark?.removeEventListener?.("change", recolour);
       document.removeEventListener("visibilitychange", sync);
       theme?.disconnect();
       resizer?.disconnect();

@@ -104,9 +104,10 @@ describe("the price map on /pricing/", () => {
     const piece = await figure(/^The lowest price per image/);
     expect(within(piece).getByRole("link", { name: "gpt-image-2, 0.04 / image" })).toBeInTheDocument();
     expect(piece.querySelector(".s1-metro__zone")).toBeNull();
-    // the text alternative: the same data as a list, out of sight
+    // the text alternative: the same data as a list, for anybody to open
     const list = document.getElementById("pricing-map-list")!;
-    expect(list).toHaveClass("h-visually-hidden");
+    expect(list.tagName).toBe("DETAILS");
+    expect(list.querySelector("summary")).toHaveTextContent("The price map as a list");
     expect(within(list).getByRole("list", { name: "Priced per 1M tokens, input / output" })).toHaveTextContent("gpt-5.5, 1.60 / 8.00");
     expect(within(list).getByRole("list", { name: "Priced by the piece" })).toHaveTextContent("gpt-image-2, 0.04 / image");
     expect(list).not.toHaveTextContent("o5-preview");

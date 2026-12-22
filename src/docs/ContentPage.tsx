@@ -1,30 +1,25 @@
 /**
  * The content pages (src/content/routes.ts) in the site's look: a guide of the docs (/docs/…: the Vue site's DocsView,
  * its words unchanged: the guides by group with a filter, the article, its sections on the side, the previous and next
- * guide) and a legal document (/legal/<id>/: LegalDocumentView, the Markdown as HTML). Their words come from
- * ContentDataContext (src/docs/data.ts, which this module never imports: the other pages' script must not carry them).
+ * guide) and a legal document (/legal/<id>/: LegalDocumentView, the Markdown as HTML). Their words, `data`, come from
+ * src/docs/data.ts, which this module never imports: the other pages' script must not carry them.
  * Every link of the old site's form goes where it lives now (./links.ts), in the page's language.
  */
-import { createContext, useContext, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { Code } from "@/components/s1lin/code";
 import { cn } from "@/components/s1lin/cn";
-import { docPath, isContentPage, legalPath, LEGAL_IDS, type DocSlug, type LegalId } from "@/content/routes";
+import { docPath, legalPath, LEGAL_IDS, type ContentPage as ContentPageId, type DocSlug, type LegalId } from "@/content/routes";
 import { useI18n, type Lang } from "@/i18n";
-import { usePage } from "@/page/chrome";
 import { More } from "@/page/parts";
 import type { DocArticle, DocBlock, DocText } from "./articles";
 import type { ContentData } from "./data";
 import { resolveContentHref } from "./links";
 import { renderMarkdown } from "./markdown";
 
-export const ContentDataContext = createContext<ContentData | null>(null);
-
 /** The page App shows for a content page: the guide or the legal document its address names. */
-export function ContentPage() {
-  const page = usePage();
-  const data = useContext(ContentDataContext);
-  if (!data || !isContentPage(page)) throw new Error(`content page ${page} without its words`);
+export function ContentPage({ page, data }: { page: ContentPageId; data: ContentData | null }) {
+  if (!data) throw new Error(`content page ${page} without its words`);
   return page.startsWith("docs:") ? <DocsPage data={data} slug={page.slice(5) as DocSlug} /> : <LegalPage data={data} id={page.slice(6) as LegalId} />;
 }
 
@@ -110,7 +105,7 @@ function Block({ block, section }: { block: DocBlock; section: string }) {
       );
     case "table":
       return (
-        <div className="h-prose__table" role="region" aria-label={section} tabIndex={0}>
+        <div className="h-prose__table" role="group" aria-label={section} tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -188,7 +183,7 @@ function DocsPage({ data, slug }: { data: ContentData; slug: DocSlug }) {
               ))}
             </section>
           ))}
-          <nav className="h-docs__pager" aria-label={text(data.ui.navigation)}>
+          <nav className="h-docs__pager" aria-label={`${text(data.ui.previous)} / ${text(data.ui.next)}`}>
             {previous && (
               <a className="h-docs__prev" href={docPath(previous.slug as DocSlug, lang)}>
                 <span>

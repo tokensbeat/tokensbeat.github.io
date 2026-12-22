@@ -1,71 +1,36 @@
 /**
- * The site's map, as tokensbeat.com's earlier Vue site (v4) had it: its twelve pages and /start/, how the head's
- * Platform menu groups them, and the status label every product claim carries; plus the facts and code the pages
- * print. Words live in ./copy.ts.
+ * The site's own pages, the status label a product claim carries, and the facts and code the pages print. Words live in
+ * ./copy.ts, the home page's in src/home/words.json.
  *   live    open to everyone today
  *   beta    open with limits (invite only, limited preview)
- *   early   built and tested; open to our own apps first, to other builders later
+ *   early   built and tested; not open to everyone yet
  *   coming  planned, not built
  *
- * Addresses: each page is a folder, /<slug>/ in English and /zh/<slug>/ in Chinese (the homepage / and /zh/), each
- * prerendered (scripts/prerender.mjs). v4's /ai-models is /ai-models/ here; the docs and the legal documents are pages
- * of this site too (./routes.ts).
+ * Addresses: each page is a folder, /<slug>/ in English and /zh/<slug>/ in Chinese (the home page / and /zh/), each
+ * prerendered (scripts/prerender.mjs). The docs and the legal documents are pages of this site too (./routes.ts).
  */
 import type { Lang } from "@/i18n";
 
 export type SiteStatus = "live" | "beta" | "early" | "coming";
-export const STATUSES: readonly SiteStatus[] = ["live", "beta", "early", "coming"];
 
-export type PageId = "home" | "database" | "storage" | "models" | "agents" | "workspace" | "aha" | "supabase" | "pricing" | "help" | "build" | "status" | "start";
+/** Every page's folder, in the site's order; "" is the home page. */
+const SLUGS = {
+  home: "",
+  models: "ai-models",
+  aha: "aha",
+  help: "help",
+  status: "status",
+  pricing: "pricing",
+  // The visitor chooses the console or Aha; invite links (?aff=CODE) lead here.
+  start: "start",
+} as const;
 
-export interface SitePage {
-  id: PageId;
-  /** The folder: "" for the homepage. */
-  slug: string;
-  /** Serve: what runs your app in production. Support: what helps you while you build. */
-  group: "serve" | "support" | "company";
-  status?: SiteStatus;
-}
+export type PageId = keyof typeof SLUGS;
+export const PAGE_IDS = Object.keys(SLUGS) as PageId[];
 
-export const SITE_PAGES: readonly SitePage[] = [
-  { id: "home", slug: "", group: "company" },
-  { id: "database", slug: "database", group: "serve", status: "early" },
-  { id: "storage", slug: "storage", group: "serve", status: "early" },
-  { id: "models", slug: "ai-models", group: "serve", status: "live" },
-  { id: "agents", slug: "agents", group: "serve", status: "early" },
-  { id: "aha", slug: "aha", group: "serve", status: "live" },
-  { id: "workspace", slug: "workspace", group: "support", status: "beta" },
-  { id: "supabase", slug: "supabase", group: "support" },
-  { id: "help", slug: "help", group: "support" },
-  { id: "build", slug: "build", group: "support" },
-  { id: "status", slug: "status", group: "support" },
-  { id: "pricing", slug: "pricing", group: "company" },
-  // Get started: the head's go button; the visitor chooses the console or Aha.
-  { id: "start", slug: "start", group: "company" },
-];
-
-const byId = new Map(SITE_PAGES.map((p) => [p.id, p]));
-
-export function sitePage(id: PageId): SitePage {
-  const page = byId.get(id);
-  if (!page) throw new Error(`unknown site page ${id}`);
-  return page;
-}
-
-/** The Platform menu, in order: Serve first (the product), then Support. */
-export const NAV_SERVE: readonly PageId[] = ["database", "storage", "models", "agents", "aha"];
-export const NAV_SUPPORT: readonly PageId[] = ["workspace", "supabase", "help", "status", "build"];
-
-/** A page's address in a language: /, /zh/, /database/, /zh/database/. */
+/** A page's address in a language: /, /zh/, /pricing/, /zh/pricing/. */
 export function pagePath(id: PageId, lang: Lang): string {
-  const slug = sitePage(id).slug;
-  return `/${lang === "zh" ? "zh/" : ""}${slug ? `${slug}/` : ""}`;
-}
-
-/** The page an address shows (the language is langOfPath's); null for an address with no page. */
-export function pageOfPath(pathname: string): PageId | null {
-  const rest = pathname.replace(/^\/zh(?=\/|$)/, "").replace(/^\/+|\/+$/g, "");
-  return SITE_PAGES.find((p) => p.slug === rest)?.id ?? null;
+  return `/${lang === "zh" ? "zh/" : ""}${SLUGS[id] && `${SLUGS[id]}/`}`;
 }
 
 /** The docs guides the help page lists, by their slug (/docs/<id>/: ./routes.ts DOC_SLUGS). */
@@ -98,66 +63,6 @@ export const API_STYLES = [
   { id: "gemini", path: "/v1beta/models" },
   { id: "images", path: "/v1/images/generations" },
 ] as const;
-
-/** Code shown on the pages (v4's SITE_CODE). Endpoint paths are the project's real paths; the host is a placeholder. */
-export const SITE_CODE = {
-  projectPaths: [
-    { path: "/rest/v1", label: "PostgREST" },
-    { path: "/auth/v1", label: "GoTrue" },
-    { path: "/storage/v1", label: "Storage" },
-    { path: "/realtime/v1", label: "Realtime" },
-  ],
-  projectEndpoints: `PROJECT_URL/rest/v1       PostgREST
-PROJECT_URL/auth/v1       GoTrue
-PROJECT_URL/storage/v1    Storage
-PROJECT_URL/realtime/v1   Realtime`,
-  restCurl: `curl "$PROJECT_URL/rest/v1/notes?select=id,title&done=eq.false" \\
-  -H "apikey: $ANON_KEY" \\
-  -H "Authorization: Bearer $USER_TOKEN"`,
-  storageCurl: `# Upload a file into a private bucket
-curl -X POST "$PROJECT_URL/storage/v1/object/avatars/u1.png" \\
-  -H "apikey: $ANON_KEY" \\
-  -H "Authorization: Bearer $USER_TOKEN" \\
-  -H "Content-Type: image/png" \\
-  --data-binary "@u1.png"
-
-# Listen for database changes
-wss://PROJECT_HOST/realtime/v1/websocket?apikey=$ANON_KEY`,
-  workspaceTerminal: `$ ssh aha-workspace
-workspace:~$ claude        # Claude Code
-workspace:~$ codex         # Codex
-workspace:~$ claude mcp add opera -- \\
-    npx -y @playwright/mcp@latest \\
-    --cdp-endpoint http://127.0.0.1:9222`,
-  supabaseClient: `import { createClient } from '@supabase/supabase-js'
-
-const db = createClient(PROJECT_URL, ANON_KEY)
-
-const { data } = await db
-  .from('notes')
-  .select('id, title')
-  .eq('done', false)`,
-  agentRun: `{
-  "assistant": {
-    "name": "Ada",
-    "operator": "Your company",
-    "instructions": "Answer questions about orders."
-  },
-  "tools": [{
-    "name": "find_order",
-    "description": "Look up an order by its number",
-    "parameters": {
-      "type": "object",
-      "properties": { "number": { "type": "string" } }
-    },
-    "effect": "read",
-    "transport": {
-      "kind": "http", "endpoint": "api", "path": "orders"
-    },
-    "approval": "none"
-  }]
-}`,
-} as const;
 
 /**
  * The AI models page's code examples (v4's EndpointSnippets), with the notes under each.

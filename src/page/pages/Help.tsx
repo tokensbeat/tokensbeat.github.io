@@ -1,12 +1,12 @@
-/** /help/: v4's SiteHelpView. Guides for every step, a person by ticket, the status page, help for builders. */
-import { ArrowRight, Users } from "lucide-react";
+/** /help/: v4's SiteHelpView. Guides for every step, a person by ticket, the status page. */
+import { ArrowRight } from "lucide-react";
 import { C } from "@/content/copy";
 import { docUrl, links } from "@/content/links";
 import { HELP_GUIDES, pagePath } from "@/content/site";
 import { useI18n } from "@/i18n";
 import { CtaArt } from "../CtaArt";
 import { Spread } from "../figures";
-import { BeatLine, CtaBand, Lines, LinkButton, More, NotYet, PageHero, Section, SectionHead, StatusChip } from "../parts";
+import { BeatLine, CtaBand, LinkButton, More, PageHero, Section, SectionHead, StatusChip } from "../parts";
 
 const PEOPLE = ["open", "reply", "track"] as const;
 
@@ -86,16 +86,6 @@ export function Help() {
       <Section id="help-status">
         <SectionHead id="help-status" eyebrow={t(H.status.eyebrow)} title={t(H.status.title)} lead={t(H.status.lead)} />
         <More href={pagePath("status", lang)}>{t(H.status.cta)}</More>
-      </Section>
-
-      <Section id="help-builders" band>
-        <SectionHead id="help-builders" eyebrow={t(H.builders.eyebrow)} title={t(H.builders.title)} status="early" />
-        <Lines icon={Users} items={(["setup", "review"] as const).map((id) => t(H.builders[id]))} />
-        <NotYet id="help-builders-missing" items={[t(H.builders.consult)]} />
-        <p className="h-after h-legal">
-          <More href={to.terms}>{t(C.footer.terms)}</More>
-          <More href={to.privacy}>{t(C.footer.privacy)}</More>
-        </p>
       </Section>
 
       <CtaBand id="help-cta" title={t(H.cta.title)} lead={t(H.cta.lead)} aside={<CtaArt art="help" />}>

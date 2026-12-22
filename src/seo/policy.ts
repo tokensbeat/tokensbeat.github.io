@@ -2,8 +2,9 @@
  * The pages' security policy. GitHub Pages sends no headers of a site's choosing, so scripts/prerender.mjs writes the
  * policy into every prerendered page as <meta> tags, first in its head, once the hashes of the pages' inline scripts are
  * known (policyTags below):
- *   - Content-Security-Policy: this origin only, plus the API origin the live checks call (src/page/live.ts), the
- *     inline scripts by their hashes (the theme script, the 404 page's redirect script; JSON-LD is data, not script)
+ *   - Content-Security-Policy: this origin only, plus the API origin the live checks call (src/page/live.ts) and, once
+ *     sign-up is open, the origin the letter's form sends to (src/home/Home.tsx LETTER_API), the inline scripts by
+ *     their hashes (day and night, the 404 page's redirect script; JSON-LD is data, not script)
  *     and Cloudflare Web Analytics' beacon, which Cloudflare's edge adds to the pages of a site it proxies. A policy
  *     in a <meta> tag cannot say frame-ancestors (browsers ignore it there), so it is left out;
  *   - the referrer policy.
@@ -22,7 +23,7 @@ export const REFERRER_POLICY = "strict-origin-when-cross-origin";
 const HTTPS_ORIGIN = /^https:\/\/[a-z0-9.-]+(:\d+)?$/;
 
 /**
- * The policy for the site's pages: this origin only, plus `connect` (the API origin), the inline scripts' hashes and
+ * The policy for the site's pages: this origin only, plus `connect` (what the pages call), the inline scripts' hashes and
  * Cloudflare's analytics beacon (its script origin, and its report origin for connect).
  */
 export function contentSecurityPolicy(hashes: readonly string[] = [], connect: readonly string[] = []): string {
@@ -31,7 +32,7 @@ export function contentSecurityPolicy(hashes: readonly string[] = [], connect: r
   return [
     "default-src 'self'",
     `script-src 'self' ${BEACON_SCRIPT_ORIGIN}${hashes.map((h) => ` '${h}'`).join("")}`,
-    // React writes style attributes (the orbit's label positions): inline styles, not inline scripts.
+    // Style attributes carry numbers (a bar's length, a square's place): inline styles, not inline scripts.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
@@ -42,8 +43,8 @@ export function contentSecurityPolicy(hashes: readonly string[] = [], connect: r
   ].join("; ");
 }
 
-/** The <meta> tags for pages whose inline scripts hash to `hashes`, calling the API at `apiOrigin` ("" for none). */
-export function policyTags({ hashes, apiOrigin = "" }: { hashes: readonly string[]; apiOrigin?: string }): string {
-  const policy = contentSecurityPolicy(hashes, apiOrigin ? [apiOrigin] : []);
+/** The <meta> tags for pages whose inline scripts hash to `hashes`, calling the origins in `connect`. */
+export function policyTags({ hashes, connect = [] }: { hashes: readonly string[]; connect?: readonly string[] }): string {
+  const policy = contentSecurityPolicy(hashes, connect);
   return [`<meta http-equiv="Content-Security-Policy" content="${policy}" />`, `<meta name="referrer" content="${REFERRER_POLICY}" />`].join("\n    ");
 }

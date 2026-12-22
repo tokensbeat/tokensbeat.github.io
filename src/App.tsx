@@ -1,49 +1,34 @@
 /**
- * One page of the site in one language. The same tree is rendered to HTML at build time (entry-server.tsx) and
- * hydrated in the browser (main.tsx); nothing in it may differ between the two (no dates, no storage, no window).
- * A content page (a guide or a legal document: src/content/routes.ts) needs its words, `content` (src/docs/data.ts),
- * which the prerender imports and the browser loads before it hydrates such a page.
+ * The own part of a page that React hydrates (every page but the home page and the letter's two), in one language: what
+ * stands between the head and the foot, which are written once (src/page/chrome.tsx). The same tree is rendered to HTML
+ * at build time (entry-server.tsx) and hydrated in the browser (main.tsx); nothing in it may differ between the two (no
+ * dates, no storage, no window). A content page (a guide or a legal document: src/content/routes.ts) needs its words,
+ * `content` (src/docs/data.ts), which the prerender imports and the browser loads before it hydrates such a page.
  */
-import { C } from "@/content/copy";
 import { isContentPage, type AppPage } from "@/content/routes";
-import { ContentDataContext, ContentPage } from "@/docs/ContentPage";
+import { ContentPage } from "@/docs/ContentPage";
 import type { ContentData } from "@/docs/data";
-import { I18nProvider, useT, type Lang } from "@/i18n";
+import { I18nProvider, type Lang } from "@/i18n";
 import { KitWords } from "@/i18n/kitWords";
-import { Foot, PageContext, RunningHead } from "@/page/chrome";
 import { NotFound } from "@/page/NotFound";
 import { PAGE_COMPONENTS } from "@/page/pages";
 
-export type { AppPage };
-
-function Shell({ page }: { page: AppPage }) {
-  const t = useT();
-  const Page = page === "404" ? NotFound : isContentPage(page) ? ContentPage : PAGE_COMPONENTS[page];
+function Own({ page, content }: { page: AppPage; content: ContentData | null }) {
+  if (page === "404") return <NotFound />;
+  if (isContentPage(page)) return <ContentPage page={page} data={content} />;
+  const Page = PAGE_COMPONENTS[page as keyof typeof PAGE_COMPONENTS];
   if (!Page) throw new Error(`no component for page ${page}`);
-  const titleId = page === "404" ? "nf-title" : isContentPage(page) ? "content-title" : `${page}-title`;
-  return (
-    <div className="h-app">
-      <a className="h-skip" href="#main">
-        {t(C.nav.skip)}
-      </a>
-      <RunningHead />
-      <main id="main" className="h-main" tabIndex={-1} aria-labelledby={titleId}>
-        <Page />
-      </main>
-      <Foot />
-    </div>
-  );
+  return <Page />;
 }
 
-export function App({ lang, page = "home", content = null }: { lang: Lang; page?: AppPage; content?: ContentData | null }) {
+export function App({ lang, page, content = null }: { lang: Lang; page: AppPage; content?: ContentData | null }) {
+  const titleId = page === "404" ? "nf-title" : isContentPage(page) ? "content-title" : `${page}-title`;
   return (
     <I18nProvider lang={lang}>
       <KitWords>
-        <PageContext.Provider value={page}>
-          <ContentDataContext.Provider value={content}>
-            <Shell page={page} />
-          </ContentDataContext.Provider>
-        </PageContext.Provider>
+        <main id="main" className="h-main" tabIndex={-1} aria-labelledby={titleId}>
+          <Own page={page} content={content} />
+        </main>
       </KitWords>
     </I18nProvider>
   );

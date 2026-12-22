@@ -25,18 +25,18 @@ describe("the pages' policy (<meta> tags)", () => {
   });
 
   it("writes the policy and the referrer policy as tags whose attribute it cannot end", () => {
-    const tags = policyTags({ hashes: ["sha256-YWJj+/="], apiOrigin: "https://api.tokensbeat.com" });
+    const tags = policyTags({ hashes: ["sha256-YWJj+/="], connect: ["https://api.tokensbeat.com", "https://aha.tokensbeat.com"] });
     const [csp, referrer] = tags.split("\n").map((l) => l.trim());
-    expect(csp).toBe(`<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(["sha256-YWJj+/="], ["https://api.tokensbeat.com"])}" />`);
+    expect(csp).toBe(`<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(["sha256-YWJj+/="], ["https://api.tokensbeat.com", "https://aha.tokensbeat.com"])}" />`);
     expect(csp.match(/"/g)).toHaveLength(4);
     expect(referrer).toBe(`<meta name="referrer" content="${REFERRER_POLICY}" />`);
     expect(directive(policyTags({ hashes: [] }).split('content="')[1], "connect-src")).toBe("connect-src 'self' https://cloudflareinsights.com");
   });
 
-  it("refuses an API origin that is not an https origin, and a hash that is not one", () => {
-    expect(() => policyTags({ hashes: [], apiOrigin: "http://api.tokensbeat.com" })).toThrow();
-    expect(() => policyTags({ hashes: [], apiOrigin: "https://api.tokensbeat.com/v1" })).toThrow();
-    expect(() => policyTags({ hashes: [], apiOrigin: "https://x.example; script-src *" })).toThrow();
+  it("refuses an address that is not an https origin, and a hash that is not one", () => {
+    expect(() => policyTags({ hashes: [], connect: ["http://api.tokensbeat.com"] })).toThrow();
+    expect(() => policyTags({ hashes: [], connect: ["https://api.tokensbeat.com/v1"] })).toThrow();
+    expect(() => policyTags({ hashes: [], connect: ["https://x.example; script-src *"] })).toThrow();
     expect(() => policyTags({ hashes: ["sha256-a' 'unsafe-inline"] })).toThrow();
   });
 });

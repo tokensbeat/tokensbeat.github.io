@@ -2,22 +2,22 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { App } from "@/App";
 import { C } from "@/content/copy";
-import { pageOfPath, pagePath } from "@/content/site";
-import { langOfPath, missingZh, pathOf, translate } from "@/i18n";
+import { pagePath, type PageId } from "@/content/site";
+import { langOfPath, missingZh, translate } from "@/i18n";
 import { ZH } from "@/i18n/zh";
-import { BUILT_PAGES } from "@/page/pages";
+import { PAGE_COMPONENTS } from "@/page/pages";
 import { headTags } from "@/seo/head";
+
+const PAGES = Object.keys(PAGE_COMPONENTS) as PageId[];
 
 describe("translate", () => {
   it("gives the English for English, the Chinese for Chinese", () => {
-    expect(translate("en", C.nav.launchAha)).toBe("Launch Aha");
-    expect(translate("zh", C.nav.launchAha)).toBe("启动 Aha");
+    expect(translate("en", C.start.aha.go)).toBe("Launch Aha");
+    expect(translate("zh", C.start.aha.go)).toBe("启动 Aha");
   });
 
   it("drops a context in English and looks it up first in Chinese", () => {
-    expect(translate("en", C.pages.supabase.name)).toBe("Coming from Supabase");
-    expect(translate("zh", C.pages.supabase.name)).toBe("从 Supabase 迁移");
-    expect(translate("zh", C.supabase.eyebrow)).toBe("从 Supabase 迁来");
+    expect(translate("en", C.models.apis.images)).toBe("Images");
     expect(translate("zh", C.models.apis.images)).toBe("Images");
     expect(translate("zh", C.pricing.table.images)).toBe("图片");
   });
@@ -32,17 +32,14 @@ describe("translate", () => {
     expect(langOfPath("/zh/")).toBe("zh");
     expect(langOfPath("/zh/pricing/")).toBe("zh");
     expect(langOfPath("/zhx")).toBe("en");
-    expect(pathOf("zh")).toBe("/zh/");
     expect(pagePath("models", "en")).toBe("/ai-models/");
     expect(pagePath("models", "zh")).toBe("/zh/ai-models/");
-    expect(pageOfPath("/zh/ai-models/")).toBe("models");
-    expect(pageOfPath("/")).toBe("home");
-    expect(pageOfPath("/nope/")).toBeNull();
+    expect([pagePath("home", "en"), pagePath("home", "zh")]).toEqual(["/", "/zh/"]);
   });
 });
 
 describe("the Chinese pages", () => {
-  it.each(BUILT_PAGES)("%s has Chinese for every text it shows, and for its head", (page) => {
+  it.each(PAGES)("%s has Chinese for every text it shows, and for its head", (page) => {
     missingZh.clear();
     renderToString(createElement(App, { lang: "zh", page }));
     headTags(page, "zh");
@@ -50,7 +47,7 @@ describe("the Chinese pages", () => {
   });
 
   // Production left Microsoft Azure on 2026-11-17: no page may still say a part of the service runs or keeps a key there.
-  it.each(BUILT_PAGES)("%s names no Azure service, in either language", (page) => {
+  it.each(PAGES)("%s names no Azure service, in either language", (page) => {
     for (const lang of ["en", "zh"] as const) expect(renderToString(createElement(App, { lang, page })), lang).not.toMatch(/Azure/);
   });
 

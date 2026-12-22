@@ -1,0 +1,543 @@
+{
+ "read": "2026-12-22T11:45Z",
+ "windows": {
+  "url": "https://dl.tokensbeat.com/aha-work/win/aha-work-1.4.308-windows-x64-setup.exe",
+  "size": 547555232
+ },
+ "android": {
+  "url": "https://dl.tokensbeat.com/Aha-1.4.1-android.apk",
+  "size": 71590101
+ },
+ "groups": [
+  {
+   "id": 10,
+   "name": "DeepSeek",
+   "rate_multiplier": 0.3,
+   "image_rate_independent": false,
+   "image_rate_multiplier": 1,
+   "video_rate_independent": false,
+   "video_rate_multiplier": 1,
+   "models": [
+    {
+     "name": "deepseek-v4.1-flash-1214",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 3e-07,
+      "output_price": 1.2e-06,
+      "per_request_price": null
+     }
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Google",
+   "rate_multiplier": 0.3,
+   "image_rate_independent": false,
+   "image_rate_multiplier": 1,
+   "video_rate_independent": false,
+   "video_rate_multiplier": 1,
+   "models": [
+    {
+     "name": "nano-banana-3",
+     "pricing": {
+      "billing_mode": "image",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": 0.1,
+      "intervals": [
+       {
+        "per_request_price": 0.1,
+        "tier_label": "1K"
+       },
+       {
+        "per_request_price": 0.1,
+        "tier_label": "2K"
+       },
+       {
+        "per_request_price": 0.1,
+        "tier_label": "4K"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "OpenAI",
+   "rate_multiplier": 0.3,
+   "image_rate_independent": false,
+   "image_rate_multiplier": 1,
+   "video_rate_independent": false,
+   "video_rate_multiplier": 1,
+   "models": [
+    {
+     "name": "gpt-4o-mini-tts",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 6e-07,
+      "output_price": 1.2e-05,
+      "per_request_price": null
+     }
+    },
+    {
+     "name": "gpt-6.1-terra",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 1e-06,
+      "output_price": 5e-06,
+      "per_request_price": null,
+      "base_input_tokens": 272000
+     }
+    },
+    {
+     "name": "gpt-6.2-sol",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 2e-06,
+      "output_price": 1e-05,
+      "per_request_price": null,
+      "base_input_tokens": 272000
+     }
+    },
+    {
+     "name": "gpt-6.3-astra",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 8e-06,
+      "output_price": 4e-05,
+      "per_request_price": null,
+      "base_input_tokens": 272000
+     }
+    },
+    {
+     "name": "gpt-image-2",
+     "pricing": {
+      "billing_mode": "image",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": 0.15,
+      "intervals": [
+       {
+        "per_request_price": 0.15,
+        "tier_label": "1K"
+       },
+       {
+        "per_request_price": 0.15,
+        "tier_label": "2K"
+       },
+       {
+        "per_request_price": 0.15,
+        "tier_label": "4K"
+       }
+      ]
+     }
+    },
+    {
+     "name": "gpt-realtime-2.1",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 3.2e-05,
+      "output_price": 6.4e-05,
+      "per_request_price": null
+     }
+    },
+    {
+     "name": "gpt-realtime-2.1-mini",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 1e-05,
+      "output_price": 2e-05,
+      "per_request_price": null
+     }
+    },
+    {
+     "name": "gpt-transcribe",
+     "pricing": null
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Qwen",
+   "rate_multiplier": 0.3,
+   "image_rate_independent": false,
+   "image_rate_multiplier": 1,
+   "video_rate_independent": false,
+   "video_rate_multiplier": 1,
+   "models": [
+    {
+     "name": "deepseek-v4.1-flash-1214",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 3e-07,
+      "output_price": 1.2e-06,
+      "per_request_price": null
+     }
+    },
+    {
+     "name": "qwen3-asr",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 1.5e-07,
+      "output_price": 4.7e-07,
+      "per_request_price": null
+     }
+    },
+    {
+     "name": "qwen3-asr-realtime",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 1.5e-07,
+      "output_price": 4.7e-07,
+      "per_request_price": null
+     }
+    },
+    {
+     "name": "qwen3-embedding-0.6b",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 3e-08,
+      "output_price": 0,
+      "per_request_price": null
+     }
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Claude",
+   "rate_multiplier": 0.35,
+   "image_rate_independent": false,
+   "image_rate_multiplier": 1,
+   "video_rate_independent": false,
+   "video_rate_multiplier": 1,
+   "models": [
+    {
+     "name": "claude-fable-5-2",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 8e-06,
+      "output_price": 4e-05,
+      "per_request_price": null
+     }
+    },
+    {
+     "name": "claude-haiku-5-5",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 1e-07,
+      "output_price": 5e-07,
+      "per_request_price": null,
+      "base_input_tokens": 100000
+     }
+    },
+    {
+     "name": "claude-opus-5-5",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 4e-06,
+      "output_price": 2e-05,
+      "per_request_price": null
+     }
+    },
+    {
+     "name": "claude-sonnet-5-5",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 2e-06,
+      "output_price": 1e-05,
+      "per_request_price": null
+     }
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "name": "GLM",
+   "rate_multiplier": 0.4,
+   "image_rate_independent": false,
+   "image_rate_multiplier": 1,
+   "video_rate_independent": false,
+   "video_rate_multiplier": 1,
+   "models": [
+    {
+     "name": "glm-5.4",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 1.4e-06,
+      "output_price": 4.4e-06,
+      "per_request_price": null
+     }
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "name": "HY",
+   "rate_multiplier": 1,
+   "image_rate_independent": false,
+   "image_rate_multiplier": 1,
+   "video_rate_independent": false,
+   "video_rate_multiplier": 1,
+   "models": [
+    {
+     "name": "hunyuan-3d",
+     "pricing": {
+      "billing_mode": "per_request",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": null,
+      "intervals": [
+       {
+        "per_request_price": 0.3,
+        "tier_label": "standard"
+       },
+       {
+        "per_request_price": 0.6,
+        "tier_label": "pbr"
+       }
+      ]
+     }
+    },
+    {
+     "name": "hy4",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 8.34e-07,
+      "output_price": 2.501e-06,
+      "per_request_price": null
+     }
+    },
+    {
+     "name": "hy4-flash",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 7e-08,
+      "output_price": 2.81e-07,
+      "per_request_price": null
+     }
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Jev",
+   "rate_multiplier": 1,
+   "image_rate_independent": false,
+   "image_rate_multiplier": 1,
+   "video_rate_independent": false,
+   "video_rate_multiplier": 1,
+   "models": [
+    {
+     "name": "jev-latest",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 4.2e-08,
+      "output_price": 0,
+      "per_request_price": null
+     }
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "MiniMax",
+   "rate_multiplier": 1,
+   "image_rate_independent": false,
+   "image_rate_multiplier": 1,
+   "video_rate_independent": true,
+   "video_rate_multiplier": 1,
+   "models": [
+    {
+     "name": "minimax-m4",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 8e-07,
+      "output_price": 3.1e-06,
+      "per_request_price": null
+     }
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "name": "Video",
+   "rate_multiplier": 1,
+   "image_rate_independent": false,
+   "image_rate_multiplier": 1,
+   "video_rate_independent": false,
+   "video_rate_multiplier": 1,
+   "models": [
+    {
+     "name": "minimaxH3",
+     "pricing": {
+      "billing_mode": "per_request",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": 0.119432
+     }
+    },
+    {
+     "name": "seedance-2.0-fast-sss",
+     "pricing": {
+      "billing_mode": "video",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": null,
+      "intervals": [
+       {
+        "per_request_price": 0.029858,
+        "tier_label": "480p"
+       },
+       {
+        "per_request_price": 0.044787,
+        "tier_label": "720p"
+       }
+      ]
+     }
+    },
+    {
+     "name": "seedance-2.0-mini-sss",
+     "pricing": {
+      "billing_mode": "video",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": null,
+      "intervals": [
+       {
+        "per_request_price": 0.017915,
+        "tier_label": "480p"
+       },
+       {
+        "per_request_price": 0.03583,
+        "tier_label": "720p"
+       }
+      ]
+     }
+    },
+    {
+     "name": "seedance-2.0-sss",
+     "pricing": {
+      "billing_mode": "video",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": null,
+      "intervals": [
+       {
+        "per_request_price": 0.044787,
+        "tier_label": "480p"
+       },
+       {
+        "per_request_price": 0.074645,
+        "tier_label": "720p"
+       },
+       {
+        "per_request_price": 0.238864,
+        "tier_label": "1080p"
+       }
+      ]
+     }
+    },
+    {
+     "name": "seedance-2.5-flash-sss",
+     "pricing": {
+      "billing_mode": "video",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": null,
+      "intervals": [
+       {
+        "per_request_price": 0.044787,
+        "tier_label": "480p"
+       },
+       {
+        "per_request_price": 0.089574,
+        "tier_label": "720p"
+       }
+      ]
+     }
+    },
+    {
+     "name": "seedance-2.5-special",
+     "pricing": {
+      "billing_mode": "per_request",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": 2.09006
+     }
+    },
+    {
+     "name": "seedance-2.5-sss",
+     "pricing": {
+      "billing_mode": "video",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": null,
+      "intervals": [
+       {
+        "per_request_price": 0.089574,
+        "tier_label": "480p"
+       },
+       {
+        "per_request_price": 0.134361,
+        "tier_label": "720p"
+       },
+       {
+        "per_request_price": 0.253793,
+        "tier_label": "1080p"
+       }
+      ]
+     }
+    },
+    {
+     "name": "wan3.0-video",
+     "pricing": {
+      "billing_mode": "video",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": null,
+      "intervals": [
+       {
+        "per_request_price": 0.089574,
+        "tier_label": "480p"
+       },
+       {
+        "per_request_price": 0.179148,
+        "tier_label": "720p"
+       },
+       {
+        "per_request_price": 0.358296,
+        "tier_label": "1080p"
+       }
+      ]
+     }
+    },
+    {
+     "name": "wan3.0-video-prime",
+     "pricing": {
+      "billing_mode": "video",
+      "input_price": null,
+      "output_price": null,
+      "per_request_price": null,
+      "intervals": [
+       {
+        "per_request_price": 0.134361,
+        "tier_label": "480p"
+       },
+       {
+        "per_request_price": 0.268722,
+        "tier_label": "720p"
+       },
+       {
+        "per_request_price": 0.537444,
+        "tier_label": "1080p"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

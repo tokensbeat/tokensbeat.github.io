@@ -3,11 +3,11 @@
  * model family with its logo, each model a stop at the lowest price TokensBeat charges for it (src/lib/priceMap.ts):
  * models priced by the token at their output price in five fare zones, where lines of the same fare meet at an
  * interchange; models priced by the image or the request on a second small map, by the piece. No table here: the
- * console's Pro view is the table, and a link under the caption goes there. The maps' text alternative is a visually
- * hidden list of the same data (`aria-details`). Each stop links to the model in the console's plaza.
+ * console's Pro view is the table, and a link under the caption goes there. The maps' text alternative (`aria-details`)
+ * is a list of the same data with every size of a film model, which anybody can open: the home page rounds film prices
+ * and links here for the exact ones. Each stop links to the model in the console's plaza.
  *
- * On /pricing/ (owner 2026-11-03: no status): a stop's card is its prices and where they come from. The homepage has
- * had no map since the 2026-11-27 design; the AI models page links here.
+ * A stop's card is its prices and where they come from, never a status. The home page and the AI models page link here.
  *
  * The prices are live: the prerender knows none, so the page is built with ghost lines in their place and the browser
  * fills them in after hydration (src/page/live.ts plazaPrices: GET /api/v1/model-plaza/prices, anonymous, on the API
@@ -22,7 +22,7 @@ import { Logo } from "@/components/app/Logo";
 import { C } from "@/content/copy";
 import { consoleUrl, links } from "@/content/links";
 import { useI18n } from "@/i18n";
-import { interchange, pieceAxis, priceMaps, tokenAxis, zones, type PlazaGroup } from "@/lib/priceMap";
+import { interchange, pieceAxis, priceMaps, sizesOf, tokenAxis, zones, type PlazaGroup } from "@/lib/priceMap";
 import { plazaPrices } from "./live";
 import { LinkButton, Section, SectionHead } from "./parts";
 
@@ -33,23 +33,26 @@ const ID = "pricing-map";
 const LIST_ID = "pricing-map-list";
 
 /** The maps as nested lists: each line, then each stop as a screen reader hears it on the map. */
-function Listed({ lines, label }: { lines: MetroLine[]; label: string }) {
+function Listed({ id, lines, label }: { id: string; lines: MetroLine[]; label: string }) {
   if (!lines.length) return null;
   return (
-    <ul aria-label={label}>
-      {lines.map((line) => (
-        <li key={line.id}>
-          {line.name}
-          <ul>
-            {line.stations
-              .filter((s) => s.x != null)
-              .map((s) => (
-                <li key={s.id}>{[s.label, s.value].filter(Boolean).join(", ")}</li>
-              ))}
-          </ul>
-        </li>
-      ))}
-    </ul>
+    <>
+      <p id={id}>{label}</p>
+      <ul aria-labelledby={id}>
+        {lines.map((line) => (
+          <li key={line.id}>
+            {line.name}
+            <ul>
+              {line.stations
+                .filter((s) => s.x != null)
+                .map((s) => (
+                  <li key={s.id}>{[s.label, s.value, sizesOf(s.figures)].filter(Boolean).join(", ")}</li>
+                ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -143,11 +146,11 @@ export function PriceMap() {
               />
             </div>
           )}
-          <div id={LIST_ID} className="h-visually-hidden">
-            <p>{t(P.list)}</p>
-            <Listed lines={maps.tokens} label={t(P.tokenList)} />
-            <Listed lines={pieces} label={t(P.pieceList)} />
-          </div>
+          <details id={LIST_ID} className="h-pricemap__list">
+            <summary>{t(P.list)}</summary>
+            <Listed id={`${LIST_ID}-tokens`} lines={maps.tokens} label={t(P.tokenList)} />
+            <Listed id={`${LIST_ID}-pieces`} lines={pieces} label={t(P.pieceList)} />
+          </details>
         </>
       )}
     </Section>
