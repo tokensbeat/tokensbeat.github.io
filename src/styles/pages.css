@@ -304,6 +304,12 @@
 .h-apis::after { content: ""; position: absolute; inset: -6px; pointer-events: none; background: var(--s1-corners); }
 @media (min-width: 640px) { .h-apis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .h-apis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* The last cell fills its row, however many there are. */
+@media (min-width: 640px) and (max-width: 1023px) { .h-apis li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 1024px) {
+  .h-apis li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .h-apis li:last-child:nth-child(3n + 2) { grid-column: span 2; }
+}
 .h-apis li { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 22px 24px; box-shadow: -1px 0 0 var(--s1-rule), 0 -1px 0 var(--s1-rule); }
 .h-apis__name { display: flex; align-items: center; gap: 10px; font: 400 1.45rem/1.15 var(--s1-font-display); }
 .h-apis code { font: 500 13px/1.4 var(--s1-font-mono); color: var(--c-primary-strong); overflow-wrap: anywhere; }
