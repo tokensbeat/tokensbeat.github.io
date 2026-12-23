@@ -50,6 +50,10 @@ headers_ok() {
 
 # The homepage first: its <meta> policy is what every header must say.
 code=$(get /)
+# Cloudflare, in front of the public name, drops the ETag of the pages it may add its visitor counter to, and lets
+# browsers keep any .js answer for four hours (the zone's setting), a 404 too.
+CF=
+[ "$(header server)" = cloudflare ] && CF=1
 POLICY=$(sed -n 's/.*<meta http-equiv="Content-Security-Policy" content="\([^"]*\)" \/>.*/\1/p' "$work/b" | head -n1)
 REFERRER=$(sed -n 's/.*<meta name="referrer" content="\([^"]*\)" \/>.*/\1/p' "$work/b" | head -n1)
 cp "$work/b" "$work/home.html"
@@ -58,7 +62,7 @@ if tr ';' '\n' <<<"$POLICY" | awk 'tolower($1) == "frame-ancestors" { f = 1 } EN
 if [ "$code" = 200 ] && [[ $(header content-type) == text/html* ]] && [ -n "$POLICY" ]; then ok "/ 200 text/html, with its policy"; else bad "/ answered $code $(header content-type)"; fi
 headers_ok /
 [ "$(header cache-control)" = no-cache ] && ok "/ Cache-Control: no-cache" || bad "/ Cache-Control is '$(header cache-control)'"
-[[ $(header etag) != "" ]] && ok "/ has an ETag" || bad "/ has no ETag"
+if [ -n "$(header etag)" ]; then ok "/ has an ETag"; elif [ -n "$CF" ]; then ok "/ has no ETag: Cloudflare drops it"; else bad "/ has no ETag"; fi
 
 # Every page the sitemap lists, by its path on this origin (the sitemap names https://tokensbeat.com, and nothing else).
 code=$(get /sitemap.xml)
@@ -97,7 +101,9 @@ done
 # cached; a folder without a page is a 404 too (not nginx's 403).
 for p in /no-such-page /assets/no-such-file.js /assets/ /keys; do
   c=$(get "$p")
-  if [ "$c" = 404 ] && grep -q 'var to=' "$work/b" && [ "$(header cache-control)" = no-cache ]; then ok "$p 404 with 404.html"; else bad "$p answered $c (404.html: $(grep -c 'var to=' "$work/b"), Cache-Control '$(header cache-control)')"; fi
+  cache=$(header cache-control)
+  if [ -n "$CF" ] && [ "$cache" = max-age=14400 ]; then cache=no-cache; fi
+  if [ "$c" = 404 ] && grep -q 'var to=' "$work/b" && [ "$cache" = no-cache ]; then ok "$p 404 with 404.html"; else bad "$p answered $c (404.html: $(grep -c 'var to=' "$work/b"), Cache-Control '$(header cache-control)')"; fi
 done
 headers_ok "a 404"
 
