@@ -26,5 +26,6 @@ export function assemble(template: string, page: AssemblePage): string {
   return template
     .replace(html, () => `<html lang="${page.lang}"`)
     .replace(head, () => [page.head, ...fonts].join("\n    "))
-    .replace(body, () => page.body);
+    // Cloudflare, in front of tokensbeat.com, hides what reads like a mail address ("image=@lighthouse.png") unless told not to.
+    .replace(body, () => `<!--email_off-->${page.body}<!--/email_off-->`);
 }

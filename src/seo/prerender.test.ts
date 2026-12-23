@@ -121,6 +121,16 @@ describe("the prerendered pages", () => {
     }
   });
 
+  it("keep what reads like a mail address from being hidden on the way", () => {
+    for (const file of ["index.html", "docs/images/index.html", "zh/docs/images/index.html"]) {
+      const [before, inside, after] = written(file).split(/<!--\/?email_off-->/);
+      expect(before, file).toMatch(/<body>\s*$/);
+      expect(inside, file).toContain("</footer>");
+      expect(after, file).toMatch(/<\/body>/);
+    }
+    expect(written("docs/images/index.html")).toContain("image=@lighthouse.png");
+  });
+
   it("carry a dollar sign as it is", () => {
     expect(written("index.html")).toContain("starts at $5 by card and at $15 in USDT");
   });

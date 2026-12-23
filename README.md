@@ -1,9 +1,8 @@
 # TokensBeat site
 
 TokensBeat's public website: the home page, the product pages, the docs and the legal documents, in English and
-Chinese. It is a Vite + React app, prerendered to static HTML, and published on GitHub Pages at
-<https://tokensbeat.github.io>; it moves to <https://tokensbeat.com>, served from the Singapore host
-(`deploy/singapore`, issue #16). How it is built, published and served: the wiki page
+Chinese, at <https://tokensbeat.com>. It is a Vite + React app, prerendered to static HTML and served from the Singapore
+host (`deploy/singapore`). How it is built, published and served: the wiki page
 [Homepage](https://github.com/tokensbeat/prototype/wiki/Homepage).
 
 | Where | What |
@@ -27,14 +26,14 @@ npm run check      # typecheck, lint, tests, and no reseller named in public tex
 ## Build
 
 ```sh
-VITE_HOME_SITE_URL=https://tokensbeat.github.io VITE_HOME_API_ORIGIN=https://api.tokensbeat.com HOME_STATUS_PROBE=0 npm run build
-SITE_ORIGIN=https://tokensbeat.github.io API_ORIGIN=https://api.tokensbeat.com npm run check:dist
+VITE_HOME_API_ORIGIN=https://api.tokensbeat.com HOME_STATUS_PROBE=0 npm run build
+SITE_ORIGIN=https://tokensbeat.com API_ORIGIN=https://api.tokensbeat.com npm run check:dist
 npm run check:browser    # opens every page of dist/ in Google Chrome (CHROME=<path> for another one)
 npm run preview          # serves dist/ on http://127.0.0.1:4331
 ```
 
-`VITE_HOME_SITE_URL` is the public origin. Only a build for `https://tokensbeat.com` is indexable; any other origin
-marks every page `noindex` and writes no sitemap. `VITE_HOME_API_ORIGIN` is where the pages' live checks go (prices,
+`VITE_HOME_SITE_URL` is the public origin, `https://tokensbeat.com` by default. Only a build for that one is indexable;
+any other origin marks every page `noindex` and writes no sitemap. `VITE_HOME_API_ORIGIN` is where the pages' live checks go (prices,
 top-up status, API health). `VITE_HOME_LETTER_API` is the daily letter's server: with it the sign-up form and the
 letter's pages are open; without it they say that sign-up opens soon and send nothing.
 
@@ -64,12 +63,11 @@ npm run build && python3 scripts/art/fonts.py          # the title fonts, cut ag
 Two workflows check and build on every push to `main`, every six hours (to refresh the models, the downloads and the status
 page's snapshot, `status.json`) and by hand:
 
-- `.github/workflows/pages.yml` publishes the build for https://tokensbeat.github.io (every page `noindex`) on GitHub
-  Pages, until the cutover retires it;
-- `.github/workflows/release.yml` publishes the build for https://tokensbeat.com (indexable) as a GitHub Release
-  (`home.tar.gz` and its sha256, packed by `scripts/release-pack.mjs`). The Singapore host's timer installs the newest
-  release within five minutes (`deploy/singapore`). A pull request runs its build, its browser check and its pack
-  without publishing.
+- `.github/workflows/release.yml` publishes the build for https://tokensbeat.com as a GitHub Release (`home.tar.gz` and
+  its sha256, packed by `scripts/release-pack.mjs`). The Singapore host's timer installs the newest release within five
+  minutes (`deploy/singapore`). A pull request runs its build, its browser check and its pack without publishing;
+- `.github/workflows/pages.yml` publishes a second copy on GitHub Pages at https://tokensbeat.github.io, every page
+  `noindex`, until it is retired.
 
 ## Legal documents
 
