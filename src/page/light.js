@@ -1,7 +1,7 @@
 /*
  * Day and night. vite.config.ts writes this script into every page's <head>, so it runs before anything is drawn and
  * nothing flashes (scripts/prerender.mjs puts its hash into the policy). It shows the system's choice until the visitor
- * makes one with the head's button (#light). The page fades from one to the other as a whole: a "light" event tells
+ * makes one with a .light button, in the head or the foot. The page fades from one to the other as a whole: a "light" event tells
  * it, and who needs a moment to get ready puts a promise into the event's `detail`; the fade waits up to a second for
  * it. data-js says that scripts run: without it the styles hide every control that needs them.
  */
@@ -31,9 +31,11 @@
   };
   /* While the page fades, nothing on it can be hit: a click on the button then reaches only the root. */
   const onButton = (e) => {
-    if (e.target !== root) return e.target.closest?.("#light");
-    const box = document.getElementById("light").getBoundingClientRect();
-    return e.clientX > box.left && e.clientX < box.right && e.clientY > box.top && e.clientY < box.bottom;
+    if (e.target !== root) return e.target.closest?.(".light");
+    return [...document.querySelectorAll(".light")].some((button) => {
+      const box = button.getBoundingClientRect();
+      return e.clientX > box.left && e.clientX < box.right && e.clientY > box.top && e.clientY < box.bottom;
+    });
   };
   root.dataset.js = "";
   root.dataset.theme = chosen;

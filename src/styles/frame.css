@@ -34,7 +34,7 @@ body {
 .skip:focus { top: 12px; }
 :is(.top, .foot, .skip) :focus-visible, .skip:focus-visible { outline: 2px solid var(--jade); outline-offset: 3px; }
 /* What needs scripts is hidden until light.js has said that they run. */
-:root:not([data-js]) #light { display: none; }
+:root:not([data-js]) .light { display: none; }
 
 /* ------------------------------------------------------------------ the head */
 
@@ -65,15 +65,34 @@ body {
 
 /* ------------------------------------------------------------------ the foot */
 
-.foot {
-  position: relative; background: var(--paper); border-top: 1px solid var(--rule); padding: 120px 32px 40px; display: grid;
-  grid-template-columns: repeat(4, 1fr); gap: 40px; font-size: 14px;
-}
-.foot h2 { margin: 0 0 8px; font: 400 14px/1.6 var(--type); letter-spacing: 0; color: var(--soft); }
-.foot ul { margin: 0; padding: 0; list-style: none; }
-.foot a { display: inline-block; padding: 7px 0; color: inherit; text-decoration: none; }
+/* The page's last sheet: the mark and four columns of links in hairlines, one quiet line, and the name from edge to edge. */
+.foot { container-type: inline-size; position: relative; border-top: 1px solid var(--rule); font-size: 14px; }
+.foot a { color: inherit; text-decoration: none; }
 .foot a:hover { text-decoration: underline; text-underline-offset: .25em; }
-.foot > p { grid-column: 1 / -1; margin: 40px 0 0; color: var(--soft); }
+.cols, .last { position: relative; width: var(--h-col, min(100cqi - 48px, 1142px)); margin: 0 auto; background: var(--paper); border: solid var(--rule); border-width: 0 1px; }
+.cols { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); }
+/* A square on every crossing, as on the home page's sheet. */
+.cols::before, .last::before, .last::after {
+  content: ""; position: absolute; z-index: 1; inset: -4px -4px auto; height: 7px; pointer-events: none;
+  background: linear-gradient(var(--handle) 0 0) 0 0 / 7px 7px no-repeat, linear-gradient(var(--handle) 0 0) 100% 0 / 7px 7px no-repeat;
+}
+.last::after { inset: auto -4px -4px; }
+.cols > * { padding: 44px 16px 72px 24px; }
+.cols > * + * { border-left: 1px solid var(--rule); }
+.foot .own { display: flex; align-items: center; align-self: start; gap: 12px; padding-top: 36px; font-size: 26px; font-weight: 540; line-height: 36px; letter-spacing: -.025em; }
+.foot .own:hover { text-decoration: none; }
+.own svg { width: 56px; height: 56px; margin: -10px 0 -10px -6px; color: var(--jade); }
+.foot h2 { margin: 0 0 10px; font: 400 14px/1.6 var(--type); letter-spacing: 0; color: var(--soft); }
+.foot ul { margin: 0; padding: 0; list-style: none; }
+.foot li a { display: inline-block; padding: 7px 0; }
+.last { display: flex; align-items: center; gap: 4px; padding: 10px 14px 10px 24px; border-top-width: 1px; }
+.last p { margin: 0 auto 0 0; color: var(--soft); }
+/* The name's ink is 4.755 em wide at this spacing, so it runs from the head's left edge to its right one. Funnel's
+   baseline lies .75 em under the top of a line .75 em high: the letters stand on the page's end. */
+.name {
+  margin: 0; padding: 40px 32px 0; overflow: clip; background: var(--paper); border-top: 1px solid var(--rule); font-size: calc((100cqi - 64px) / 4.755); line-height: .75;
+  letter-spacing: -.045em; text-indent: -.02em; white-space: nowrap; user-select: none;
+}
 
 /* ------------------------------------------------------------------ day to night and back: the page fades as a whole */
 
@@ -86,14 +105,26 @@ body {
   .top { gap: 22px; }
   .top nav { gap: 20px; }
 }
-@media (max-width: 960px) { .top nav { display: none; } }
+@media (max-width: 960px) {
+  .top nav { display: none; }
+  .cols { grid-template-columns: repeat(4, 1fr); }
+  .cols > .own { grid-column: 1 / -1; padding: 28px 24px; }
+  .cols > :nth-child(2) { border-left: 0; }
+  .cols > :nth-child(n + 2) { border-top: 1px solid var(--rule); }
+}
 @media (max-width: 760px) {
   :root { --head: 54px; --pad: 24px; }
   .top { padding: 0 24px; }
   .top .pill { padding: 6px 14px; font-size: 13px; gap: 5px; }
   .top .plain { min-width: 36px; padding: 0 8px; }
   .top .right { gap: 2px; }
-  .foot { grid-template-columns: 1fr 1fr; padding: 72px 24px 32px; }
+  .cols { grid-template-columns: 1fr 1fr; }
+  .cols > * { padding: 28px 12px 40px 20px; }
+  .cols > .own { grid-column: 1 / -1; padding: 24px 20px; }
+  .cols > :nth-child(even) { border-left: 0; }
+  .cols > :nth-child(n + 2) { border-top: 1px solid var(--rule); }
+  .last { padding: 8px 10px 8px 20px; }
+  .name { padding: 24px 24px 0; font-size: calc((100cqi - 48px) / 4.755); }
 }
 @media (max-width: 380px) {
   .top { padding: 0 14px; gap: 8px; }

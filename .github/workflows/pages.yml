@@ -1,6 +1,6 @@
 # Builds the site and publishes it on GitHub Pages:
 #   - on a push to main, and by hand (a run by hand of another branch builds and checks it, never publishes it);
-#   - every six hours, to refresh the home page's prices and downloads (scripts/facts.mjs) and the status page's
+#   - every six hours, to refresh the home page's models and downloads (scripts/facts.mjs) and the status page's
 #     snapshot (status.json: the API's and Aha's health, probed when the site is published; /status/ calls it Unknown
 #     once it is 13 hours old).
 # The build job checks (typecheck, lint, tests, the public-text check), builds for SITE_ORIGIN with the live checks on

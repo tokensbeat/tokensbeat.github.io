@@ -14,7 +14,7 @@ import { appPagePath, CONTENT_PAGES, isContentPage, LETTER_IDS, type AppPage, ty
 import { PAGE_IDS, type PageId } from "./content/site";
 import { CONTENT_DATA, withModels } from "./docs/data";
 import { contentEntries, contentHead } from "./docs/head";
-import { homeFacts, inWords, type Facts } from "./home/facts";
+import { homeFacts, type Facts } from "./home/facts";
 import { Home, LETTER_API } from "./home/Home";
 import { Letter } from "./home/Letter";
 import { sayIn } from "./home/words";
@@ -51,8 +51,8 @@ export function sitePaths(): string[] {
 }
 
 export function pages(facts: Facts): PrerenderPage[] {
-  const numbers = homeFacts(facts);
-  const models = numbers.named;
+  const taken = homeFacts(facts);
+  const models = taken.named;
   const content = withModels(CONTENT_DATA, models);
   const write = (page: AppPage, lang: Lang, template: PrerenderPage["template"], head: string, own: () => string): PrerenderPage => ({
     file: page === "404" ? "404.html" : `${appPagePath(page, lang).slice(1)}index.html`,
@@ -75,7 +75,7 @@ export function pages(facts: Facts): PrerenderPage[] {
     [`<title>${escapeHtml(sayIn(lang)(id === "confirm" ? "lc-title" : "lu-title"))}</title>`, `<meta name="robots" content="noindex" />`].join("\n    ");
   return [
     ...LANGS.map((lang) =>
-      write("home", lang, "home", headTags("home", lang, { makers: inWords(numbers.makers.size, lang) }), () => renderToStaticMarkup(<Home lang={lang} facts={numbers} />)),
+      write("home", lang, "home", headTags("home", lang), () => renderToStaticMarkup(<Home lang={lang} facts={taken} />)),
     ),
     ...PAGES.slice(1).flatMap((page) =>
       LANGS.map((lang) => write(page, lang, "index", isContentPage(page) ? contentHead(page, lang) : headTags(page as PageId, lang), hydrated(page, lang))),
