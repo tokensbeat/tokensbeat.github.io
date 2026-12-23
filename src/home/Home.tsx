@@ -12,15 +12,12 @@ import { pagePath } from "@/content/site";
 import type { Lang } from "@/i18n";
 import { CHAPTERS } from "@/page/chrome";
 import { Sign } from "@/page/signs";
-import { patterns, plates, type Drawing } from "./drawings";
+import { patterns, plates, round, type Drawing } from "./drawings";
 import { makerName, megabytes, type HomeFacts } from "./facts";
 import { request } from "./request";
 import stillDay from "./img/still-light-wide.webp";
 import stillDayTall from "./img/still-light-tall.webp";
 import { sayIn, SECTIONS, withParts, type Say } from "./words";
-
-/** Aha's page of a bot, by file name: aha-<en|zh>-<light|dark>-<wide|tall>.webp. */
-const SHOTS = import.meta.glob<string>("./img/aha-*.webp", { eager: true, import: "default" });
 
 /** Where the letter's form and pages send what a visitor asks for; empty while sign-up is closed. */
 export const LETTER_API = import.meta.env.VITE_HOME_LETTER_API || "";
@@ -168,8 +165,42 @@ function Sheet({ say, facts }: Part) {
   );
 }
 
-function AhaChapter({ say, facts, lang }: Part) {
-  const shot = (light: "light" | "dark", shape: "wide" | "tall") => SHOTS[`./img/aha-${lang}-${light}-${shape}.webp`];
+/** A bot that asks, drawn: where it is on its round, and what it says there. For a screen reader it is one sentence. */
+function AskingBot({ say }: { say: Say }) {
+  return (
+    <div className="round" role="img" aria-label={say("aha-alt")}>
+      <div className="stage">
+        <Plate drawing={round()} />
+      </div>
+      <div className="asks">
+        <p className="who">
+          <svg viewBox="0 0 20 12">
+            <path d="M0 0h4v4H0zM8 0h4v4H8zM16 0h4v4h-4zM0 8h4v4H0zM8 8h4v4H8zM16 8h4v4h-4z" />
+          </svg>
+          {say("aha-bot")} <span className="mono">08:09</span>
+        </p>
+        <p>{say("aha-read")}</p>
+        <p className="big">{say("aha-ask")}</p>
+        <p className="mono at">millers.example/flour</p>
+        <p className="answers">
+          <span>
+            <Sign of="check" />
+            {say("aha-yes")}
+          </span>{" "}
+          <span>
+            <Sign of="close" />
+            {say("aha-no")}
+          </span>
+        </p>
+        <p className="daily">
+          {say("aha-daily")} <span className="mono">08:08</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function AhaChapter({ say, facts }: Part) {
   return (
     <Chapter
       id="aha"
@@ -187,13 +218,8 @@ function AhaChapter({ say, facts, lang }: Part) {
         </>
       }
     >
-      <figure className="shot">
-        {(["light", "dark"] as const).map((light) => (
-          <picture key={light} className={light === "light" ? "day" : "night"}>
-            <source media="(max-width: 700px)" srcSet={shot(light, "tall")} width="800" height="1400" />
-            <img src={shot(light, "wide")} width="2280" height="1652" loading="lazy" decoding="async" alt={say("aha-alt")} />
-          </picture>
-        ))}
+      <figure className="drawn">
+        <AskingBot say={say} />
         <figcaption>{say("aha-fig")}</figcaption>
       </figure>
     </Chapter>

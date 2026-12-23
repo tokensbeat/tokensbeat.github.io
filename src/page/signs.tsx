@@ -6,6 +6,7 @@ const SIGNS = {
   play: "M5.2 3.3v9.4l7.4-4.7Z",
   pause: "M5.4 3.5v9M10.6 3.5v9",
   close: "M4 4l8 8M12 4l-8 8",
+  check: "M3.4 8.6l3.1 3.1 6.1-7.4",
   next: "M3.4 8h9.2M8.6 4l4 4-4 4",
   back: "M12.6 8H3.4M7.4 4l-4 4 4 4",
 } as const;
