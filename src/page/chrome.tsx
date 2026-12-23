@@ -13,10 +13,10 @@ import { tagOf, type Lang } from "@/i18n";
 import { Sign } from "./signs";
 
 /** The home page's chapters, in its order. */
-export const CHAPTERS = ["aha", "aha-work", "key", "prices", "balance", "letter"] as const;
+export const CHAPTERS = ["aha", "aha-work", "key", "models", "balance", "letter"] as const;
 
 const isLetter = (page: AppPage) => page.startsWith("letter:");
-/** An address on the home page: "#prices" there, "/#prices" elsewhere. */
+/** An address on the home page: "#models" there, "/#models" elsewhere. */
 const homePlace = (page: AppPage, lang: Lang, place: string) => (page === "home" ? "" : pagePath("home", lang)) + `#${place}`;
 
 function LightButton({ label }: { label: string }) {
@@ -108,7 +108,8 @@ export function Foot({ page, lang, facts }: { page: AppPage; lang: Lang; facts: 
     {
       title: say("foot-look"),
       links: [
-        { href: consoleUrl("/models", lang), label: say("foot-models") },
+        { href: pagePath("models", lang), label: say("foot-models") },
+        { href: pagePath("pricing", lang), label: say("foot-prices") },
         { href: docPath("quickstart", lang), label: say("foot-docs") },
         { href: pagePath("help", lang), label: say("foot-help") },
         { href: pagePath("status", lang), label: say("foot-status") },

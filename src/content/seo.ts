@@ -1,7 +1,7 @@
 /**
  * Each page's title and description for search and sharing, in English and Chinese, the brand written TokensBeat.
  * src/seo/head.ts writes them into each prerendered page. The home page's are with its other words
- * (src/home/words.json): its description counts the makers on the price list.
+ * (src/home/words.json).
  */
 import WORDS from "@/home/words.json";
 import type { PageId } from "./site";

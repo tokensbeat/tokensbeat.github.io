@@ -87,7 +87,7 @@ export const C = {
     list: {
       eyebrow: "On the list",
       title: "These are the models.",
-      lead: "Every text, picture and film model on the public price list, by the name to write in a request.",
+      lead: "Every model on the public price list, by the name to write in a request.",
     },
     apis: {
       eyebrow: "Addresses",

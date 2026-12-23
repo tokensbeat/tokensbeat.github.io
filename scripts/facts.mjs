@@ -1,9 +1,9 @@
 /**
- * What the home page is built from (src/home/facts.ts Facts): the public price list, and the address and size of Aha
- * Work's installer and of Aha's Android app. A build reads them now; when an answer can't be had, or the page can't be
- * made from it, the build takes the last good ones: those the published site was built from (it carries them as
- * /facts.json), else the ones in the repository (src/home/facts.json). Each says when it was read, and the page says
- * so; a build that had to fall back says why, on GitHub as a warning on the run. Nothing is ever filled in.
+ * What the home page is built from (src/home/facts.ts Facts): the public price list, for the names of the supported
+ * models, and the address and size of Aha Work's installer and of Aha's Android app. A build reads them now; when an
+ * answer can't be had, or the page can't be made from it, the build takes the last good ones: those the published site
+ * was built from (it carries them as /facts.json), else the ones in the repository (src/home/facts.json). A build that
+ * had to fall back says why, on GitHub as a warning on the run. Nothing is ever filled in.
  *
  *   HOME_FACTS=saved    takes the repository's, without asking anybody (a build that is the same every time)
  *   node scripts/facts.mjs    reads them now and writes src/home/facts.json (to commit)
@@ -46,7 +46,7 @@ async function readNow() {
 
 /** @param {string} message */
 function warn(message) {
-  if (process.env.GITHUB_ACTIONS) console.log(`::warning title=The home page's prices::${message}`);
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning title=The home page's models::${message}`);
   else console.warn(`facts: ${message}`);
 }
 

@@ -43,7 +43,7 @@ export type DocBlock =
   | { type: "code"; label: string; code: string }
   | { type: "table"; headings: DocText[]; rows: DocText[][] }
   | { type: "links"; items: { label: DocText; href: string }[] }
-  /** Every text, picture and film model on the price list, maker by maker (./data.ts fills `makers`). */
+  /** Every model on the price list, maker by maker (./data.ts fills `makers`). */
   | { type: "models"; headings: DocText[]; makers: NamedModels["makers"] };
 export interface DocSection {
   id: string;
@@ -367,8 +367,8 @@ export const DOC_ARTICLES: DocArticle[] = [
           {
             type: "text",
             text: l(
-              "These text, picture and film models are on the public price list. In a request, write the name exactly as it stands here.",
-              "公开价格表上有下面这些文字、图片和视频模型。在请求里，模型名要和这里写的完全一样。",
+              "These models are on the public price list. In a request, write the name exactly as it stands here.",
+              "公开价格表上有下面这些模型。在请求里，模型名要和这里写的完全一样。",
             ),
           },
           { type: "models", headings: [l("Made by", "开发公司"), l("Name in a request", "请求里的模型名")], makers: [] },

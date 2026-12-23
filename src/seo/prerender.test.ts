@@ -8,9 +8,9 @@ import { nameModels } from "@/content/models";
 import { SEO } from "@/content/seo";
 import { assemble, files, pages, policyTags, sitePaths } from "@/entry-server";
 import FACTS from "@/home/facts.json";
-import { homeFacts, usdText, type Facts } from "@/home/facts";
+import { homeFacts, type Facts } from "@/home/facts";
 import MODELS from "@/home/models.json";
-import { fill, LANGS, tagOf, type Lang } from "@/i18n";
+import { LANGS, tagOf, type Lang } from "@/i18n";
 import { readPlaza } from "@/lib/priceMap";
 import { headTags, INDEXABLE, OG_IMAGE, pageUrl, SITE_URL, structuredData } from "@/seo/head";
 
@@ -83,7 +83,6 @@ describe("the prerendered pages", () => {
   describe.each(each(PAGE_IDS))("%s in %s", (page, lang) => {
     const id = page as (typeof PAGE_IDS)[number];
     const html = written(fileOf(id, lang));
-    const vars = id === "home" ? { makers: lang === "zh" ? "九" : "nine" } : undefined;
 
     it("has its language and one h1, between the head and the foot", () => {
       expect(html).toContain(`<html lang="${tagOf(lang)}" data-theme="light">`);
@@ -97,7 +96,7 @@ describe("the prerendered pages", () => {
     it("has its title, description, canonical and alternates", () => {
       const seo = SEO[id][lang];
       expect(html).toContain(`<title>${seo.title.replace(/'/g, "&#39;")}</title>`);
-      expect(html).toContain(`<meta name="description" content="${fill(seo.description, vars).replace(/'/g, "&#39;")}" />`);
+      expect(html).toContain(`<meta name="description" content="${seo.description.replace(/'/g, "&#39;")}" />`);
       expect(html).toContain(`<link rel="canonical" href="${SITE_URL}${pagePath(id, lang)}" />`);
       expect(html).toContain(`<link rel="alternate" hreflang="en" href="${SITE_URL}${pagePath(id, "en")}" />`);
       expect(html).toContain(`<link rel="alternate" hreflang="zh-CN" href="${SITE_URL}${pagePath(id, "zh")}" />`);
@@ -108,8 +107,8 @@ describe("the prerendered pages", () => {
     });
 
     it("gives structured data that parses", () => {
-      const scripts = [...headTags(id, lang, vars).matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-      expect(scripts).toEqual(structuredData(id, lang, vars));
+      const scripts = [...headTags(id, lang).matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+      expect(scripts).toEqual(structuredData(id, lang));
       expect(scripts.find((s) => s["@type"] === "WebPage").inLanguage).toBe(tagOf(lang));
     });
   });
@@ -122,13 +121,8 @@ describe("the prerendered pages", () => {
     }
   });
 
-  it("carry the prices they are built from, a dollar sign as it is", () => {
-    const { texts, read } = homeFacts(FACTS);
-    for (const m of texts) expect(written("index.html")).toContain(`<td>${usdText(m.output)}</td>`);
-    // A newer list gives a newer page, with its day.
-    const newer = pages({ ...FACTS, read: "2027-01-05T06:07Z" }).find((p) => p.file === "index.html")!.render();
-    expect(read.getUTCFullYear()).toBe(2026);
-    expect(newer).toContain("5 January 2027 at 06:07 UTC");
+  it("carry a dollar sign as it is", () => {
+    expect(written("index.html")).toContain("starts at $5 by card and at $15 in USDT");
   });
 
   it("point Open Graph at social cards that exist (public/og)", () => {
@@ -230,9 +224,9 @@ describe.skipIf(!built)("the built site", () => {
     expect(existsSync(path.join(DIST, "staticwebapp.config.json"))).toBe(false);
   });
 
-  it("shows the prices of the facts it publishes: the next build's last good ones", () => {
-    const facts = homeFacts(JSON.parse(read("facts.json")));
-    for (const m of facts.texts) expect(read("index.html")).toContain(`<td>${usdText(m.output)}</td>`);
+  it("names the models of the facts it publishes: the next build's last good ones", () => {
+    const { makers } = homeFacts(JSON.parse(read("facts.json")));
+    for (const { name } of makers.flatMap((m) => m.models)) expect(read("index.html")).toContain(`<li>${name} `);
   });
 
   it("names no model that is not on the price list it was built from", () => {

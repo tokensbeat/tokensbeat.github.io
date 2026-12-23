@@ -13,7 +13,7 @@ export interface NamedModels {
   sonnet: string;
   opus: string;
   image: string;
-  /** Every text, picture and film model on the list, maker by maker. */
+  /** Every model on the list, maker by maker. */
   makers: readonly { name: Readonly<Record<Lang, string>>; models: readonly string[] }[];
 }
 

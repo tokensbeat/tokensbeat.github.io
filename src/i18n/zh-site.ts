@@ -60,7 +60,7 @@ export const ZH_SITE: Readonly<Record<string, string>> = {
   "Install the SDK with npm install openai, and set TOKENSBEAT_API_KEY in your shell.": "先运行 npm install openai 安装 SDK，并在终端中设置 TOKENSBEAT_API_KEY。",
   "On the list": "价格表",
   "These are the models.": "有哪些模型。",
-  "Every text, picture and film model on the public price list, by the name to write in a request.": "公开价格表上的全部文字、图片和视频模型，写的就是请求里要用的名字。",
+  "Every model on the public price list, by the name to write in a request.": "公开价格表上的全部模型，写的就是请求里要用的名字。",
   "Addresses": "接口地址",
   "Keep the format your code uses.": "你的代码\u200b用什么格式，\u200b就用什么格式。",
   "Every text model answers at all three text addresses.": "每个文字模型，三个文字接口都能用。",
