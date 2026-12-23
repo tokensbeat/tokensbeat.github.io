@@ -445,7 +445,7 @@ check("the foot: the name runs from the head's left end to its right one on ever
       const { left, right } = letters.getBoundingClientRect();
       // The first letter's and the last one's own room, and the spacing after the last, in em.
       const em = parseFloat(getComputedStyle(name).fontSize);
-      return [left + 0.02 * em, innerWidth - (right - 0.0203 * em + 0.045 * em), name.getBoundingClientRect().bottom + scrollY - document.documentElement.scrollHeight];
+      return [left + 0.02 * em, document.documentElement.clientWidth - (right - 0.0203 * em + 0.045 * em), name.getBoundingClientRect().bottom + scrollY - document.documentElement.scrollHeight];
     });
     const edge = width > 760 ? 32 : 24;
     for (const [side, room] of /** @type {const} */ ([["left", left], ["right", right]])) assert.ok(Math.abs(room - edge) < 2, `${width}: ${room} px ${side} of the name, not ${edge}`);

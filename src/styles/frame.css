@@ -94,6 +94,9 @@ body {
   letter-spacing: -.045em; text-indent: -.02em; white-space: nowrap; user-select: none;
 }
 
+/* On paper a page is its text. */
+@media print { .skip, .top, .foot { display: none; } }
+
 /* ------------------------------------------------------------------ day to night and back: the page fades as a whole */
 
 ::view-transition { pointer-events: none; }

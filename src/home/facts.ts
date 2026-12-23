@@ -23,7 +23,7 @@ export interface Facts {
   groups: unknown[];
 }
 
-type Kind = "text" | "picture" | "film" | "speech" | "3d" | "search" | "judgement";
+type Kind = "text" | "picture" | "film" | "speech" | "3d" | "embedding" | "judgement";
 export interface Model {
   /** The name to write in a request. */
   id: string;
@@ -60,7 +60,7 @@ export function homeFacts(facts: Facts) {
   function stand(id: string, list: readonly Model[]): string {
     const place = (m: string) => KNOWN.findIndex((k) => k.id === m);
     const far = (m: Model) => Math.abs(place(m.id) - place(id));
-    return (list.filter((m) => m.maker === KNOWN[place(id)].maker).sort((a, b) => far(a) - far(b))[0] ?? list[0]).id;
+    return (list.filter((m) => m.maker === KNOWN[place(id)]?.maker).sort((a, b) => far(a) - far(b))[0] ?? list[0]).id;
   }
   // The models the docs name (src/content/models.ts).
   // shortcut: every picture model is taken to change pictures as well, as today's two do; ask when one joins that can't.
