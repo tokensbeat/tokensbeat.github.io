@@ -1,5 +1,5 @@
 /**
- * /ai-models/: one key for every model. The base URL to copy and a first request in four tabs, every model on the price
+ * /ai-models/: a key for one's own programs. The base URL to copy and a first request in four tabs, every model on the price
  * list by its maker, the API's addresses, what a key can do, and where the prices are.
  */
 import { Check } from "lucide-react";

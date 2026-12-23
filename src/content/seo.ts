@@ -18,12 +18,12 @@ export const SEO: Readonly<Record<PageId, { en: SeoText; zh: SeoText }>> = {
   },
   models: {
     en: {
-      title: "One API key for every model | TokensBeat",
-      description: "One key and one address for the text, picture and film models on the public price list, in the formats of OpenAI and of Anthropic, with a first request to copy.",
+      title: "A key for your own programs | TokensBeat",
+      description: "Your own programs can use the same models as Aha, in the formats of OpenAI and of Anthropic: the address, a first request to copy, and every supported model by its name.",
     },
     zh: {
-      title: "一把密钥，调用所有模型 | TokensBeat",
-      description: "一把密钥、一个地址，就能调用公开价格表上的文字、图片和视频模型，支持 OpenAI 和 Anthropic 两种接口格式，还有可以直接复制的第一个请求。",
+      title: "一把密钥，给你自己的程序 | TokensBeat",
+      description: "你自己的程序也能用上和 Aha 一样的模型，OpenAI 和 Anthropic 两种接口格式都支持。这里有接口地址、可以直接复制的第一个请求，和所有支持的模型名。",
     },
   },
   aha: {

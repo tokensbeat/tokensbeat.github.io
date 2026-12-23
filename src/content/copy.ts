@@ -74,8 +74,8 @@ export const C = {
   },
   models: {
     eyebrow: "Models",
-    title: "One key for every model.",
-    lead: "TokensBeat answers in the formats of OpenAI and of Anthropic. A tool that already speaks one of them needs a new address, a new key and the name of a model.",
+    title: "A key for your own programs.",
+    lead: "Your own programs can use the same models as Aha. TokensBeat answers in the formats of OpenAI and of Anthropic. A tool that already speaks one of them needs a new address, a new key and the name of a model.",
     endpointLabel: "Base URL",
     examples: "Code examples",
     notes: {
@@ -85,9 +85,9 @@ export const C = {
       node: "Install the SDK with npm install openai, and set TOKENSBEAT_API_KEY in your shell.",
     },
     list: {
-      eyebrow: "On the list",
-      title: "These are the models.",
-      lead: "Every model on the public price list, by the name to write in a request.",
+      eyebrow: "By maker",
+      title: "Supported models.",
+      lead: "In a request, write the name exactly as it stands here.",
     },
     apis: {
       eyebrow: "Addresses",
@@ -111,8 +111,8 @@ export const C = {
     },
     prices: {
       eyebrow: "Prices",
-      title: "Every price, for everybody to see.",
-      lead: "The price map shows what each model costs. In the console you also see how each one is doing right now.",
+      title: "What a request costs.",
+      lead: "Every request is paid from your balance. The price map shows what each model costs, and the console lists what each of your requests cost.",
       map: "See the price map",
       console: "Models in the console",
     },
