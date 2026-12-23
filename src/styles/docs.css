@@ -104,6 +104,17 @@
 }
 .h-prose__table td { vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 0.5px solid var(--s1-rule); color: var(--s1-ink-2); min-width: 9ch; }
 .h-prose__table td:first-child { color: var(--s1-ink); }
+/* A model's name is never broken: it is there to be copied. */
+.h-docs__table code { display: inline-block; margin-right: 14px; font: 13px/1.6 var(--s1-font-mono); }
+/* Three columns don't fit a phone: each row is set as two cells side by side and the third under them. */
+@media (max-width: 639px) {
+  .h-docs__table:has(th:nth-child(3)) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .h-docs__table:has(th:nth-child(3)) :is(table, tbody) { display: block; }
+  .h-docs__table:has(th:nth-child(3)) tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; border-bottom: 0.5px solid var(--s1-rule); }
+  .h-docs__table:has(th:nth-child(3)) td { min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .h-docs__table:has(th:nth-child(3)) td:nth-child(2) { color: var(--s1-ink); }
+  .h-docs__table:has(th:nth-child(3)) td:nth-child(3) { grid-column: 1 / -1; }
+}
 
 /* ------------------------------------------------------------------ a legal document */
 

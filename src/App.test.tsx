@@ -1,7 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { App } from "@/App";
+import { ModelsContext } from "@/content/models";
 import { appPagePath, CONTENT_PAGES } from "@/content/routes";
-import { PAGE_IDS, type PageId } from "@/content/site";
+import { ENDPOINT_SNIPPETS, PAGE_IDS, type PageId } from "@/content/site";
+import { homeFacts } from "@/home/facts";
+import FACTS from "@/home/facts.json";
 import { LANGS } from "@/i18n";
 import { PAGE_COMPONENTS } from "@/page/pages";
 
@@ -12,7 +15,7 @@ function hrefOf(name: string | RegExp, scope: HTMLElement = document.body): stri
     .map((a) => a.getAttribute("href") ?? "");
 }
 
-const ALLOWED_OUTSIDE = [/^https:\/\/console\.tokensbeat\.com\//, /^https:\/\/aha\.tokensbeat\.com(\/|$)/, /^https:\/\/news\.tokensbeat\.com$/];
+const ALLOWED_OUTSIDE = [/^https:\/\/console\.tokensbeat\.com\//, /^https:\/\/aha\.tokensbeat\.com(\/|$)/];
 /** Every address the pages may link: the site's pages, the docs' guides and the legal documents, in both languages. */
 const KNOWN = new Set([...PAGE_IDS, ...CONTENT_PAGES].flatMap((p) => LANGS.map((l) => appPagePath(p, l))));
 const PAGES = Object.keys(PAGE_COMPONENTS) as PageId[];
@@ -50,13 +53,30 @@ describe.each(PAGES.flatMap((page) => LANGS.map((lang) => [page, lang] as const)
 });
 
 describe("the Aha page", () => {
-  it.each(LANGS)("calls the coding agent Aha Work and gives its status: early access inside Aha for Windows (%s)", (lang) => {
+  it.each(LANGS)("has Aha Work, open to everybody, and the phone app; nothing that is gone (%s)", (lang) => {
     render(<App lang={lang} page="aha" />);
-    expect(document.body.textContent).not.toMatch(/Aha Code|Aha 代码/);
-    const cell = screen.getByRole("heading", { level: 3, name: "Aha Work" }).closest("li")!;
-    expect(cell.querySelector("[data-status]")).toHaveAttribute("data-status", "early");
-    expect(cell).toHaveTextContent(lang === "zh" ? "随 Aha Windows 版提供" : "Inside Aha for Windows");
-    expect(document.querySelector("main")!.textContent).not.toMatch(/Not open yet|尚未开放/);
+    const text = document.body.textContent;
+    expect(text).toContain("Aha Work");
+    expect(text).toContain(lang === "zh" ? "安卓手机上也有应用" : "an app for Android phones");
+    expect(text).not.toMatch(/Aha Code|Aha 代码|early access|抢先体验|not open|尚未开放|News|时报/i);
+  });
+});
+
+describe("the AI models page", () => {
+  it.each(LANGS)("names the makers and models of the price list it is given, in its list and in its examples (%s)", (lang) => {
+    const { named } = homeFacts(FACTS);
+    render(
+      <ModelsContext value={named}>
+        <App lang={lang} page="models" />
+      </ModelsContext>,
+    );
+    const list = document.querySelector("[aria-labelledby=models-list]")!;
+    expect([...list.querySelectorAll("h3")].map((h) => h.lastChild!.textContent)).toEqual(named.makers.map((m) => m.name[lang]));
+    expect([...list.querySelectorAll("code")].map((c) => c.textContent)).toEqual(named.makers.flatMap((m) => m.models));
+    for (const { label } of ENDPOINT_SNIPPETS) {
+      fireEvent.click(screen.getByRole("tab", { name: label }));
+      expect(document.querySelector(".h-snippets pre")).toHaveTextContent(`"${named.gpt}"`);
+    }
   });
 });
 
@@ -84,33 +104,33 @@ describe("the get-started page", () => {
     const [console_, aha] = cards;
     expect(within(console_).getByRole("heading", { level: 2 })).toHaveTextContent("TokensBeat Console");
     expect(console_).toHaveTextContent("console.tokensbeat.com");
-    expect(console_).toHaveTextContent("API keys, top-ups, usage, the Service Plaza and invoices");
+    expect(console_).toHaveTextContent("keys, models, every request and its cost");
     expect(within(console_).getByRole("link", { name: "Open the console" })).toHaveAttribute("href", "https://console.tokensbeat.com/");
     expect(within(aha).getByRole("heading", { level: 2 })).toHaveTextContent("Aha");
     expect(aha).toHaveTextContent("aha.tokensbeat.com");
-    expect(within(aha).getByRole("link", { name: "Launch Aha" })).toHaveAttribute("href", "https://aha.tokensbeat.com");
+    expect(within(aha).getByRole("link", { name: "Open Aha" })).toHaveAttribute("href", "https://aha.tokensbeat.com");
     for (const card of cards) {
       expect(card.querySelector(".h-start__icon svg")).toBeInTheDocument();
       expect(within(card).getAllByRole("link")).toHaveLength(1);
     }
     expect(hrefOf("Read the docs", screen.getByRole("main"))).toEqual(["/docs/"]);
-    expect(hrefOf("See pricing", screen.getByRole("main"))).toEqual(["/pricing/"]);
+    expect(hrefOf("See prices", screen.getByRole("main"))).toEqual(["/pricing/"]);
   });
 
-  it("in Chinese: 开始使用, the console in Chinese (?lang=zh), 启动 Aha", () => {
+  it("in Chinese: 开始使用, the console in Chinese (?lang=zh), 打开 Aha", () => {
     render(<App lang="zh" page="start" />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("你想从哪里开始？");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^你想从哪里\u200b?开始？$/);
     expect(screen.getByRole("heading", { level: 2, name: "TokensBeat 控制台" })).toBeInTheDocument();
     const main = screen.getByRole("main");
     expect(hrefOf("打开控制台", main)).toEqual(["https://console.tokensbeat.com/?lang=zh"]);
-    expect(hrefOf("启动 Aha", main)).toEqual(["https://aha.tokensbeat.com"]);
+    expect(hrefOf("打开 Aha", main)).toEqual(["https://aha.tokensbeat.com"]);
   });
 
   it("sends a visitor who came with an invite code to the console's sign-up with it, in the page's language", () => {
     window.history.replaceState(null, "", "/start/?aff=FRIEND01&utm_source=x");
     const first = render(<App lang="en" page="start" />);
     expect(hrefOf("Open the console", screen.getByRole("main"))).toEqual(["https://console.tokensbeat.com/register?redirect=%2Faffiliate%3Faff%3DFRIEND01"]);
-    expect(hrefOf("Launch Aha", screen.getByRole("main"))).toEqual(["https://aha.tokensbeat.com"]);
+    expect(hrefOf("Open Aha", screen.getByRole("main"))).toEqual(["https://aha.tokensbeat.com"]);
     first.unmount();
     window.history.replaceState(null, "", "/zh/start/?aff=friend_02");
     const second = render(<App lang="zh" page="start" />);
@@ -154,7 +174,6 @@ describe("the status page, live", () => {
     expect(row("website")).toHaveAttribute("data-state", "operational");
     expect(row("api")).toHaveAttribute("data-state", "operational");
     expect(row("aha")).toHaveAttribute("data-state", "operational");
-    expect(row("runtime")).toHaveAttribute("data-state", "unchecked");
     expect(row("support")).toHaveAttribute("data-state", "unchecked");
     expect(screen.getByRole("button", { name: "Check again" })).toBeEnabled();
     vi.unstubAllGlobals();

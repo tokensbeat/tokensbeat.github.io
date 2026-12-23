@@ -6,7 +6,7 @@ import { HELP_GUIDES, pagePath } from "@/content/site";
 import { useI18n } from "@/i18n";
 import { CtaArt } from "../CtaArt";
 import { Spread } from "../figures";
-import { BeatLine, CtaBand, LinkButton, More, PageHero, Section, SectionHead, StatusChip } from "../parts";
+import { BeatLine, CtaBand, LinkButton, More, PageHero, Section, SectionHead } from "../parts";
 
 const PEOPLE = ["open", "reply", "track"] as const;
 
@@ -34,7 +34,6 @@ export function Help() {
           <div className="h-slab h-night h-flow" data-theme="dark" aria-hidden="true">
             <p className="h-slab__bar">
               <span className="h-slab__title">{t(C.common.openTicket)}</span>
-              <StatusChip status="live" size="sm" />
             </p>
             <ol className="h-flow__list">
               {PEOPLE.map((id) => (
@@ -50,7 +49,7 @@ export function Help() {
       />
 
       <Section id="help-guides">
-        <SectionHead id="help-guides" eyebrow={t(H.guides.eyebrow)} title={t(H.guides.title)} lead={t(H.guides.lead)} status="live" />
+        <SectionHead id="help-guides" eyebrow={t(H.guides.eyebrow)} title={t(H.guides.title)} lead={t(H.guides.lead)} />
         <div className="h-guides">
           {groups.map((g) => (
             <div key={g.id} className="h-guides__group">
@@ -74,10 +73,9 @@ export function Help() {
       </Section>
 
       <Section id="help-people" band>
-        <SectionHead id="help-people" eyebrow={t(H.people.eyebrow)} title={t(H.people.title)} lead={t(H.people.lead)} status="live" />
+        <SectionHead id="help-people" eyebrow={t(H.people.eyebrow)} title={t(H.people.title)} lead={t(H.people.lead)} />
         <Spread
           shot="ticket"
-          n={1}
           points={PEOPLE.map((id) => ({ id, body: t(H.people[id]) }))}
           after={<More href={to.newTicket}>{t(C.common.openTicket)}</More>}
         />

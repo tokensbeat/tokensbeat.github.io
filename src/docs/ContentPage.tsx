@@ -5,7 +5,7 @@
  * src/docs/data.ts, which this module never imports: the other pages' script must not carry them.
  * Every link of the old site's form goes where it lives now (./links.ts), in the page's language.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { Code } from "@/components/s1lin/code";
 import { cn } from "@/components/s1lin/cn";
@@ -69,6 +69,36 @@ function DocsNav({ data, slug }: { data: ContentData; slug: DocSlug }) {
   );
 }
 
+/** A table, scrolled where it is too wide. Its roles are written out: on a phone the rows are no table's (docs.css). */
+function Table({ label, headings, rows }: { label: string; headings: string[]; rows: ReactNode[][] }) {
+  return (
+    <div className="h-prose__table h-docs__table" role="group" aria-label={label} tabIndex={0}>
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            {headings.map((h) => (
+              <th key={h} scope="col" role="columnheader">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {rows.map((row, i) => (
+            <tr key={i} role="row">
+              {row.map((cell, j) => (
+                <td key={j} role="cell">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Block({ block, section }: { block: DocBlock; section: string }) {
   const { lang } = useI18n();
   const text = pick(lang);
@@ -104,30 +134,9 @@ function Block({ block, section }: { block: DocBlock; section: string }) {
         </Code>
       );
     case "table":
-      return (
-        <div className="h-prose__table" role="group" aria-label={section} tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                {block.headings.map((h, i) => (
-                  <th key={i} scope="col">
-                    {text(h)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {block.rows.map((row, i) => (
-                <tr key={i}>
-                  {row.map((cell, j) => (
-                    <td key={j}>{text(cell)}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
+      return <Table label={section} headings={block.headings.map(text)} rows={block.rows.map((row) => row.map(text))} />;
+    case "models":
+      return <Table label={section} headings={block.headings.map(text)} rows={block.makers.map((maker) => [maker.name[lang], maker.models.flatMap((model) => [<code key={model}>{model}</code>, " "])])} />;
     case "links":
       return (
         <p className="h-docs__links">

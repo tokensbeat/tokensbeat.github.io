@@ -8,10 +8,8 @@ import { docPath, type DocSlug } from "./routes";
 
 export const CONSOLE_ORIGIN = "https://console.tokensbeat.com";
 export const AHA_URL = "https://aha.tokensbeat.com";
-/** TokensBeat News, the daily paper (its own site, in English and Chinese). */
-export const NEWS_URL = "https://news.tokensbeat.com";
-/** An app's page inside Aha (what it is, its screenshots, Open): Aha's own address for it, /#/apps/<id>. */
-export const ahaAppUrl = (id: "latex" | "beads" | "metro" | "diary") => `${AHA_URL}/#/apps/${id}`;
+/** An app's page inside Aha (what it is, its pictures, Open), or the shelf of readings. */
+export const ahaAppUrl = (id: "latex" | "engineering" | "metro" | "beads" | "diary" | "readings") => `${AHA_URL}/#/explore/${id === "readings" ? id : `apps/${id}`}`;
 /** The gateway's base URL, as the docs and the console give it. */
 export const API_BASE_URL = "https://api.tokensbeat.com/v1";
 
@@ -47,7 +45,6 @@ export function links(lang: Lang) {
     keys: consoleUrl("/keys", lang),
     topUp: consoleUrl("/purchase?tab=recharge", lang),
     plaza: consoleUrl("/models", lang),
-    plazaStorage: consoleUrl("/plaza/storage", lang),
     newTicket: consoleUrl("/support/new", lang),
     aha: AHA_URL,
     docs: docPath("quickstart", lang),

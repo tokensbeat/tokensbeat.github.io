@@ -12,14 +12,14 @@ const PAGES = Object.keys(PAGE_COMPONENTS) as PageId[];
 
 describe("translate", () => {
   it("gives the English for English, the Chinese for Chinese", () => {
-    expect(translate("en", C.start.aha.go)).toBe("Launch Aha");
-    expect(translate("zh", C.start.aha.go)).toBe("启动 Aha");
+    expect(translate("en", C.start.aha.go)).toBe("Open Aha");
+    expect(translate("zh", C.start.aha.go)).toBe("打开 Aha");
   });
 
   it("drops a context in English and looks it up first in Chinese", () => {
-    expect(translate("en", C.models.apis.images)).toBe("Images");
-    expect(translate("zh", C.models.apis.images)).toBe("Images");
-    expect(translate("zh", C.pricing.table.images)).toBe("图片");
+    expect(translate("en", C.pages.status.name)).toBe("Status");
+    expect(translate("zh", C.pages.status.name)).toBe("系统脉搏");
+    expect(translate("zh", C.statusPage.eyebrow)).toBe("状态");
   });
 
   it("fills placeholders", () => {

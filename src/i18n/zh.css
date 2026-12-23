@@ -13,5 +13,5 @@
 .h-cta--aside .h-cta__title:lang(zh) { font-size: min(clamp(2rem, 1.6rem + 1.4vw, 3rem), 100cqi / 7.4); }
 /* Headings break at their commas, their spaces and a \u200b in their words, never inside a word (机 | 器人), and
    anywhere rather than overflow. */
-:is(.h-h1, .h-h2, .h-cta__title, .h-spread__title, .h-docs__title):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }
+:is(.h-h1, .h-h2, .h-cta__title, .h-docs__title):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }
 em:lang(zh) { font-style: normal; }

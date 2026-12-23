@@ -8,20 +8,13 @@ import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { C } from "@/content/copy";
 import { docUrl, links } from "@/content/links";
-import type { SiteStatus } from "@/content/site";
 import { useI18n } from "@/i18n";
 import { topUpsClosed } from "../live";
 import { PriceMap } from "../PriceMap";
 import { CtaArt } from "../CtaArt";
-import { BeatLine, CtaBand, FeatureCells, Lines, LinkButton, PageHero, Section, SectionHead, StatusChip } from "../parts";
+import { BeatLine, CtaBand, FeatureCells, Lines, LinkButton, PageHero, Section, SectionHead } from "../parts";
 
-type Row = "models" | "images" | "sessions" | "aha";
-const ROWS: readonly (readonly [Row, SiteStatus])[] = [
-  ["models", "live"],
-  ["images", "live"],
-  ["sessions", "live"],
-  ["aha", "live"],
-];
+const ROWS = ["models", "images", "films", "sessions", "aha"] as const;
 
 export function Pricing() {
   const { lang, t } = useI18n();
@@ -63,7 +56,7 @@ export function Pricing() {
                 $5<span>+</span>
               </p>
               <ul>
-                {ROWS.map(([id]) => (
+                {ROWS.map((id) => (
                   <li key={id}>
                     <span>{t(P.table[id])}</span>
                     <BeatLine animated={false} className="h-balance__beat" />
@@ -95,17 +88,13 @@ export function Pricing() {
             <tr>
               <th scope="col">{t(P.table.service)}</th>
               <th scope="col">{t(P.table.unit)}</th>
-              <th scope="col">{t(P.table.status)}</th>
             </tr>
           </thead>
           <tbody>
-            {ROWS.map(([id, status]) => (
+            {ROWS.map((id) => (
               <tr key={id} data-row={id}>
                 <th scope="row">{t(P.table[id])}</th>
                 <td data-label={t(P.table.unit)}>{t(P.table[`${id}Unit`])}</td>
-                <td data-label={t(P.table.status)}>
-                  <StatusChip status={status} size="sm" />
-                </td>
               </tr>
             ))}
           </tbody>
@@ -116,7 +105,7 @@ export function Pricing() {
 
       <Section id="pricing-control">
         <SectionHead id="pricing-control" eyebrow={t(P.control.eyebrow)} title={t(P.control.title)} />
-        <Lines icon={Check} items={(["caps", "simple", "usage", "plaza"] as const).map((id) => t(P.control[id]))} />
+        <Lines icon={Check} items={(["caps", "usage", "plaza"] as const).map((id) => t(P.control[id]))} />
       </Section>
 
       <CtaBand id="pricing-cta" title={t(P.cta.title)} lead={t(P.cta.lead)} aside={<CtaArt art="pricing" />}>

@@ -1,755 +1,1268 @@
 /**
- * The docs (tokensbeat.com/docs), ported from the Vue site's docs on 2026-11-02 with its words
- * unchanged but the brand, written TokensBeat, and where the account lives: tokensbeat.com is this site, so signing in
- * is at console.tokensbeat.com (two sentences, each with a console link beside it); this file is now where they are
- * kept. The articles' facts are as that
- * file dated them:
- *   Examples use public model IDs and customer keys, never upstream credentials. Catalogue facts (key plans, public
- *   routes and their models, payment limits) reflect production on October 28-29, 2026. Prices are not written here:
- *   the Service Plaza (Models) shows them. Update these facts together with the live groups and the checkout settings.
- * A link's href is an address of the old site: /docs/<slug> and /legal/<id> are pages here (in the reader's language),
- * the account pages (/keys, /purchase, /plaza/models…) the console's (src/docs/links.ts).
+ * The docs' guides, each sentence in English with its Chinese.
+ *
+ * No guide names a model: `{gpt}`, `{claude}`, `{image}`… and the list of all of them are filled in from the public price
+ * list when a page is built (./data.ts withModels; prerender.test.ts looks for any other name). No guide says a price
+ * either: the price page has them. What a guide says about keys, payments and errors has to match the console and the
+ * gateway: change them together.
+ *
+ * A link's href is an address of the old site: /docs/<slug>, /legal/<id> and the site's own pages are pages here, in the
+ * reader's language, the account pages (/keys, /purchase…) the console's (./links.ts).
  *
  * Loaded by the pages that show it only (src/main.tsx imports this module before it hydrates a content page; the
  * prerender imports it directly), so the other pages' script does not carry the docs.
  */
-export type DocText = { en: string; zh: string }
-const l = (en: string, zh: string): DocText => ({ en, zh })
+import {
+  CHAT_CURL,
+  CHAT_NODE,
+  CHAT_PYTHON,
+  CLAUDE_CODE_BASH,
+  CLAUDE_CODE_POWERSHELL,
+  CLAUDE_CODE_SETTINGS,
+  CODEX_CONFIG,
+  IMAGE_CURL,
+  IMAGE_EDIT_CURL,
+  IMAGE_PYTHON,
+  MESSAGES_CURL,
+  MODELS_CURL,
+  POWERSHELL,
+  RESPONSES_CURL,
+  RESPONSES_PYTHON,
+  USAGE_CURL,
+} from "@/content/examples";
+import type { NamedModels } from "@/content/models";
+
+export type DocText = { en: string; zh: string };
+const l = (en: string, zh: string): DocText => ({ en, zh });
+/** The same in both languages: a name, a code, an address. */
+const same = (text: string): DocText => ({ en: text, zh: text });
+
 export type DocBlock =
-  | { type: 'text' | 'note'; text: DocText }
-  | { type: 'steps' | 'list'; items: DocText[] }
-  | { type: 'code'; label: string; code: string }
-  | { type: 'table'; headings: DocText[]; rows: DocText[][] }
-  | { type: 'links'; items: { label: DocText; href: string }[] }
-export interface DocSection { id: string; title: DocText; blocks: DocBlock[] }
-export interface DocArticle { slug: string; group: string; title: DocText; description: DocText; sections: DocSection[] }
+  | { type: "text" | "note"; text: DocText }
+  | { type: "steps" | "list"; items: DocText[] }
+  | { type: "code"; label: string; code: string }
+  | { type: "table"; headings: DocText[]; rows: DocText[][] }
+  | { type: "links"; items: { label: DocText; href: string }[] }
+  /** Every text, picture and film model on the price list, maker by maker (./data.ts fills `makers`). */
+  | { type: "models"; headings: DocText[]; makers: NamedModels["makers"] };
+export interface DocSection {
+  id: string;
+  title: DocText;
+  blocks: DocBlock[];
+}
+export interface DocArticle {
+  slug: string;
+  group: string;
+  title: DocText;
+  description: DocText;
+  sections: DocSection[];
+}
 
 export const DOCS_UI = {
-  title: l('Documentation', '使用文档'),
-  search: l('Search documentation', '搜索文档'),
-  noResults: l('No matching guides. Try “API”, “Codex”, “images”, or “billing”.', '未找到相关指南，试试「API」「Codex」「图片」或「计费」。'),
-  navigation: l('Browse guides', '浏览指南'),
-  onThisPage: l('On this page', '本页内容'),
-  previous: l('Previous', '上一篇'),
-  next: l('Next', '下一篇'),
-  copy: l('Copy', '复制'),
-  copied: l('Copied', '已复制'),
-  copyFailed: l('Select the code and copy it manually.', '请选中代码并手动复制。'),
-  notFound: l('Guide not found', '未找到文档'),
-  notFoundBody: l('Choose a guide from the sidebar or return to the quickstart.', '请从侧栏选择指南，或返回快速开始。'),
-  quickstart: l('Start building', '快速开始'),
-  keys: l('Get an API key', '获取 API 密钥'),
-  home: l('Home', '主页'),
-}
+  title: l("Documentation", "使用文档"),
+  search: l("Search documentation", "搜索文档"),
+  noResults: l("No matching guide. Try “key”, “Codex”, “pictures” or “balance”.", "没有找到相关指南，试试“密钥”“Codex”“图片”或“余额”。"),
+  navigation: l("Browse guides", "浏览指南"),
+  onThisPage: l("On this page", "本页内容"),
+  previous: l("Previous", "上一篇"),
+  next: l("Next", "下一篇"),
+};
 export const DOC_GROUPS = [
-  { id: 'start', title: l('Get started', '快速开始') },
-  { id: 'cli', title: l('Coding tools', '编程工具') },
-  { id: 'agent', title: l('Aha', 'Aha') },
-  { id: 'api', title: l('API guides', 'API 接入') },
-  { id: 'help', title: l('Help', '帮助') },
-]
+  { id: "start", title: l("Get started", "快速开始") },
+  { id: "cli", title: l("Coding tools", "编程工具") },
+  { id: "agent", title: same("Aha") },
+  { id: "api", title: l("API guides", "API 接入") },
+  { id: "help", title: l("Help", "帮助") },
+];
 
-const bashKey = `export TOKENSBEAT_API_KEY='YOUR_TOKENSBEAT_API_KEY'`
-const powershellKey = `$env:TOKENSBEAT_API_KEY = 'YOUR_TOKENSBEAT_API_KEY'`
-const models = String.raw`curl https://api.tokensbeat.com/v1/models \
-  -H "Authorization: Bearer $TOKENSBEAT_API_KEY"`
-const chat = String.raw`curl https://api.tokensbeat.com/v1/chat/completions \
-  -H "Authorization: Bearer $TOKENSBEAT_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "qwen3.8",
-    "messages": [{"role": "user", "content": "Reply with OK only."}],
-    "max_tokens": 128,
-    "chat_template_kwargs": {"enable_thinking": false}
-  }'`
-const gptChatBody = '{\n  "model": "gpt-5.6-sol",\n  "messages": [\n    {"role": "system", "content": "Answer in one sentence."},\n    {"role": "user", "content": "What is a rate limit?"}\n  ]\n}'
-const responses = String.raw`curl -N https://api.tokensbeat.com/v1/responses \
-  -H "Authorization: Bearer $TOKENSBEAT_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "gpt-5.6-sol",
-    "input": "Reply with OK only.",
-    "stream": true,
-    "store": false
-  }'`
-const usage = String.raw`curl "https://api.tokensbeat.com/v1/usage?days=7" \
-  -H "Authorization: Bearer $TOKENSBEAT_API_KEY"`
-const imageGenerate = String.raw`curl https://api.tokensbeat.com/v1/images/generations \
-  -H "Authorization: Bearer $TOKENSBEAT_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "gpt-image-2",
-    "prompt": "A watercolor lighthouse at dawn",
-    "size": "1024x1024",
-    "n": 1
-  }' | jq -r '.data[0].b64_json' | base64 --decode > lighthouse.png`
-const imageEdit = String.raw`curl https://api.tokensbeat.com/v1/images/edits \
-  -H "Authorization: Bearer $TOKENSBEAT_API_KEY" \
-  -F model=gpt-image-2 \
-  -F image=@lighthouse.png \
-  -F prompt="Add a small red boat in the foreground" \
-  | jq -r '.data[0].b64_json' | base64 --decode > lighthouse-boat.png`
-const pythonQwen = 'import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    api_key=os.environ["TOKENSBEAT_API_KEY"],\n    base_url="https://api.tokensbeat.com/v1",\n)\n\nreply = client.chat.completions.create(\n    model="qwen3.8",\n    messages=[{"role": "user", "content": "Reply with OK only."}],\n    max_tokens=128,\n    extra_body={"chat_template_kwargs": {"enable_thinking": False}},\n)\nprint(reply.choices[0].message.content)\nprint(reply.usage)'
-const pythonResponses = 'import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    api_key=os.environ["TOKENSBEAT_API_KEY"],\n    base_url="https://api.tokensbeat.com/v1",\n)\n\nresponse = client.responses.create(\n    model="gpt-5.6-sol",\n    input="Reply with OK only.",\n    store=False,\n)\nprint(response.output_text)\nprint(response.usage)'
-const nodeQwen = 'import OpenAI from "openai";\n\nconst client = new OpenAI({\n  apiKey: process.env.TOKENSBEAT_API_KEY,\n  baseURL: "https://api.tokensbeat.com/v1",\n});\n\nconst reply = await client.chat.completions.create({\n  model: "qwen3.8",\n  messages: [{ role: "user", content: "Reply with OK only." }],\n  max_tokens: 128,\n  chat_template_kwargs: { enable_thinking: false },\n});\nconsole.log(reply.choices[0].message.content);\nconsole.log(reply.usage);'
-const codexConfig = 'model = "gpt-5.6-sol"\nmodel_provider = "tokensbeat"\n\n[model_providers.tokensbeat]\nname = "TokensBeat"\nbase_url = "https://api.tokensbeat.com/v1"\nwire_api = "responses"\nenv_key = "TOKENSBEAT_API_KEY"\nrequires_openai_auth = false\nsupports_websockets = false'
-// A key that reaches Claude models (the Anthropic family): the base URL and the key are enough.
-const claudeCodeClaudeBash = `export ANTHROPIC_BASE_URL="https://api.tokensbeat.com"
-export ANTHROPIC_AUTH_TOKEN="YOUR_TOKENSBEAT_API_KEY"
-export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`
-// A key pinned to the Qwen route: every model Claude Code asks for is mapped to qwen3.8.
-const claudeCodeBash = `export ANTHROPIC_BASE_URL="https://api.tokensbeat.com"
-export ANTHROPIC_AUTH_TOKEN="YOUR_TOKENSBEAT_API_KEY"
-export ANTHROPIC_MODEL="qwen3.8"
-export ANTHROPIC_DEFAULT_OPUS_MODEL="qwen3.8"
-export ANTHROPIC_DEFAULT_SONNET_MODEL="qwen3.8"
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="qwen3.8"
-export ANTHROPIC_DEFAULT_FABLE_MODEL="qwen3.8"
-export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`
-const claudeCodePowershell = `$env:ANTHROPIC_BASE_URL = "https://api.tokensbeat.com"
-$env:ANTHROPIC_AUTH_TOKEN = "YOUR_TOKENSBEAT_API_KEY"
-$env:ANTHROPIC_MODEL = "qwen3.8"
-$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "qwen3.8"
-$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "qwen3.8"
-$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "qwen3.8"
-$env:ANTHROPIC_DEFAULT_FABLE_MODEL = "qwen3.8"
-$env:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"`
-const claudeCodeSettings = `{
-  "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "env": {
-    "ANTHROPIC_BASE_URL": "https://api.tokensbeat.com",
-    "ANTHROPIC_AUTH_TOKEN": "YOUR_TOKENSBEAT_API_KEY",
-    "ANTHROPIC_MODEL": "qwen3.8",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "qwen3.8",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "qwen3.8",
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "qwen3.8",
-    "ANTHROPIC_DEFAULT_FABLE_MODEL": "qwen3.8",
-    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
-  }
-}`
-const keyLinks: DocBlock = { type: 'links', items: [
-  { label: l('Open API keys', '打开 API 密钥'), href: '/keys' },
-  { label: l('View usage', '查看使用记录'), href: '/usage' },
-] }
+const BASH_KEY = "export TOKENSBEAT_API_KEY='YOUR_TOKENSBEAT_API_KEY'";
+const POWERSHELL_KEY = "$env:TOKENSBEAT_API_KEY = 'YOUR_TOKENSBEAT_API_KEY'";
+const KEY_LINKS: DocBlock = {
+  type: "links",
+  items: [
+    { label: l("Open Access keys", "打开“访问密钥”"), href: "/keys" },
+    { label: l("See your requests", "查看请求记录"), href: "/usage" },
+  ],
+};
 
 export const DOC_ARTICLES: DocArticle[] = [
   {
-    slug: 'quickstart', group: 'start', title: l('Quickstart', '快速开始'),
-    description: l('From sign-in to your first response in a few minutes.', '几分钟内完成登录、充值并获得第一个响应。'),
+    slug: "quickstart",
+    group: "start",
+    title: l("Quickstart", "快速开始"),
+    description: l("From sign-up to the first answer in a few minutes.", "几分钟内完成注册、充值，拿到第一个回答。"),
     sections: [
-      { id: 'connect', title: l('One endpoint for your applications', '统一的 API 地址'), blocks: [
-        { type: 'text', text: l('TokensBeat gives you prepaid, usage-based access to models from Anthropic (Claude), OpenAI (GPT), Google (Gemini) and open-weight labs such as Qwen, through one API key. One account and one balance cover the API, coding tools such as Codex and Claude Code, and Aha.', 'TokensBeat 通过一个 API 密钥，按用量从预付余额中扣费，提供 Anthropic（Claude）、OpenAI（GPT）、Google（Gemini）以及 Qwen 等开放权重厂商的模型。同一个账户和余额可用于 API、Codex 与 Claude Code 等编程工具，以及 Aha。') },
-        { type: 'code', label: 'Base URL', code: 'https://api.tokensbeat.com/v1' },
-      ] },
-      { id: 'prepare', title: l('Set up your account', '准备账户'), blocks: [
-        { type: 'steps', items: [
-          l('Sign in at console.tokensbeat.com with your email, GitHub, Google, or X account. Your email address must be verified.', '在 console.tokensbeat.com 使用邮箱、GitHub、Google 或 X 账号登录。邮箱需完成验证。'),
-          l('Add credit. New accounts start with a $0 balance, and requests are refused until the balance is positive. Open Top up, choose an amount, and pay by card or stablecoin.', '充值余额。新账户初始余额为 $0，余额为正数前请求会被拒绝。打开「充值」，选择金额，使用银行卡或稳定币支付。'),
-          l('Open API Keys. In the Simple view, Get my key makes one key on the Best price plan, with a spending cap of $20 per 30 days that you can change. Copy the key and store it somewhere safe.', '打开「API 密钥」。在简易视图中点击「获取我的 Key」，会创建一个「最优价格」方案的密钥，每 30 天消费上限 $20，可随时修改。复制密钥并妥善保存。'),
-        ] },
-        { type: 'links', items: [
-          { label: l('Sign in', '登录'), href: '/login' },
-          { label: l('Top up', '充值'), href: '/purchase' },
-          { label: l('Open API keys', '打开 API 密钥'), href: '/keys' },
-          { label: l('Credits and payments', '余额与支付'), href: '/docs/billing' },
-        ] },
-      ] },
-      { id: 'first-request', title: l('Send a request', '发送第一个请求'), blocks: [
-        { type: 'text', text: l('In a Bash terminal, replace the placeholder with your TokensBeat API key, then run the request below. Keep the key on your server or local machine.', '在 Bash 终端中，将占位符替换为你的 TokensBeat API 密钥，然后执行下面的请求。密钥应保存在服务端或本地环境中。') },
-        { type: 'code', label: 'Bash · environment', code: bashKey },
-        { type: 'code', label: 'cURL · qwen3.8', code: chat },
-        { type: 'text', text: l('Read the answer from choices[0].message.content. The usage object contains the token counts, and the request appears on the Usage page with its cost.', '回答位于 choices[0].message.content，usage 对象包含 token 数量。该请求及其费用会出现在「使用记录」页面。') },
-        { type: 'links', items: [{ label: l('Windows and WSL instructions', 'Windows 与 WSL 配置'), href: '/docs/windows-wsl' }, { label: l('Choose a model', '选择模型'), href: '/docs/models' }] },
-      ] },
-      { id: 'next', title: l('Where to go next', '下一步'), blocks: [
-        { type: 'list', items: [
-          l('Code in your terminal: connect Codex (GPT models) or Claude Code (Claude models, or qwen3.8 with a key pinned to the Qwen route) with your key.', '在终端中编程：用你的密钥接入 Codex（GPT 模型）或 Claude Code（Claude 模型；固定在 Qwen 线路上的密钥则使用 qwen3.8）。'),
-          l('Build an app: use the Chat Completions or Responses API, or the OpenAI SDKs for Python and JavaScript.', '开发应用：使用 Chat Completions 或 Responses API，或 Python 与 JavaScript 的 OpenAI SDK。'),
-          l('Work in the browser: open Aha for chat, research, images, and video.', '在浏览器中工作：打开 Aha，进行对话、研究、生成图片与视频。'),
-        ] },
-        { type: 'links', items: [
-          { label: l('Codex', 'Codex'), href: '/docs/codex' },
-          { label: l('Claude Code', 'Claude Code'), href: '/docs/claude-code' },
-          { label: l('Aha', 'Aha'), href: '/docs/agent' },
-        ] },
-      ] },
+      {
+        id: "connect",
+        title: l("One address for every model", "一个地址，所有模型"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "With one TokensBeat key your program can call the models of several makers. TokensBeat answers in the formats of OpenAI and of Anthropic, and every request is paid from your account’s balance.",
+              "有了一把 TokensBeat 密钥，你的程序就能调用多家公司的模型。TokensBeat 支持 OpenAI 和 Anthropic 两种接口格式，每次请求都从账户余额里扣费。",
+            ),
+          },
+          { type: "code", label: "Base URL", code: "https://api.tokensbeat.com/v1" },
+        ],
+      },
+      {
+        id: "prepare",
+        title: l("Set up your account", "准备账户"),
+        blocks: [
+          {
+            type: "steps",
+            items: [
+              l("Sign up at console.tokensbeat.com with your e-mail address, or with GitHub, Google or X.", "在 console.tokensbeat.com 用邮箱注册，或者用 GitHub、Google、X 账号登录。"),
+              l(
+                "Top up. Requests are refused while the balance is empty. If there is a credit for new accounts, the Welcome page says how to get it.",
+                "充值。余额为零时，请求会被拒绝。如果新账户有赠送的额度，“欢迎”页面会说明怎么领取。",
+              ),
+              l("Open Access keys, choose New key and copy the key. It reaches every model your account can use.", "打开“访问密钥”，点“新建密钥”，然后复制密钥。你的账户能用的模型，它都能调用。"),
+            ],
+          },
+          {
+            type: "links",
+            items: [
+              { label: l("Sign in", "登录"), href: "/login" },
+              { label: l("Top up", "充值"), href: "/purchase" },
+              { label: l("Open Access keys", "打开“访问密钥”"), href: "/keys" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "first-request",
+        title: l("Send a request", "发送第一个请求"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "In a Bash terminal, put your key into the first line, then run both. Keep the key on your server or your own computer, never in a web page.",
+              "在 Bash 终端里，把第一行里的 YOUR_TOKENSBEAT_API_KEY 换成你的密钥，然后依次运行下面两段。密钥只放在服务器或自己的电脑上，不要放进网页。",
+            ),
+          },
+          { type: "code", label: "Bash", code: BASH_KEY },
+          { type: "code", label: "cURL", code: CHAT_CURL },
+          {
+            type: "text",
+            text: l(
+              "The answer is in choices[0].message.content, and usage counts the tokens. In the console, Access keys › Requests lists the request with its cost.",
+              "回答在 choices[0].message.content 里，usage 是用掉的 Token 数。在控制台的“访问密钥 › 请求记录”里，能看到这次请求和它的费用。",
+            ),
+          },
+          {
+            type: "links",
+            items: [
+              { label: l("Windows and WSL", "Windows 与 WSL"), href: "/docs/windows-wsl" },
+              { label: l("Choose a model", "选择模型"), href: "/docs/models" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "next",
+        title: l("Where to go next", "下一步"),
+        blocks: [
+          {
+            type: "list",
+            items: [
+              l("Code in your terminal: connect Codex or Claude Code with your key.", "在终端里编程：用你的密钥接入 Codex 或 Claude Code。"),
+              l("Build a program: call the API directly, or use the OpenAI SDK for Python and JavaScript.", "开发程序：直接调用 API，或者用 Python、JavaScript 的 OpenAI SDK。"),
+              l("Work without code: open Aha, TokensBeat’s assistant.", "不写代码：打开 TokensBeat 的助手 Aha。"),
+            ],
+          },
+          {
+            type: "links",
+            items: [
+              { label: same("Codex"), href: "/docs/codex" },
+              { label: same("Claude Code"), href: "/docs/claude-code" },
+              { label: same("Aha"), href: "/docs/agent" },
+            ],
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'account', group: 'start', title: l('Account and sign-in', '账户与登录'),
-    description: l('Sign in, find your way around the console, and manage your profile.', '登录、熟悉控制台并管理个人资料。'),
+    slug: "account",
+    group: "start",
+    title: l("Account and sign-in", "账户与登录"),
+    description: l("Sign in, find your way around the console and manage your profile.", "登录、熟悉控制台、管理个人资料。"),
     sections: [
-      { id: 'sign-in', title: l('Sign in', '登录'), blocks: [
-        { type: 'text', text: l('TokensBeat sign-in is provided by Clerk. On the sign-in page you can continue with GitHub, Google, or X, or enter your email address or username. Signing up works the same way from the Sign up link.', 'TokensBeat 使用 Clerk 提供登录服务。在登录页可以使用 GitHub、Google 或 X 继续，也可以输入邮箱或用户名。通过「注册」链接注册的流程相同。') },
-        { type: 'list', items: [
-          l('Your email address must be verified before the console opens. If you see a verification error, finish the email verification in the sign-in window and try again.', '邮箱验证后才能进入控制台。如提示需要验证，请在登录窗口完成邮箱验证后重试。'),
-          l('If you sign in with a provider that uses the same verified email as an existing TokensBeat account, you reach that same account, with its balance and keys.', '如果使用的登录方式与已有 TokensBeat 账户的已验证邮箱相同，会进入同一个账户，余额和密钥均保留。'),
-          l('One browser holds one signed-in account. Signing in to another account replaces the session in every tab, so pages opened for the previous account, such as a pending payment, will report that you have no permission.', '同一浏览器同时只能登录一个账户。登录另一个账户会替换所有标签页的会话，为原账户打开的页面（例如待支付订单）会提示无权限。'),
-        ] },
-      ] },
-      { id: 'new-account', title: l('What a new account includes', '新账户的初始状态'), blocks: [
-        { type: 'table', headings: [l('Setting', '项目'), l('Default', '默认值')], rows: [
-          [l('Balance', '余额'), l('$0. Top up before your first request.', '$0。首次调用前请先充值。')],
-          [l('Concurrent requests', '并发请求数'), l('5 at a time, shared by all your keys', '同时 5 个，所有密钥共享')],
-          [l('Model access', '模型权限'), l('Every public route: Anthropic, OpenAI, Google, open-weight and image models. Private routes, such as voice, on request.', '所有公开线路：Anthropic、OpenAI、Google、开放权重与图片模型。私有线路（如语音）需申请。')],
-        ] },
-      ] },
-      { id: 'console', title: l('The console', '控制台'), blocks: [
-        { type: 'table', headings: [l('Page', '页面'), l('Use it to', '用途')], rows: [
-          [l('Dashboard', '仪表盘'), l('See your balance, today’s requests and spend, token totals, and recent activity.', '查看余额、今日请求与消费、token 总量和最近的调用。')],
-          [l('API Keys', 'API 密钥'), l('Create, restrict, and copy keys, and get ready-made client configuration.', '创建、限制和复制密钥，并获取现成的客户端配置。')],
-          [l('Service Plaza', '服务广场'), l('Compare live model status and current prices, and see private sessions and workspaces.', '查看模型的实时状态与当前价格，以及私有会话与云工作区。')],
-          [l('Usage', '使用记录'), l('Inspect every request and export it as CSV.', '查看每次请求，并导出为 CSV。')],
-          [l('Top up and Orders', '充值与订单'), l('Add credit and follow your payments.', '充值并跟踪支付订单。')],
-          [l('Redeem', '兑换'), l('Apply a redeem code.', '使用兑换码。')],
-          [l('Profile', '个人资料'), l('Change your username and avatar and manage sign-in security.', '修改用户名和头像，管理登录安全设置。')],
-        ] },
-        { type: 'text', text: l('The header shows your available balance and lets you switch between English and 中文 and between light and dark themes. The Aha link in the sidebar opens the agent workspace.', '页面顶部显示可用余额，并可在 English 与中文、浅色与深色主题之间切换。侧栏中的 Aha 链接会打开智能体工作区。') },
-      ] },
-      { id: 'profile', title: l('Profile and security', '个人资料与安全'), blocks: [
-        { type: 'text', text: l('Profile shows your role, account status, balance, concurrency limit, and member-since date. You can change your username and avatar there. Email address, password, and two-step verification are managed through Manage account, which opens your Clerk account settings.', '「个人资料」显示角色、账户状态、余额、并发上限和注册日期，并可修改用户名和头像。邮箱、密码和两步验证可通过「管理账户」在 Clerk 账户设置中管理。') },
-        { type: 'links', items: [{ label: l('Open profile', '打开个人资料'), href: '/profile' }] },
-      ] },
+      {
+        id: "sign-in",
+        title: l("Sign in", "登录"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Sign in with your e-mail address, or with GitHub, Google or X. Clerk, a sign-in service, checks who you are. The same account works in the console, in Aha and in Aha Work.",
+              "可以用邮箱登录，也可以用 GitHub、Google 或 X 账号登录。身份验证由登录服务 Clerk 完成。控制台、Aha 和 Aha Work 用的是同一个账户。",
+            ),
+          },
+          {
+            type: "list",
+            items: [
+              l("Your e-mail address has to be confirmed before the console opens.", "邮箱确认之后，才能进入控制台。"),
+              l("One browser holds one account at a time. Signing in to another account changes it in every tab.", "一个浏览器同时只能登录一个账户。换登另一个账户，所有标签页都会一起换。"),
+            ],
+          },
+        ],
+      },
+      {
+        id: "console",
+        title: l("The console", "控制台"),
+        blocks: [
+          {
+            type: "table",
+            headings: [l("Page", "页面"), l("What it is for", "用途")],
+            rows: [
+              [l("Dashboard", "仪表盘"), l("What you used and what it cost, by day, model and key", "按日期、模型和密钥查看用量和费用")],
+              [l("Access keys", "访问密钥"), l("Make and limit keys, read every request, set up your tools", "新建和限制密钥、查看每次请求、接入工具")],
+              [l("Models", "模型"), l("Every model with its price, its status and its details", "每个模型的价格、状态和详情")],
+              [l("Top up, Orders, Invoices", "充值、订单、发票"), l("Pay, follow your payments, get an invoice", "付款、查看支付进度、开发票")],
+              [l("Gift cards", "礼品卡"), l("Send a card, redeem a code", "送出礼品卡、兑换代码")],
+              [l("Support", "工单支持"), l("Open a ticket and read the answers", "提交工单、查看回复")],
+              [l("Profile", "资料"), l("Your username, your picture and your sign-in", "用户名、头像和登录方式")],
+            ],
+          },
+          { type: "text", text: l("Your balance stands at the foot of the navigation.", "余额显示在导航栏底部。") },
+        ],
+      },
+      {
+        id: "profile",
+        title: l("Profile", "个人资料"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Under Profile you change your username and your picture. Manage account opens the settings of your e-mail address and your password. You can also delete your account there; what is left of your balance ends with it, except where the law gives you a right to a refund.",
+              "在“资料”里可以修改用户名和头像，点“管理账户”可以修改邮箱和密码。删除账户也在这里：除非法律规定你有权退款，剩余的余额会随账户一起失效。",
+            ),
+          },
+          {
+            type: "links",
+            items: [
+              { label: l("Open Profile", "打开“资料”"), href: "/profile" },
+              { label: l("Terms of Service", "服务条款"), href: "/legal/terms" },
+            ],
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'api-keys', group: 'start', title: l('API keys', 'API 密钥管理'),
-    description: l('Create credentials for each app and control how they are used.', '为不同应用创建密钥，并控制使用范围。'),
+    slug: "api-keys",
+    group: "start",
+    title: l("API keys", "API 密钥"),
+    description: l("Make a key for each app and set limits for it.", "为每个应用建一把密钥，并设好限制。"),
     sections: [
-      { id: 'create', title: l('Create a key', '创建密钥'), blocks: [
-        { type: 'steps', items: [
-          l('Sign in and open API Keys. The Simple view makes one Best price key in one click; for every option, switch to the Pro view and choose Create.', '登录后打开「API 密钥」。简易视图可一键创建一个「最优价格」密钥；如需全部选项，请切换到专业视图并点击「创建」。'),
-          l('Enter a name you will recognize, such as the app or machine that will use the key.', '填写便于识别的名称，例如使用该密钥的应用或设备。'),
-          l('Choose a plan, or pin the key to one route. Best price reaches every model of the plan and takes a discount route wherever one exists; Official only uses official routes only; a pinned key reaches one route’s models at that route’s rate.', '选择一个方案，或将密钥固定在一条线路上。「最优价格」可调用方案内的所有模型，有折扣线路时优先使用；「仅官方」只使用官方线路；固定线路的密钥只能调用该线路的模型，并按该线路的倍率计费。'),
-          l('Optionally set a quota, spending windows, an expiry date, and IP restrictions. You can change all of them later.', '可选设置额度、消费周期限额、有效期和 IP 限制，之后均可修改。'),
-          l('Save and copy the key. Generated keys start with sk-. The list shows only the first and last characters; the Copy button copies the full key.', '保存并复制密钥。系统生成的密钥以 sk- 开头。列表只显示首尾字符，「复制」按钮会复制完整密钥。'),
-        ] },
-        { type: 'text', text: l('You can also supply your own key value when creating a key: at least 16 characters using letters, digits, underscores, or hyphens.', '创建时也可以自定义密钥值：至少 16 个字符，可使用字母、数字、下划线和连字符。') },
-        keyLinks,
-      ] },
-      { id: 'settings', title: l('Key settings', '密钥设置'), blocks: [
-        { type: 'table', headings: [l('Setting', '设置'), l('What it does', '作用'), l('When it blocks a request', '拦截时的响应')], rows: [
-          [l('Plan or route', '方案或线路'), l('A plan (Best price or Official only) reaches every model of its routes, and the gateway picks the route for each request. A pinned key uses one route (group) and its price multiplier. You can change either later.', '方案（「最优价格」或「仅官方」）可调用其线路中的所有模型，网关为每个请求选择线路。固定线路的密钥只使用一条线路（分组）及其价格倍率。之后均可更改。'), l('404 MODEL_NOT_IN_PLAN for a model outside the plan; 404 model_not_found for a model outside a pinned route', '调用方案外的模型返回 404 MODEL_NOT_IN_PLAN；调用固定线路外的模型返回 404 model_not_found')],
-          [l('Quota (USD)', '额度（美元）'), l('Total spending allowed for this key. 0 means unlimited. Reset it from the edit form.', '该密钥累计可消费的金额，0 表示不限。可在编辑表单中重置。'), l('429 API_KEY_QUOTA_EXHAUSTED', '429 API_KEY_QUOTA_EXHAUSTED')],
-          [l('Spending windows (USD)', '周期限额（美元）'), l('Caps for 5 hours, 1 day, 7 days and 30 days. Each window starts with the first spend after the previous window ended. 0 means unlimited. A key made in the Simple view starts with $20 per 30 days.', '5 小时、1 天、7 天和 30 天的消费上限。每个周期从上一周期结束后的首次消费开始计算，0 表示不限。简易视图创建的密钥默认每 30 天 $20。'), l('429 rate_limit_exceeded until the window ends', '周期结束前返回 429 rate_limit_exceeded')],
-          [l('Expiry', '有效期'), l('Choose 7, 30, or 90 days, or a custom date and time.', '可选 7、30、90 天或自定义日期时间。'), l('403 API_KEY_EXPIRED', '403 API_KEY_EXPIRED')],
-          [l('IP allowlist and blocklist', 'IP 白名单与黑名单'), l('One IP address or CIDR range per line.', '每行一个 IP 地址或 CIDR 网段。'), l('403 ACCESS_DENIED', '403 ACCESS_DENIED')],
-          [l('Status', '状态'), l('Turn a key off without deleting it.', '停用密钥而不删除。'), l('401 API_KEY_DISABLED', '401 API_KEY_DISABLED')],
-        ] },
-        { type: 'note', text: l('Quotas and windows limit spending; they do not add funds. Every key draws on your account balance, and requests are refused once the balance reaches zero.', '额度与周期限额只用于限制消费，不会增加余额。所有密钥都从账户余额中扣费，余额归零后请求会被拒绝。') },
-      ] },
-      { id: 'authentication', title: l('Authenticate requests', '请求认证'), blocks: [
-        { type: 'code', label: 'HTTP header', code: 'Authorization: Bearer YOUR_TOKENSBEAT_API_KEY' },
-        { type: 'text', text: l('The gateway also accepts the key in an x-api-key or x-goog-api-key header, which some clients use. Never put a key in the URL: requests with ?key= or ?api_key= are rejected with 400. Website sign-in sessions and upstream provider keys are not API credentials.', '网关也接受 x-api-key 或 x-goog-api-key 请求头，部分客户端会使用这两种方式。不要把密钥放在 URL 中：带有 ?key= 或 ?api_key= 的请求会返回 400。网站登录会话和上游服务商密钥不能作为 API 凭证。') },
-      ] },
-      { id: 'use-key', title: l('Ready-made client configuration', '现成的客户端配置'), blocks: [
-        { type: 'list', items: [
-          l('Use key opens copy-ready setup for the clients that fit the key’s plan or route, such as Codex, Claude Code, and OpenCode, with tabs for macOS/Linux, Command Prompt, and PowerShell. Check it works sends one short, billed test request.', '「使用密钥」会针对该方案或线路适用的客户端（如 Codex、Claude Code、OpenCode）给出可直接复制的配置，并提供 macOS/Linux、命令提示符和 PowerShell 选项卡。「检查是否可用」会发送一次简短的计费测试请求。'),
-          l('Import to CC-Switch adds the key to CC-Switch with one click.', '「导入 CC-Switch」可一键将密钥添加到 CC-Switch。'),
-          l('Select several keys to change their group, status, quota, limits, expiry, or IP lists together.', '勾选多个密钥后，可批量修改分组、状态、额度、限额、有效期或 IP 名单。'),
-        ] },
-        { type: 'note', text: l('Always use a model your key can call. If a generated configuration names a model that GET /v1/models does not list for your key, change it to one that does.', '请确保使用密钥可调用的模型。如果生成的配置中的模型不在该密钥的 GET /v1/models 列表中，请改为列表中的模型。') },
-      ] },
-      { id: 'security', title: l('Keep keys safe', '密钥安全'), blocks: [
-        { type: 'list', items: [
-          l('Use a separate key for each app or machine, so you can turn one off without affecting the others.', '每个应用或设备使用独立密钥，停用其中一个不会影响其他。'),
-          l('Give shared or experimental keys a quota or spending windows to cap what they can spend.', '为共享或试验用的密钥设置额度或周期限额，限制可能产生的费用。'),
-          l('If a key is exposed, disable or delete it at once and create a replacement.', '密钥泄露后，立即停用或删除，并创建新的密钥。'),
-          l('Keep keys out of public repositories, screenshots, and browser code.', '不要把密钥放进公开仓库、截图或浏览器端代码。'),
-          l('Aha creates keys named agent-ui, agent-ui-search, agent-ui-image, and agent-ui-video for its own use. Leave them in place; they are recreated if deleted.', 'Aha 会创建名为 agent-ui、agent-ui-search、agent-ui-image 和 agent-ui-video 的密钥供自身使用，请保留它们，删除后会自动重新创建。'),
-        ] },
-      ] },
+      {
+        id: "create",
+        title: l("Make a key", "新建密钥"),
+        blocks: [
+          {
+            type: "steps",
+            items: [
+              l("In the console, open Access keys and choose New key.", "在控制台打开“访问密钥”，点“新建密钥”。"),
+              l("Give it a name you will recognise, such as the app or the computer that uses it.", "起一个认得出来的名字，比如使用它的应用或电脑。"),
+              l("Under Advanced you can set limits: for spending, for its end date and for IP addresses.", "在“高级设置”里可以设限制：花费、到期日和 IP 地址。"),
+              l("Create the key and copy it. You can copy it again from the key’s own page.", "创建并复制密钥。以后在这把密钥自己的页面里还能再复制。"),
+            ],
+          },
+          {
+            type: "text",
+            text: l(
+              "Every key reaches every model your account can use. You name the model in each request; there is nothing else to choose.",
+              "你的账户能用的模型，每把密钥都能调用。在请求里写明模型就行，不用再选别的。",
+            ),
+          },
+          KEY_LINKS,
+        ],
+      },
+      {
+        id: "settings",
+        title: l("Limits", "限制"),
+        blocks: [
+          {
+            type: "table",
+            headings: [l("Setting", "设置"), l("What it does", "作用")],
+            rows: [
+              [l("Quota limit", "额度上限"), l("The most the key may spend in all", "这把密钥总共最多能花多少")],
+              [l("Spending caps", "消费上限"), l("The most it may spend in 5 hours, a day, 7 days or 30 days", "5 小时、1 天、7 天或 30 天内最多能花多少")],
+              [l("Expiration", "有效期"), l("The day the key stops working", "密钥从哪天起失效")],
+              [l("IP restriction", "IP 限制"), l("The addresses that may use the key, or may not", "允许或禁止使用这把密钥的地址")],
+              [l("Turn off", "停用"), l("Stops the key without deleting it", "停用密钥，但不删除")],
+            ],
+          },
+          {
+            type: "note",
+            text: l(
+              "A new key has no limit until you set one. A limit holds spending back; it adds no money. All keys draw on your account’s balance.",
+              "新密钥没有限制，除非你自己设置。限制只是控制花费，不会增加余额。所有密钥都从账户余额里扣费。",
+            ),
+          },
+          {
+            type: "links",
+            items: [{ label: l("The errors a limit gives", "超出限制时返回的错误"), href: "/docs/errors#codes" }],
+          },
+        ],
+      },
+      {
+        id: "authentication",
+        title: l("Send the key", "在请求里带上密钥"),
+        blocks: [
+          { type: "code", label: "HTTP header", code: "Authorization: Bearer YOUR_TOKENSBEAT_API_KEY" },
+          {
+            type: "text",
+            text: l(
+              "The headers x-api-key and x-goog-api-key work too, because some tools use them. Never put a key into the address: such requests are refused with 400.",
+              "有些工具会用 x-api-key 或 x-goog-api-key 请求头，这两种也支持。不要把密钥写在网址里，这样的请求会返回 400。",
+            ),
+          },
+        ],
+      },
+      {
+        id: "use-key",
+        title: l("Set up your tools", "接入你的工具"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Each key has a page of its own. Its Setup tab holds the steps for Claude Code, Codex, OpenCode and chat apps, with the key already in them. Check it works sends one short request with the key; it is billed like any other.",
+              "每把密钥都有自己的页面。“接入”标签页里有 Claude Code、Codex、OpenCode 和聊天应用的设置步骤，密钥已经填好。“检查是否可用”会用这把密钥发一次简短的请求，和其他请求一样计费。",
+            ),
+          },
+        ],
+      },
+      {
+        id: "security",
+        title: l("Keep keys safe", "保管好密钥"),
+        blocks: [
+          {
+            type: "list",
+            items: [
+              l("Use a key of its own for each app or computer. Then you can turn one off without touching the others.", "每个应用或每台电脑各用一把密钥，停用其中一把不影响别的。"),
+              l("Set a spending cap on a key you share or try things out with.", "分享给别人的、拿来试验的密钥，先设好消费上限。"),
+              l("If somebody else has seen a key, use Rotate on its page. It gives the key a new secret, and the old one stops working at once.", "密钥被别人看到了，就在它的页面点“轮换”：密钥会换成新的内容，旧的立即失效。"),
+              l("Keep keys out of public code, pictures of your screen and web pages.", "不要让密钥出现在公开的代码、截图或网页里。"),
+              l("Apps don’t make keys on their own. Only when you sign up in Aha and leave the box for it ticked does Aha make your first one.", "应用不会自己创建密钥。只有在 Aha 里注册、并且保留勾选的那一项时，Aha 才会为你创建第一把。"),
+            ],
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'models', group: 'start', title: l('Models and pricing', '模型与价格'),
-    description: l('Plans, routes and model IDs, and how each request is priced.', '方案、线路与模型 ID，以及每次请求如何计价。'),
+    slug: "models",
+    group: "start",
+    title: l("Models and pricing", "模型与价格"),
+    description: l("Which models there are, where to send which request, and what it costs.", "有哪些模型、哪种请求发到哪个地址，以及怎样计费。"),
     sections: [
-      { id: 'groups', title: l('Plans, routes and model IDs', '方案、线路与模型 ID'), blocks: [
-        { type: 'text', text: l('A key either carries a plan or is pinned to one route (a group). A plan key reaches every model of its routes, and the gateway picks the route for each request. These routes are open to every account:', '密钥要么使用一个方案，要么固定在一条线路（分组）上。方案密钥可调用其所有线路中的模型，网关为每个请求选择线路。以下线路对所有账户开放：') },
-        { type: 'table', headings: [l('Route', '线路'), l('Family', '系列'), l('Models', '模型'), l('Plans', '方案')], rows: [
-          [l('Claude · Discount', 'Claude · Discount'), l('Anthropic', 'Anthropic'), l('Claude models', 'Claude 系列模型'), l('Best price', '最优价格')],
-          [l('OpenAI · Discount', 'OpenAI · Discount'), l('OpenAI', 'OpenAI'), l('gpt-6.1-sol, gpt-6.1-terra, gpt-6-astra, gpt-5.6-sol', 'gpt-6.1-sol、gpt-6.1-terra、gpt-6-astra、gpt-5.6-sol'), l('Best price', '最优价格')],
-          [l('Google · Official', 'Google · Official'), l('Google', 'Google'), l('gemini-3.8-flash', 'gemini-3.8-flash'), l('Best price, Official only', '最优价格、仅官方')],
-          [l('Qwen', 'Qwen'), l('Open weight', '开放权重'), l('qwen3.8', 'qwen3.8'), l('Best price, Official only', '最优价格、仅官方')],
-          [l('DeepSeek · Discount, GLM · Discount, Kimi · Discount', 'DeepSeek · Discount、GLM · Discount、Kimi · Discount'), l('Open weight', '开放权重'), l('DeepSeek, GLM and Kimi models', 'DeepSeek、GLM 与 Kimi 系列模型'), l('Best price', '最优价格')],
-          [l('Grok · Discount', 'Grok · Discount'), l('xAI', 'xAI'), l('Grok models', 'Grok 系列模型'), l('Best price', '最优价格')],
-          [l('Draw', 'Draw'), l('Images', '图片'), l('gpt-image-2, gemini-3.1-flash-image, gemini-3-pro-image-preview', 'gpt-image-2、gemini-3.1-flash-image、gemini-3-pro-image-preview'), l('Best price', '最优价格')],
-        ] },
-        { type: 'list', items: [
-          l('Discount routes are priced below the official price and are served through trusted third parties. Best price uses them wherever they exist.', '折扣线路的价格低于官方价格，由受信任的第三方提供。「最优价格」会在有折扣线路时优先使用。'),
-          l('Official only uses official routes only. There is no official Claude or OpenAI route at the moment, so an Official only key reaches the Google and Qwen models.', '「仅官方」只使用官方线路。目前没有 Claude 或 OpenAI 的官方线路，因此「仅官方」密钥可调用 Google 与 Qwen 模型。'),
-          l('Use each model in the API style of its family: GPT models with Responses or Chat Completions, Claude models with Anthropic Messages, Gemini with the Gemini API, qwen3.8 with Chat Completions, image models with the Images API.', '请按模型系列使用对应的 API：GPT 模型使用 Responses 或 Chat Completions，Claude 模型使用 Anthropic Messages，Gemini 使用 Gemini API，qwen3.8 使用 Chat Completions，图片模型使用 Images API。'),
-          l('Private routes, such as voice, are listed in Service Plaza with Request access.', '私有线路（如语音）在服务广场中列出，可点击「申请访问」。'),
-        ] },
-        { type: 'note', text: l('Availability can change. The list your own key returns from GET /v1/models is authoritative. A key pinned to one route cannot call models of another route.', '模型供应可能变化，请以你的密钥调用 GET /v1/models 返回的列表为准。固定在一条线路上的密钥不能调用其他线路的模型。') },
-      ] },
-      { id: 'discovery', title: l('List models for your key', '查询密钥可用的模型'), blocks: [
-        { type: 'code', label: 'cURL · Bash', code: models },
-        { type: 'text', text: l('Use an exact id from data as the model field. GET /v1/models/{id} returns one model, or 404 model_not_found if your key cannot use it.', '将 data 中的准确 id 填入 model 字段。GET /v1/models/{id} 返回单个模型；如果密钥无法使用该模型，则返回 404 model_not_found。') },
-      ] },
-      { id: 'prices', title: l('Prices', '价格'), blocks: [
-        { type: 'text', text: l('Text models are billed per token: input, cached input and output, each priced per 1 million tokens. Image models are billed per image or per token, depending on the model. A discount route’s price is below the official price.', '文本模型按 token 计费：输入、缓存输入与输出分别按每 100 万 tokens 定价。图片模型按张或按 token 计费，取决于模型。折扣线路的价格低于官方价格。') },
-        { type: 'note', text: l('Prices change with the routes, so they are not copied here. Service Plaza (Models) always shows your current price for every model, including any personal rate, next to the official price. Sign in to open it.', '价格会随线路变化，因此不在此处列出。服务广场的「模型」页始终显示每个模型的当前价格（含个人倍率）以及官方价格。登录后即可查看。') },
-        { type: 'links', items: [{ label: l('How charges are calculated', '费用计算方式'), href: '/docs/usage' }, { label: l('Open the Models page', '打开模型页'), href: '/plaza/models' }] },
-      ] },
-      { id: 'plaza', title: l('Service Plaza', '服务广场'), blocks: [
-        { type: 'text', text: l('Service Plaza shows everything you can buy here: Models, Private sessions and Workspaces. Its Models page has a Simple view, by family, and a Pro view that lists every route with exact prices and 24-hour status. Sign in to open it from the sidebar.', '服务广场展示本站提供的全部服务：模型、私有会话与云工作区。其中「模型」页有按系列展示的简易视图，以及列出每条线路准确价格与 24 小时状态的专业视图。登录后可从侧栏打开。') },
-        { type: 'list', items: [
-          l('Status: whether each model is working, slow, or down this hour, with 24-hour availability, success rate, median latency, and median time to first token. It combines real gateway traffic with a short test question sent to chat models that had no real requests since their last check (about every 20 minutes); client errors are not counted.', '状态：各模型本小时是否正常、变慢或不可用，以及 24 小时可用率、成功率、延迟中位数和首 token 时间中位数。数据结合真实网关流量，以及对上次检查以来没有真实请求的对话模型发送的简短测试问题（约每 20 分钟一次）；不计客户端错误。'),
-          l('Pricing: your price next to the official price, with input, output, and cache rates per million tokens, or per-image and per-second rates where they apply.', '价格：你的价格与官方价格对照，包括每 100 万 tokens 的输入、输出与缓存价格，以及适用时的按张、按秒价格。'),
-          l('In the Pro view, filter by platform, route, model name, or status.', '在专业视图中，可按平台、线路、模型名称或状态筛选。'),
-        ] },
-        { type: 'links', items: [{ label: l('Open the Models page', '打开模型页'), href: '/plaza/models' }, { label: l('Private sessions', '私有会话'), href: '/plaza/sessions' }, { label: l('Workspaces', '云工作区'), href: '/plaza/workspaces' }] },
-      ] },
-      { id: 'qwen', title: l('Qwen3.8-Flash', 'Qwen3.8-Flash'), blocks: [
-        { type: 'text', text: l('The public model ID is qwen3.8, on the Qwen route, with a 262,144-token context window. Qwen thinks before answering by default; add chat_template_kwargs with enable_thinking set to false for short, direct answers.', '公开模型 ID 为 qwen3.8，位于 Qwen 线路，上下文窗口为 262,144 tokens。Qwen 默认会先思考再回答；如需简短直接的回答，请在 chat_template_kwargs 中将 enable_thinking 设为 false。') },
-      ] },
+      {
+        id: "groups",
+        title: l("The models", "有哪些模型"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "These text, picture and film models are on the public price list. In a request, write the name exactly as it stands here.",
+              "公开价格表上有下面这些文字、图片和视频模型。在请求里，模型名要和这里写的完全一样。",
+            ),
+          },
+          { type: "models", headings: [l("Made by", "开发公司"), l("Name in a request", "请求里的模型名")], makers: [] },
+          {
+            type: "note",
+            text: l(
+              "Models come and go. The list your own key returns is the one that counts, and it has the models for speech and embeddings, too.",
+              "模型会有增减，以你自己的密钥查到的列表为准，语音和向量模型也在那份列表里。",
+            ),
+          },
+        ],
+      },
+      {
+        id: "discovery",
+        title: l("Ask which models your key can call", "查询密钥能用哪些模型"),
+        blocks: [
+          { type: "code", label: "cURL", code: MODELS_CURL },
+          { type: "text", text: l("Take an id from data and use it as the model in your requests.", "从 data 里取一个 id，填进请求的 model。") },
+        ],
+      },
+      {
+        id: "endpoints",
+        title: l("Where to send a request", "请求发到哪个地址"),
+        blocks: [
+          {
+            type: "table",
+            headings: [l("For", "用途"), l("Address", "地址")],
+            rows: [
+              [l("Text", "文字"), l("/v1/chat/completions, /v1/responses or /v1/messages", "/v1/chat/completions、/v1/responses 或 /v1/messages")],
+              [l("Pictures", "图片"), l("/v1/images/generations and /v1/images/edits", "/v1/images/generations 和 /v1/images/edits")],
+              [l("Film", "视频"), l("POST /v1/videos, then GET /v1/videos/{id}", "先 POST /v1/videos，再 GET /v1/videos/{id}")],
+              [l("Text to speech", "朗读"), same("/v1/audio/speech")],
+              [l("Speech to text", "语音转文字"), same("/v1/audio/transcriptions")],
+              [l("Live conversation", "实时语音"), same("/v1/realtime?model=…")],
+              [l("Embeddings", "向量"), same("/v1/embeddings")],
+            ],
+          },
+        ],
+      },
+      {
+        id: "prices",
+        title: l("What it costs", "怎样计费"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Text models are paid for what they read and what they write, counted in tokens. A token is a small piece of text, about a short word or a Chinese character. Pictures are paid by the piece and film by the second or by the clip.",
+              "文字模型按读了多少、写了多少来收费，单位是 Token。一个 Token 是一小段文字，大约一个英文短词或一个汉字。图片按张算，视频按秒或按条算。",
+            ),
+          },
+          {
+            type: "text",
+            text: l(
+              "Some requests go to the maker’s own service, others through trusted third parties. The price page shows every price to everybody.",
+              "请求有的转交给开发公司自己的服务，有的经由受信任的第三方转交。价格页对所有人公开全部价格。",
+            ),
+          },
+          {
+            type: "links",
+            items: [
+              { label: l("All prices", "全部价格"), href: "/pricing" },
+              { label: l("Models in the console", "控制台里的模型页"), href: "/plaza/models" },
+              { label: l("How a charge is worked out", "费用怎么算"), href: "/docs/usage#calculation" },
+            ],
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'billing', group: 'start', title: l('Credits and payments', '余额与支付'),
-    description: l('Top up your balance, follow your orders, and redeem codes.', '充值余额、跟踪订单并使用兑换码。'),
+    slug: "billing",
+    group: "start",
+    title: l("Balance and payments", "余额与支付"),
+    description: l("Top up, follow your orders, get invoices and redeem codes.", "充值、查看订单、开发票、兑换代码。"),
     sections: [
-      { id: 'credits', title: l('Prepaid balance', '预付余额'), blocks: [
-        { type: 'text', text: l('TokensBeat uses prepaid credit. Each request deducts its cost from your balance when it finishes, and the header always shows what is left. Requests are refused with 403 INSUFFICIENT_BALANCE once the balance reaches zero.', 'TokensBeat 使用预付余额。每次请求结束后从余额中扣除费用，页面顶部会显示剩余余额。余额归零后，请求会返回 403 INSUFFICIENT_BALANCE。') },
-        { type: 'text', text: l('A request that is already running always completes and is charged in full, so a long request can take the balance slightly below zero. Top up to continue.', '已开始的请求会正常完成并全额计费，因此较长的请求可能使余额略低于零。充值后即可继续使用。') },
-      ] },
-      { id: 'top-up', title: l('Top up', '充值'), blocks: [
-        { type: 'steps', items: [
-          l('Open Top up from the sidebar.', '从侧栏打开「充值」。'),
-          l('Choose a quick amount or enter your own, then choose a payment method.', '选择快捷金额或输入自定义金额，然后选择支付方式。'),
-          l('Check the summary, which shows the amount credited and your balance after the top-up, and pay.', '核对汇总信息（到账金额与充值后余额），然后支付。'),
-          l('Credit is added as soon as the payment is confirmed. The result page updates on its own.', '支付确认后立即到账，结果页面会自动更新。'),
-        ] },
-        { type: 'table', headings: [l('Method', '支付方式'), l('How it works', '说明'), l('Per order', '单笔限额')], rows: [
-          [l('Card or Link (Stripe)', '银行卡或 Link（Stripe）'), l('Pay in Stripe’s secure payment form.', '在 Stripe 安全支付表单中完成付款。'), l('$5 to $10,000', '$5 至 $10,000')],
-          [l('USDT (NOWPayments)', 'USDT（NOWPayments）'), l('Choose a network shown at checkout and send the exact amount displayed.', '选择结算页显示的网络，并发送页面显示的准确金额。'), l('From $15', '最低 $15')],
-          [l('USDC (NOWPayments)', 'USDC（NOWPayments）'), l('Choose a network shown at checkout and send the exact amount displayed.', '选择结算页显示的网络，并发送页面显示的准确金额。'), l('From $15', '最低 $15')],
-        ] },
-        { type: 'note', text: l('The checkout always shows the methods and limits currently available. For stablecoins, send on the network you selected; funds sent on another network cannot be credited automatically.', '结算页始终显示当前可用的支付方式与限额。使用稳定币时请在所选网络上转账，通过其他网络发送的资金无法自动到账。') },
-        { type: 'links', items: [{ label: l('Top up', '充值'), href: '/purchase' }] },
-      ] },
-      { id: 'orders', title: l('Orders', '订单'), blocks: [
-        { type: 'list', items: [
-          l('Orders lists every payment with its amount, method, and status. You can filter by status and cancel an order that is still pending.', '「订单」列出每笔支付的金额、方式和状态，可按状态筛选，并取消仍在等待支付的订单。'),
-          l('An unpaid order expires after 30 minutes, and you can have up to three pending orders at a time.', '未支付的订单 30 分钟后过期，同时最多保留 3 个待支付订单。'),
-          l('If you paid but the order expired before the payment was confirmed, the payment is still credited once the provider confirms it. Check Orders before paying again.', '如果已付款但订单在确认前过期，服务商确认后仍会到账。再次付款前请先查看「订单」。'),
-        ] },
-        { type: 'links', items: [{ label: l('Open orders', '打开订单'), href: '/orders' }] },
-      ] },
-      { id: 'refunds', title: l('Refunds', '退款'), blocks: [
-        { type: 'text', text: l('Refunds are not available as a self-service option in the console. Contact TokensBeat support with your order number. Stablecoin refunds are processed manually. See the Terms of Service for details.', '控制台暂不提供自助退款。请携带订单号联系 TokensBeat 支持团队，稳定币退款需人工处理。详情请参阅服务条款。') },
-        { type: 'links', items: [{ label: l('Terms of Service', '服务条款'), href: '/legal/terms' }] },
-      ] },
-      { id: 'redeem', title: l('Redeem codes', '兑换码'), blocks: [
-        { type: 'text', text: l('A redeem code can add balance, raise your concurrency limit, or grant a subscription. Enter it on the Redeem page. Codes are single-use, case-sensitive, and applied immediately; the page also keeps a history of past redemptions and balance adjustments.', '兑换码可增加余额、提高并发上限或开通订阅。在「兑换」页面输入即可。兑换码仅能使用一次，区分大小写，立即生效；该页面也会保留兑换和余额调整记录。') },
-        { type: 'links', items: [{ label: l('Redeem a code', '使用兑换码'), href: '/redeem' }] },
-      ] },
+      {
+        id: "credits",
+        title: l("You pay in advance", "先充值，再使用"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Every use takes its price from your balance when it ends, whether it came from Aha, Aha Work or your own key. When the balance is used up, new requests are refused with 403 INSUFFICIENT_BALANCE until you top up again.",
+              "不管是 Aha、Aha Work，还是你自己的密钥，每次用完就从余额里扣费。余额用完后，新的请求会返回 403 INSUFFICIENT_BALANCE，充了值再继续。",
+            ),
+          },
+          {
+            type: "text",
+            text: l(
+              "A request that has begun runs to its end and is charged in full. A long one can take the balance a little below zero.",
+              "已经开始的请求会跑完，并按实际用量扣费。请求很长时，余额可能会略低于零。",
+            ),
+          },
+        ],
+      },
+      {
+        id: "top-up",
+        title: l("Top up", "充值"),
+        blocks: [
+          {
+            type: "steps",
+            items: [
+              l("Open Top up in the console.", "在控制台打开“充值”。"),
+              l("Choose an amount and how you want to pay. If there is a fee, you see it before you pay.", "选择金额和支付方式。如果有手续费，付款前会先告诉你。"),
+              l("Pay. The money is on your balance as soon as the payment is confirmed.", "付款。支付确认后，余额立即到账。"),
+            ],
+          },
+          {
+            type: "table",
+            headings: [l("Method", "支付方式"), l("From", "最低金额")],
+            rows: [
+              [l("Card or Link", "银行卡或 Link"), same("$5")],
+              [l("USDT or USDC", "USDT 或 USDC"), same("$15")],
+            ],
+          },
+          {
+            type: "note",
+            text: l(
+              "Send stablecoins on the network you chose at checkout, and exactly the amount shown. Money sent on another network can’t be credited by itself.",
+              "用稳定币付款时，请走结算时选的网络，并转出页面上显示的准确金额。走别的网络转的钱无法自动到账。",
+            ),
+          },
+          { type: "links", items: [{ label: l("Top up", "充值"), href: "/purchase" }] },
+        ],
+      },
+      {
+        id: "orders",
+        title: l("Orders and invoices", "订单与发票"),
+        blocks: [
+          {
+            type: "list",
+            items: [
+              l("Orders lists every payment with its amount and its state.", "“订单”里有每笔付款的金额和状态。"),
+              l("An order that isn’t paid ends after 30 minutes. Up to three can be open at a time.", "没有付款的订单 30 分钟后失效，最多同时保留三个。"),
+              l(
+                "If you paid and the order ended before the payment was confirmed, the money still arrives once it is. Look at Orders before you pay again.",
+                "如果已经付款，但订单在确认之前失效了，确认后仍然会到账。再次付款之前，请先看一下“订单”。",
+              ),
+              l("Under Invoices you get an invoice for every completed order, once you have entered your billing details.", "填好开票信息后，可以在“发票”里为每笔完成的订单开发票。"),
+            ],
+          },
+          { type: "links", items: [{ label: l("Open Orders", "打开“订单”"), href: "/orders" }] },
+        ],
+      },
+      {
+        id: "refunds",
+        title: l("Refunds", "退款"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "There is no button for a refund. Open a ticket with the order number. The Terms of Service say when money goes back.",
+              "退款没有自助按钮，请提交工单并写明订单号。什么情况可以退款，见服务条款。",
+            ),
+          },
+          { type: "links", items: [{ label: l("Terms of Service", "服务条款"), href: "/legal/terms" }] },
+        ],
+      },
+      {
+        id: "redeem",
+        title: l("Gift cards and codes", "礼品卡与兑换码"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Under Gift cards › Redeem you enter a code, and its amount goes to your balance at once. A code works once. You can also make a card from your own balance and send it to somebody.",
+              "在“礼品卡 › 兑换”里输入代码，金额立即进入余额。每个代码只能用一次。也可以用自己的余额做一张礼品卡送给别人。",
+            ),
+          },
+          { type: "links", items: [{ label: l("Redeem a code", "兑换代码"), href: "/redeem" }] },
+        ],
+      },
     ],
   },
   {
-    slug: 'usage', group: 'start', title: l('Usage and spending', '用量与消费'),
-    description: l('Check every request, understand each charge, and track spending from code.', '查看每次请求，理解每笔费用，并通过代码跟踪消费。'),
+    slug: "usage",
+    group: "start",
+    title: l("Usage and spending", "用量与花费"),
+    description: l("See every request, understand a charge and read your spending from a program.", "查看每次请求、看懂每笔费用，并用程序查询花费。"),
     sections: [
-      { id: 'usage-page', title: l('The Usage page', '使用记录页面'), blocks: [
-        { type: 'text', text: l('Usage lists every request with its time, API key, model, endpoint, request type (streaming or not), tokens, cost, time to first token, total duration, and client IP. Where a model name was mapped, the upstream model is shown too.', '「使用记录」列出每次请求的时间、API 密钥、模型、接口、请求类型（是否流式）、tokens、费用、首 token 时间、总耗时和客户端 IP。如存在模型映射，也会显示上游模型。') },
-        { type: 'list', items: [
-          l('Tokens are split into input, output, cache read, cache write, and image tokens.', 'Tokens 分为输入、输出、缓存读取、缓存写入和图片 tokens。'),
-          l('Hover over a cost to see its breakdown, the rate multiplier, and the original and billed amounts.', '将鼠标悬停在费用上，可查看明细、倍率以及原始与实际扣费金额。'),
-          l('Filter by key, model, group, request type, billing mode, and date range; charts show models, groups, endpoints, and token trends.', '可按密钥、模型、分组、请求类型、计费方式和日期范围筛选；图表展示模型、分组、接口和 token 趋势。'),
-          l('Export the current view as CSV, including reasoning effort, rate multiplier, billed cost, and latency.', '可将当前视图导出为 CSV，包含推理强度、倍率、实际费用和延迟。'),
-        ] },
-        { type: 'links', items: [{ label: l('View usage', '查看使用记录'), href: '/usage' }, { label: l('Open dashboard', '打开仪表盘'), href: '/dashboard' }] },
-      ] },
-      { id: 'calculation', title: l('How a charge is calculated', '费用计算方式'), blocks: [
-        { type: 'code', label: 'USD', code: 'cost = ( uncached_input_tokens × input_price\n       + cached_input_tokens   × cached_input_price\n       + output_tokens         × output_price ) / 1,000,000\n       × group_rate_multiplier' },
-        { type: 'list', items: [
-          l('Reasoning tokens count as output tokens.', '推理 tokens 计入输出 tokens。'),
-          l('Cached pricing applies only to cache-hit tokens that the upstream reports.', '缓存价格仅适用于上游报告的缓存命中 tokens。'),
-          l('Amounts are rounded to 8 decimal places. There is no minimum charge per request.', '金额保留 8 位小数，每次请求没有最低收费。'),
-          l('If a stream is interrupted or your client disconnects, the tokens already generated are still charged.', '如果流式输出中断或客户端断开连接，已生成的 tokens 仍会计费。'),
-        ] },
-        { type: 'text', text: l('Example: a qwen3.8 request with 17 uncached input tokens and 2 output tokens costs 17 × 0.15 / 1,000,000 + 2 × 0.47 / 1,000,000 = $0.00000349.', '示例：一次 qwen3.8 请求包含 17 个非缓存输入 tokens 和 2 个输出 tokens，费用为 17 × 0.15 / 1,000,000 + 2 × 0.47 / 1,000,000 = $0.00000349。') },
-      ] },
-      { id: 'usage-api', title: l('Check spending from code', '通过代码查询消费'), blocks: [
-        { type: 'text', text: l('GET /v1/usage returns, for the key you send: your balance, today’s and total spend and tokens, the key’s quota and spending windows, and daily and per-model statistics. Use days (1 to 90), or start_date and end_date, to choose the range, and timezone to set the day boundary. It works even when your balance is zero.', 'GET /v1/usage 会返回所用密钥对应的：账户余额、今日与累计的消费和 tokens、该密钥的额度与周期限额，以及按日和按模型的统计。可用 days（1 至 90）或 start_date 与 end_date 指定范围，用 timezone 设置日期边界。余额为零时也可调用。') },
-        { type: 'code', label: 'cURL · Bash', code: usage },
-        { type: 'text', text: l('To check a key in the browser instead, open the key usage page and paste the key. It shows the same quotas, limits, and statistics.', '也可以在浏览器中打开密钥用量页面并粘贴密钥，查看相同的额度、限额和统计信息。') },
-        { type: 'links', items: [{ label: l('Key usage page', '密钥用量页面'), href: '/key-usage' }] },
-      ] },
+      {
+        id: "usage-page",
+        title: l("Every request", "每一次请求"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "In the console, Access keys › Requests lists every request with its key, its model, its tokens and its cost. You can narrow it down by key, model and date, look at the failed ones under Error requests, and take the list with you as a CSV file. The Dashboard adds it all up.",
+              "在控制台的“访问密钥 › 请求记录”里，每次请求都列出密钥、模型、Token 数和费用。可以按密钥、模型和日期筛选，在“错误请求”里查看失败的请求，也能导出 CSV 文件。“仪表盘”里有汇总。",
+            ),
+          },
+          {
+            type: "links",
+            items: [
+              { label: l("See your requests", "查看请求记录"), href: "/usage" },
+              { label: l("Open the Dashboard", "打开“仪表盘”"), href: "/dashboard" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "calculation",
+        title: l("How a charge is worked out", "费用怎么算"),
+        blocks: [
+          {
+            type: "code",
+            label: "USD",
+            code: "cost = ( uncached input tokens × input price\n       + cached input tokens   × cache read price\n       + cache write tokens    × cache write price\n       + output tokens         × output price ) / 1,000,000",
+          },
+          {
+            type: "list",
+            items: [
+              l(
+                "The price page has the prices for input and output per million tokens, the console’s Models page those for the cache as well. Nothing is added to them.",
+                "价格页上有每 100 万 Token 的输入和输出价格，控制台的“模型”页里还有缓存的价格。不会再加别的。",
+              ),
+              l("What a request cost in the end stands in the console, under Access keys › Requests.", "每次请求最后花了多少，在控制台的“访问密钥 › 请求记录”里看。"),
+              l(
+                "Input a model has read shortly before can come from its cache, at a much lower price. In OpenAI’s format the count of input tokens includes the cached ones, in Anthropic’s it doesn’t.",
+                "模型不久前读过的输入可以从缓存里读取，价格低得多。OpenAI 格式的输入 Token 数包含缓存的部分，Anthropic 格式的不包含。",
+              ),
+              l("Some models, Claude’s among them, charge for writing to the cache. For the others that line is zero.", "有些模型写入缓存也要收费，例如 Claude；其他模型不收这一项。"),
+              l("What a model thinks before it answers counts as output.", "模型回答之前的思考，也算输出。"),
+              l("If an answer is broken off, what was written until then is charged.", "回答中途断开时，已经写出来的部分照样计费。"),
+              l("With some models a very long request costs more per token. The price table on the home page says from where.", "有些模型在请求特别长时单价更高，首页的价格表写明了从多少开始。"),
+            ],
+          },
+          { type: "links", items: [{ label: l("All prices", "全部价格"), href: "/pricing" }] },
+        ],
+      },
+      {
+        id: "usage-api",
+        title: l("Read your spending from a program", "用程序查询花费"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "GET /v1/usage answers for the key you send: what it used, by day and by model, and what is left. For a key with limits that is what its limits leave; for a key without, your account’s balance. days says how far back the daily figures go, from 1 to 90.",
+              "GET /v1/usage 返回所用密钥的情况：每天、每个模型用了多少，还剩多少。密钥设了限制，剩余就按限制算；没设限制，就是账户余额。days 指定按日统计往回看多少天，1 到 90。",
+            ),
+          },
+          { type: "code", label: "cURL", code: USAGE_CURL },
+          { type: "text", text: l("The key usage page shows the same in the browser: paste a key and read it.", "也可以在浏览器里看：打开密钥用量页面，粘贴密钥即可。") },
+          { type: "links", items: [{ label: l("Key usage page", "密钥用量页面"), href: "/key-usage" }] },
+        ],
+      },
     ],
   },
   {
-    slug: 'codex', group: 'cli', title: l('Codex configuration', 'Codex 配置'),
-    description: l('Connect Codex CLI to TokensBeat with your own API key.', '通过 TokensBeat API 密钥接入 Codex CLI。'),
+    slug: "codex",
+    group: "cli",
+    title: l("Codex", "Codex"),
+    description: l("Run Codex in your terminal with your TokensBeat key.", "用 TokensBeat 密钥在终端里运行 Codex。"),
     sections: [
-      { id: 'install', title: l('Install Codex CLI', '安装 Codex CLI'), blocks: [
-        { type: 'text', text: l('Create a TokensBeat key on the Best price plan (the Simple view’s key), or pin one to the OpenAI · Discount route. Then install the current Codex CLI on a machine with Node.js and npm.', '先创建一个「最优价格」方案的 TokensBeat 密钥（即简易视图中的密钥），或固定在 OpenAI · Discount 线路上的密钥，然后在已安装 Node.js 和 npm 的环境中安装最新版 Codex CLI。') },
-        { type: 'code', label: 'Terminal', code: 'npm install -g @openai/codex@latest\ncodex --version' },
-      ] },
-      { id: 'key', title: l('Set your API key', '设置 API 密钥'), blocks: [
-        { type: 'text', text: l('Set this variable in the terminal where you will launch Codex. Replace the placeholder with your TokensBeat key.', '在将要启动 Codex 的终端中设置环境变量，并用你的 TokensBeat 密钥替换占位符。') },
-        { type: 'code', label: 'macOS / Linux / WSL · Bash', code: bashKey },
-        { type: 'code', label: 'Windows · PowerShell', code: powershellKey },
-      ] },
-      { id: 'configuration', title: l('Configure the provider', '配置服务商'), blocks: [
-        { type: 'text', text: l('Back up your existing user configuration, then merge these settings into ~/.codex/config.toml (Windows: %USERPROFILE%\\.codex\\config.toml). Keep top-level settings before TOML tables and avoid duplicate keys. Leave your existing approval and sandbox settings in place.', '先备份用户配置，再将以下设置合并至 ~/.codex/config.toml（Windows：%USERPROFILE%\\.codex\\config.toml）。顶层配置需放在 TOML 表之前，避免重复定义。保留原有审批和沙箱设置。') },
-        { type: 'code', label: 'config.toml', code: codexConfig },
-      ] },
-      { id: 'models', title: l('Choose a model', '选择模型'), blocks: [
-        { type: 'text', text: l('Set model to a GPT model your key can call. gpt-5.6-sol is a good default; gpt-6.1-sol and gpt-6.1-terra cost less per token, and gpt-6-astra is the highest-priced. Run GET /v1/models with your key to see the full list.', '将 model 设置为密钥可调用的 GPT 模型。gpt-5.6-sol 是不错的默认选择；gpt-6.1-sol 与 gpt-6.1-terra 的 token 单价更低，gpt-6-astra 价格最高。使用密钥调用 GET /v1/models 可查看完整列表。') },
-        { type: 'links', items: [{ label: l('Models and pricing', '模型与价格'), href: '/docs/models' }] },
-      ] },
-      { id: 'launch', title: l('Launch and verify', '启动并验证'), blocks: [
-        { type: 'code', label: 'Terminal', code: 'codex' },
-        { type: 'text', text: l('Restart Codex after changing provider settings. Send a short prompt and check that the request appears on the Usage page. Your account needs credit, and GUI clients also need access to the environment variable.', '更改服务商设置后重启 Codex。发送一个简短提示词，并在「使用记录」中确认请求。账户需有余额，图形界面客户端也需要能读取该环境变量。') },
-        { type: 'text', text: l('Prefer not to edit files by hand? Use key on your key generates a complete Codex setup, including a variant that uses WebSocket streaming.', '不想手动编辑文件？在密钥上点击「使用密钥」，即可生成完整的 Codex 配置，其中也包括使用 WebSocket 流式传输的版本。') },
-        { type: 'links', items: [{ label: l('Official Codex configuration reference', 'Codex 官方配置参考'), href: 'https://learn.chatgpt.com/docs/config-file/config-reference' }] },
-      ] },
+      {
+        id: "install",
+        title: l("Install Codex", "安装 Codex"),
+        blocks: [
+          { type: "text", text: l("You need Node.js and npm, and a TokensBeat key.", "需要先装好 Node.js 和 npm，并准备一把 TokensBeat 密钥。") },
+          { type: "code", label: "Terminal", code: "npm install -g @openai/codex@latest\ncodex --version" },
+        ],
+      },
+      {
+        id: "key",
+        title: l("Set your key", "设置密钥"),
+        blocks: [
+          { type: "text", text: l("Do this in the terminal you will start Codex from.", "在准备启动 Codex 的终端里运行。") },
+          { type: "code", label: "macOS / Linux / WSL · Bash", code: BASH_KEY },
+          { type: "code", label: "Windows · PowerShell", code: POWERSHELL_KEY },
+        ],
+      },
+      {
+        id: "configuration",
+        title: l("Tell Codex about TokensBeat", "让 Codex 使用 TokensBeat"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Put these lines into ~/.codex/config.toml (Windows: %USERPROFILE%\\.codex\\config.toml). If the file already has settings, keep a copy, let the first two lines take the place of its own model and model_provider, and keep them above every line in square brackets.",
+              "把下面的内容写进 ~/.codex/config.toml（Windows：%USERPROFILE%\\.codex\\config.toml）。如果文件里已经有设置，先备份，用前两行替换原来的 model 和 model_provider，并让它们排在所有方括号行之前。",
+            ),
+          },
+          { type: "code", label: "config.toml", code: CODEX_CONFIG },
+          {
+            type: "text",
+            text: l(
+              "The other GPT text models on the price list work the same way. The Setup tab of a key in the console holds the same file, ready made.",
+              "价格表上的其他 GPT 文字模型也这样用。在控制台里，密钥的“接入”标签页有现成的同一份文件。",
+            ),
+          },
+          { type: "links", items: [{ label: l("All models", "全部模型"), href: "/docs/models" }] },
+        ],
+      },
+      {
+        id: "launch",
+        title: l("Start and check", "启动并检查"),
+        blocks: [
+          { type: "code", label: "Terminal", code: "codex" },
+          {
+            type: "text",
+            text: l(
+              "Ask something short. The request appears in the console under Access keys › Requests. After a change to the file, start Codex again.",
+              "随便问一句。控制台的“访问密钥 › 请求记录”里会出现这次请求。改过配置文件之后，要重新启动 Codex。",
+            ),
+          },
+          { type: "links", items: [{ label: l("Codex’s own list of settings", "Codex 官方的配置说明"), href: "https://learn.chatgpt.com/docs/config-file/config-reference" }] },
+        ],
+      },
     ],
   },
   {
-    slug: 'claude-code', group: 'cli', title: l('Claude Code', 'Claude Code'),
-    description: l('Run Claude Code on Claude models, or on qwen3.8, through the Anthropic Messages endpoint.', '通过 Anthropic Messages 接口，在 Claude 模型或 qwen3.8 上运行 Claude Code。'),
+    slug: "claude-code",
+    group: "cli",
+    title: l("Claude Code", "Claude Code"),
+    description: l("Run Claude Code in your terminal with your TokensBeat key.", "用 TokensBeat 密钥在终端里运行 Claude Code。"),
     sections: [
-      { id: 'overview', title: l('How it works', '工作原理'), blocks: [
-        { type: 'text', text: l('Claude Code speaks the Anthropic Messages API. With a Best price key, or a key pinned to the Claude · Discount route, it runs on Claude. With a key pinned to the Qwen route, TokensBeat translates its requests to qwen3.8, so Claude Code works as your terminal agent on Qwen. A key pinned to the OpenAI · Discount route does not accept /v1/messages.', 'Claude Code 使用 Anthropic Messages API。使用「最优价格」密钥，或固定在 Claude · Discount 线路上的密钥时，它运行在 Claude 上。使用固定在 Qwen 线路上的密钥时，TokensBeat 会把请求转换给 qwen3.8，因此可以在 Qwen 上使用 Claude Code 作为终端智能体。固定在 OpenAI · Discount 线路上的密钥不接受 /v1/messages。') },
-        { type: 'code', label: 'Terminal', code: 'npm install -g @anthropic-ai/claude-code\nclaude --version' },
-      ] },
-      { id: 'configure', title: l('Point Claude Code at TokensBeat', '将 Claude Code 指向 TokensBeat'), blocks: [
-        { type: 'text', text: l('Set these variables before you start Claude Code. The base URL has no /v1 because Claude Code adds /v1/messages itself. With a key that reaches Claude models, the base URL and the key are enough, as long as GET /v1/models lists the models Claude Code asks for; otherwise set ANTHROPIC_MODEL to a Claude model ID from that list.', '启动 Claude Code 前设置以下变量。基础地址不带 /v1，因为 Claude Code 会自行添加 /v1/messages。使用可调用 Claude 模型的密钥时，只要 GET /v1/models 列出了 Claude Code 请求的模型，设置基础地址和密钥即可；否则请把 ANTHROPIC_MODEL 设为该列表中的某个 Claude 模型 ID。') },
-        { type: 'code', label: 'Claude key · Bash', code: claudeCodeClaudeBash },
-        { type: 'text', text: l('With a key pinned to the Qwen route, also set the model variables: they map every model Claude Code asks for to qwen3.8, and without them its Claude model names are rejected.', '使用固定在 Qwen 线路上的密钥时，还需设置模型变量：它们会把 Claude Code 请求的所有模型映射为 qwen3.8，缺少这些变量时其 Claude 模型名称会被拒绝。') },
-        { type: 'code', label: 'Qwen route key · macOS / Linux / WSL · Bash', code: claudeCodeBash },
-        { type: 'code', label: 'Qwen route key · Windows · PowerShell', code: claudeCodePowershell },
-        { type: 'text', text: l('To keep the settings for every session, including the VS Code extension, put them in ~/.claude/settings.json (Windows: %USERPROFILE%\\.claude\\settings.json) instead.', '如需对所有会话（包括 VS Code 扩展）生效，请改为写入 ~/.claude/settings.json（Windows：%USERPROFILE%\\.claude\\settings.json）。') },
-        { type: 'code', label: 'Qwen route key · settings.json', code: claudeCodeSettings },
-      ] },
-      { id: 'verify', title: l('Launch and verify', '启动并验证'), blocks: [
-        { type: 'code', label: 'Terminal', code: 'claude' },
-        { type: 'text', text: l('Send a short prompt. On the Usage page the request appears with the model it ran on and endpoint /v1/messages. If you see 404 model_not_found, the key cannot call the model Claude Code asked for: pick a model your key lists, or with a Qwen route key set every model variable; if you see 403 about /v1/messages dispatch, the key is pinned to the OpenAI · Discount route.', '发送一个简短提示词。在「使用记录」中，该请求会显示实际使用的模型，接口为 /v1/messages。如出现 404 model_not_found，说明密钥无法调用 Claude Code 请求的模型：请选择密钥列出的模型；使用 Qwen 线路密钥时请设置所有模型变量。如出现与 /v1/messages dispatch 相关的 403，说明密钥固定在 OpenAI · Discount 线路上。') },
-      ] },
+      {
+        id: "overview",
+        title: l("Install Claude Code", "安装 Claude Code"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Claude Code speaks Anthropic’s format, and TokensBeat answers it. You need Node.js and npm, and a TokensBeat key.",
+              "Claude Code 用的是 Anthropic 的接口格式，TokensBeat 支持这种格式。需要先装好 Node.js 和 npm，并准备一把 TokensBeat 密钥。",
+            ),
+          },
+          { type: "code", label: "Terminal", code: "npm install -g @anthropic-ai/claude-code\nclaude --version" },
+        ],
+      },
+      {
+        id: "configure",
+        title: l("Tell Claude Code about TokensBeat", "让 Claude Code 使用 TokensBeat"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Set these before you start it. The address has no /v1, because Claude Code adds it. The three model lines name models from the price list; without them Claude Code may ask for newer ones that aren’t on it.",
+              "启动之前先设置这几项。地址后面不带 /v1，Claude Code 会自己加上。中间三行写的是价格表上的模型；不写的话，Claude Code 可能会请求表上没有的新模型。",
+            ),
+          },
+          { type: "code", label: "macOS / Linux / WSL · Bash", code: CLAUDE_CODE_BASH },
+          { type: "code", label: "Windows · PowerShell", code: CLAUDE_CODE_POWERSHELL },
+          {
+            type: "text",
+            text: l(
+              "To keep them for every start, put them into ~/.claude/settings.json (Windows: %USERPROFILE%\\.claude\\settings.json) instead.",
+              "想让每次启动都生效，就改为写进 ~/.claude/settings.json（Windows：%USERPROFILE%\\.claude\\settings.json）。",
+            ),
+          },
+          { type: "code", label: "settings.json", code: CLAUDE_CODE_SETTINGS },
+        ],
+      },
+      {
+        id: "verify",
+        title: l("Start and check", "启动并检查"),
+        blocks: [
+          { type: "code", label: "Terminal", code: "claude" },
+          {
+            type: "text",
+            text: l(
+              "Ask something short. The request appears in the console under Access keys › Requests, with the model that answered. For another Claude model from the list, start it with claude --model and the model’s name.",
+              "随便问一句。控制台的“访问密钥 › 请求记录”里会出现这次请求和回答它的模型。想用列表里的其他 Claude 模型，就用 claude --model 加上模型名来启动。",
+            ),
+          },
+          { type: "links", items: [{ label: l("All models", "全部模型"), href: "/docs/models" }] },
+        ],
+      },
     ],
   },
   {
-    slug: 'windows-wsl', group: 'cli', title: l('Windows and WSL', 'Windows 与 WSL'),
-    description: l('Use the correct environment and shell syntax on Windows.', '在 Windows 上使用正确的环境和命令语法。'),
+    slug: "windows-wsl",
+    group: "cli",
+    title: l("Windows and WSL", "Windows 与 WSL"),
+    description: l("Send a request from PowerShell, and keep Windows and WSL apart.", "用 PowerShell 发请求，并分清 Windows 和 WSL 的环境。"),
     sections: [
-      { id: 'powershell', title: l('PowerShell quickstart', 'PowerShell 快速开始'), blocks: [
-        { type: 'text', text: l('Use Invoke-RestMethod for a native PowerShell request. This example calls qwen3.8: use a Best price key or a key pinned to the Qwen route.', '使用 PowerShell 原生的 Invoke-RestMethod 发起请求。此示例调用 qwen3.8：请使用「最优价格」密钥或固定在 Qwen 线路上的密钥。') },
-        { type: 'code', label: 'PowerShell', code: powershellKey + String.raw`
-
-$headers = @{ Authorization = "Bearer $env:TOKENSBEAT_API_KEY" }
-$body = @{
-  model = 'qwen3.8'
-  messages = @(@{ role = 'user'; content = 'Reply with OK only.' })
-  max_tokens = 128
-  chat_template_kwargs = @{ enable_thinking = $false }
-} | ConvertTo-Json -Depth 5
-
-$reply = Invoke-RestMethod ` + '`' + String.raw`
-  -Uri 'https://api.tokensbeat.com/v1/chat/completions' ` + '`' + String.raw`
-  -Method Post -Headers $headers -ContentType 'application/json' -Body $body
-$reply.choices[0].message.content` },
-        { type: 'text', text: l('Variables set with $env: last only for the current PowerShell window. To keep the key for new windows, set it as a user environment variable in System Properties, then open a new terminal.', '用 $env: 设置的变量仅在当前 PowerShell 窗口有效。如需在新窗口中保留，请在“系统属性”中将其设为用户环境变量，然后打开新的终端。') },
-      ] },
-      { id: 'wsl', title: l('Keep WSL configuration inside WSL', '在 WSL 内配置运行环境'), blocks: [
-        { type: 'text', text: l('If you run Codex or Claude Code inside WSL, install Node.js and the tool there, set the environment variables in that shell, and edit the configuration files in the Linux home directory. The Windows user directory and environment are separate.', '如果在 WSL 内运行 Codex 或 Claude Code，请在 WSL 中安装 Node.js 和对应工具，在该 shell 中设置环境变量，并编辑 Linux 用户目录下的配置文件。Windows 用户目录与环境变量是独立的。') },
-        { type: 'code', label: 'WSL · Bash', code: 'node --version\nnpm --version\ncodex --version' },
-        { type: 'links', items: [{ label: l('Continue with Codex configuration', '继续配置 Codex'), href: '/docs/codex' }, { label: l('Set up Claude Code', '配置 Claude Code'), href: '/docs/claude-code' }] },
-      ] },
+      {
+        id: "powershell",
+        title: l("A first request in PowerShell", "用 PowerShell 发第一个请求"),
+        blocks: [
+          { type: "text", text: l("Put your key into the first line, then run it all.", "把第一行里的 YOUR_TOKENSBEAT_API_KEY 换成你的密钥，然后整段运行。") },
+          { type: "code", label: "PowerShell", code: POWERSHELL },
+          {
+            type: "text",
+            text: l(
+              "What you set with $env: is gone when the window closes. To keep the key, add it as an environment variable of your user in Windows’ settings, then open a new terminal.",
+              "用 $env: 设置的内容，关掉窗口就没了。想一直保留，请在 Windows 设置里把它添加为用户环境变量，再打开新的终端。",
+            ),
+          },
+        ],
+      },
+      {
+        id: "wsl",
+        title: l("In WSL", "在 WSL 里"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "WSL has its own programs, its own environment variables and its own home folder. If you work there, install Node.js, Codex or Claude Code there, set the key there, and change the settings files in the Linux home folder.",
+              "WSL 有自己的程序、环境变量和用户目录。如果在 WSL 里工作，Node.js、Codex 或 Claude Code 都要装在 WSL 里，密钥也在那里设置，配置文件改 Linux 用户目录下的那一份。",
+            ),
+          },
+          {
+            type: "links",
+            items: [
+              { label: same("Codex"), href: "/docs/codex" },
+              { label: same("Claude Code"), href: "/docs/claude-code" },
+            ],
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'agent', group: 'agent', title: l('Aha', 'Aha'),
-    description: l('Chat, research, and create images and video in the browser with your TokensBeat account.', '使用 TokensBeat 账户，在浏览器中对话、研究并生成图片和视频。'),
+    slug: "agent",
+    group: "agent",
+    title: same("Aha"),
+    description: l("TokensBeat’s assistant: ask it, hand it work, and let bots do what comes back every day.", "TokensBeat 的助手：向它提问，把事情交给它，每天重复的事交给机器人。"),
     sections: [
-      { id: 'overview', title: l('What the agent does', '功能概览'), blocks: [
-        { type: 'text', text: l('Aha, at aha.tokensbeat.com, is our agent: a workspace where it can search, read, write files, and create media for you. It uses the same sign-in, balance, and pricing as the rest of TokensBeat.', 'Aha（aha.tokensbeat.com）是我们的智能体：一个可以为你搜索、阅读、编写文件和生成媒体内容的工作区。它与 TokensBeat 其他服务使用相同的登录、余额和价格。') },
-        { type: 'links', items: [{ label: l('Open Aha', '打开 Aha'), href: 'https://aha.tokensbeat.com' }] },
-      ] },
-      { id: 'billing', title: l('Sign-in, keys, and billing', '登录、密钥与计费'), blocks: [
-        { type: 'list', items: [
-          l('Sign in with the same account you use on console.tokensbeat.com. The agent needs an existing TokensBeat account for that sign-in.', '使用与 console.tokensbeat.com 相同的账户登录。智能体需要该登录对应的 TokensBeat 账户已经存在。'),
-          l('On first use it creates keys named agent-ui, agent-ui-search, agent-ui-image, and agent-ui-video in your account. Its requests are billed through those keys, appear on your Usage page, and are charged from your balance.', '首次使用时，它会在你的账户中创建 agent-ui、agent-ui-search、agent-ui-image 和 agent-ui-video 密钥。智能体的请求通过这些密钥计费，会出现在「使用记录」中，并从余额扣费。'),
-          l('The header shows your balance and links to your profile, API keys, and Top up.', '页面顶部显示余额，并提供个人资料、API 密钥和充值的链接。'),
-        ] },
-        { type: 'links', items: [{ label: l('Open the console', '打开控制台'), href: '/dashboard' }] },
-      ] },
-      { id: 'chat', title: l('Chat and tools', '对话与工具'), blocks: [
-        { type: 'list', items: [
-          l('Pick a model from the picker. It lists your keys and the chat models each key can call; the run is billed to the key you choose.', '在模型选择器中选择模型。它会列出你的密钥以及每个密钥可调用的对话模型，本次运行将计费到所选密钥。'),
-          l('Attach up to 10 files of up to 25 MB each. Text is extracted from PDF and Word documents.', '最多可附加 10 个文件，每个不超过 25 MB。PDF 和 Word 文档会提取文本。'),
-          l('Tools include web search and page reading, academic search across OpenAlex, arXiv, and Crossref, and files in your workspace.', '工具包括网页搜索与阅读、OpenAlex、arXiv 和 Crossref 学术检索，以及工作区文件操作。'),
-          l('In Ask mode the agent asks before it acts; in Auto mode it proceeds on its own.', '「询问」模式下，智能体在执行操作前会征求你的同意；「自动」模式下会自行执行。'),
-          l('Save a useful run as a personal skill and reuse it later.', '可将有用的对话保存为个人技能，之后重复使用。'),
-          l('Download workspace files one at a time or as a zip. Each account has 2 GB of storage, and uploads that are never used are removed after 24 hours.', '工作区文件可单独下载或打包为 zip。每个账户有 2 GB 存储空间，未被使用的上传文件 24 小时后删除。'),
-        ] },
-      ] },
-      { id: 'images', title: l('Images', '图片'), blocks: [
-        { type: 'text', text: l('The Images page creates 1 to 4 images per request with gpt-image-2, as square (1024 × 1024), landscape (1536 × 1024), or portrait (1024 × 1536). Images are billed at the gpt-image-2 rates in Models and pricing.', '「图片」页面使用 gpt-image-2，每次生成 1 至 4 张图片，可选正方形（1024 × 1024）、横向（1536 × 1024）或纵向（1024 × 1536）。按「模型与价格」中的 gpt-image-2 价格计费。') },
-      ] },
-      { id: 'video', title: l('Video (limited preview)', '视频（限量预览）'), blocks: [
-        { type: 'text', text: l('Video generation with MiniMax H3 is in limited preview and is enabled per account. When it is available to you, the Video page opens a project editor where you combine prompt cards (subject, scene, camera, style, audio, things to avoid) with optional first and last frames.', '基于 MiniMax H3 的视频生成目前为限量预览，需按账户开通。开通后，「视频」页面会打开项目编辑器，你可以组合提示卡片（主体、场景、镜头、风格、音频、需避免的内容），并可选首帧和尾帧。') },
-        { type: 'list', items: [
-          l('Length 3, 5, 8, or 10 seconds; 480p, 720p, or 1080p (1080p up to 5 seconds); 16:9, 9:16, or 1:1; 24 fps with audio.', '时长 3、5、8 或 10 秒；分辨率 480p、720p 或 1080p（1080p 最长 5 秒）；画幅 16:9、9:16 或 1:1；24 fps，含音频。'),
-          l('Video is billed per second of output. The editor shows the price before you generate, and the cost is reserved from your balance when the job starts.', '视频按输出秒数计费。生成前编辑器会显示价格，任务开始时会从余额中预留费用。'),
-          l('Finished videos stay in your projects until you delete them.', '生成的视频会保留在项目中，直到你删除。'),
-        ] },
-      ] },
-      // Phone tasks (added 2026-11-02, after the port): the Aha app for Android bundles a phone agent (the open-source
-      // Mika, under Aha's name) and sets it up with the user's own key in one tap.
-      { id: 'phone-tasks', title: l('Phone tasks (Android app)', '手机任务（安卓应用）'), blocks: [
-        { type: 'text', text: l('The Aha app for Android can also use the other apps on your phone for you. Say what you want done, and its phone agent taps, types and scrolls on a screen of its own while you keep using your phone. It is built on Mika, an open-source phone agent, and appears as Aha.', 'Aha 安卓应用还能替你操作手机上的其他应用。说出要做的事，它的手机助理会在自己的虚拟屏幕上点按、输入和滑动，不影响你继续用手机。它基于开源项目 Mika，在应用里以 Aha 的名字出现。') },
-        { type: 'steps', items: [
-          l('Install the Aha app for Android and sign in with your TokensBeat account. Working other apps needs Android 12 or later; on Android 11 it can still chat and use the web.', '安装 Aha 安卓应用，并用你的 TokensBeat 账户登录。操作其他应用需要 Android 12 或更高版本；在 Android 11 上仍可对话和使用网页。'),
-          l('Tap the bar at the top (Aha) to open the menu, and choose Phone tasks under Apps. The first time, choose Set up and open: Aha makes a key named “Aha phone agent” in your account and chooses gemini-3.8-flash for the agent. There is nothing to copy or paste.', '点按顶部的 Aha 栏打开菜单，在「应用」下选择「手机任务」。第一次使用时点「设置并打开」：Aha 会在你的账户里生成一个名为「Aha phone agent」的密钥，并为它选好 gemini-3.8-flash，无需复制粘贴。'),
-          l('In the agent, follow Set up phone control: pair Wireless debugging once (in Settings › Developer options; it walks you through it), then turn on its accessibility service, listed as Aha.', '在手机任务里按「设置手机操作」完成设置：配对一次「无线调试」（在“设置 › 开发者选项”中，它会一步步带你完成），再打开它的无障碍服务（显示为 Aha）。'),
-          l('Give it a task on its own screen, for example “set an alarm for 7:30 tomorrow”. From then on Phone tasks opens it directly; the gear beside Phone tasks sets it up again.', '在它自己的界面里交给它一个任务，例如「明天早上 7:30 设个闹钟」。之后点「手机任务」会直接打开它；旁边的齿轮可以重新设置。'),
-        ] },
-        { type: 'list', items: [
-          l('Its requests are billed to your balance through the key “Aha phone agent”, which you can see and turn off on the API keys page. It calls the model at every step of a task, so long tasks add up.', '它的请求通过密钥「Aha phone agent」从你的余额扣费，你可以在「API 密钥」页面查看或停用这个密钥。它在任务的每一步都会调用模型，较长的任务费用会累积。'),
-          l('It sends what it reads on your screen, including screenshots and the text of chats it opens, to the model through TokensBeat.', '它会把在屏幕上读到的内容（包括截图和它打开的聊天文字）经由 TokensBeat 发送给模型。'),
-          l('It asks before paying, hands sign-ins and verification codes to you, and never operates the Aha app itself. If you set up another model provider in the agent yourself, Aha asks before replacing it.', '付款前它会先问你，登录和验证码交给你自己处理，它也从不操作 Aha 应用本身。如果你已经在手机任务里设置了别的模型服务商，Aha 会先问你再替换。'),
-          l('Letting an app operate other apps automatically may break their terms of service.', '让应用自动操作其他应用可能违反这些应用的服务条款。'),
-        ] },
-        { type: 'links', items: [
-          { label: l('Open API keys', '打开 API 密钥'), href: '/keys' },
-          { label: l('Mika with your own key', '用自己的密钥接入 Mika'), href: '/docs/compatible-apps#mika' },
-        ] },
-      ] },
+      {
+        id: "overview",
+        title: l("What Aha does", "Aha 能做什么"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Ask Aha something, hand it a file, let it search the web, write a document or make a picture. It runs in your browser at aha.tokensbeat.com, and there is an app for Android phones.",
+              "可以问 Aha 问题，把文件交给它，让它上网查、写文档、画图。打开 aha.tokensbeat.com 就能用，安卓手机上也有应用。",
+            ),
+          },
+          { type: "links", items: [{ label: l("Open Aha", "打开 Aha"), href: "https://aha.tokensbeat.com" }] },
+        ],
+      },
+      {
+        id: "billing",
+        title: l("Sign-in and payment", "登录与付费"),
+        blocks: [
+          {
+            type: "list",
+            items: [
+              l("Sign in with your TokensBeat account. Aha draws on the same balance.", "用 TokensBeat 账户登录，Aha 用的是同一份余额。"),
+              l(
+                "Aha pays with one of your keys. When you sign up in Aha, you can let it make your first one. Later you choose the key under Advanced in the model menu, and make new ones in the console.",
+                "Aha 用你的一把密钥付费。在 Aha 里注册时，可以让它创建第一把。以后在模型菜单的“高级”里选择用哪把，新的密钥在控制台里建。",
+              ),
+              l("Aha never shows your balance. The console does, and it lists what every request cost.", "Aha 不显示余额。余额和每次请求的费用，都在控制台里看。"),
+            ],
+          },
+          KEY_LINKS,
+        ],
+      },
+      {
+        id: "chat",
+        title: l("In a chat", "在对话里"),
+        blocks: [
+          {
+            type: "list",
+            items: [
+              l("Choose the model at the text box. You can change it in the middle of a chat.", "在输入框旁选择模型，聊到一半也能换。"),
+              l(
+                "Set it to Ask, and Aha waits for your yes before it changes a file, runs a command or makes a picture or film you pay for. Set it to Auto, and it goes ahead.",
+                "选“询问”，Aha 在改文件、运行命令、生成收费的图片或视频之前，都会先等你同意。选“自动”，它就直接做下去。",
+              ),
+              l("Attach up to 10 files of 25 MB each. Type @ for a file that is already in Aha.", "每条消息最多附 10 个文件，每个不超过 25 MB。已经在 Aha 里的文件，输入 @ 就能选。"),
+              l("Aha searches the web and reads pages. For papers it asks OpenAlex, arXiv and Crossref.", "Aha 可以上网搜索、阅读网页；找论文时，它会查 OpenAlex、arXiv 和 Crossref。"),
+              l("Every account has 500 MB for files, free of charge.", "每个账户有 500 MB 免费的文件空间。"),
+            ],
+          },
+        ],
+      },
+      {
+        id: "bots",
+        title: l("Bots", "机器人"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Work that comes back every day can go to a bot. Tell it in one sentence what to do and when. It runs by itself, reports to you, and waits when it needs an answer. An account has room for eight.",
+              "每天都要做的事，可以交给机器人。用一句话说清做什么、什么时候做，它就会按时去做，做完告诉你；需要你拿主意时，它会停下来等。一个账户可以有八个。",
+            ),
+          },
+        ],
+      },
+      {
+        id: "aha-work",
+        title: same("Aha Work"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Aha Work is a Windows app for people who write software. Open a project, say what should change, and Aha reads the files, makes the change and runs the commands it needs. The project stays on your computer; what a model reads of it is sent to that model.",
+              "Aha Work 是给写代码的人用的 Windows 应用。打开项目，说清楚要改什么，Aha 就会读文件、动手改，再运行需要的命令。项目留在你的电脑上，模型读到的内容会发给那个模型。",
+            ),
+          },
+          {
+            type: "text",
+            text: l("It runs on Windows 10 and 11, 64-bit (x64). The installer is linked at the foot of this page.", "支持 64 位（x64）的 Windows 10 和 11。本页底部有安装包链接。"),
+          },
+        ],
+      },
+      {
+        id: "android",
+        title: l("The Android app", "安卓应用"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "The app shows the same chats, files and bots as the browser. It isn’t in an app store: open the link at the foot of this page on your phone, download the file and allow Android to install it. It needs Android 11 or newer.",
+              "应用里的对话、文件和机器人与浏览器里的一样。它不在应用商店里：用手机打开本页底部的链接，下载文件，并允许系统安装。需要 Android 11 或更高版本。",
+            ),
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'chat-completions', group: 'api', title: l('Chat Completions', 'Chat Completions'),
-    description: l('Send a list of messages and receive JSON or a text stream.', '发送消息列表，获得 JSON 响应或文本流。'),
+    slug: "chat-completions",
+    group: "api",
+    title: l("Chat Completions and Messages", "Chat Completions 与 Messages"),
+    description: l("Send a conversation and get the answer, in OpenAI’s format or in Anthropic’s.", "发送一段对话，拿到回答，用 OpenAI 或 Anthropic 的格式都行。"),
     sections: [
-      { id: 'request', title: l('Create a completion', '创建对话请求'), blocks: [
-        { type: 'text', text: l('POST /v1/chat/completions accepts a model and a messages array. The example calls qwen3.8 (a Best price key or a key pinned to the Qwen route) and disables Qwen thinking for a short answer.', 'POST /v1/chat/completions 接收 model 和 messages 数组。示例调用 qwen3.8（使用「最优价格」密钥或固定在 Qwen 线路上的密钥），并关闭 Qwen 思考模式以获得简短回答。') },
-        { type: 'code', label: 'cURL · Bash', code: chat },
-      ] },
-      { id: 'gpt', title: l('Use GPT models', '使用 GPT 模型'), blocks: [
-        { type: 'text', text: l('For a GPT model, send the same request with the GPT model ID. TokensBeat converts it to the Responses API and returns a normal Chat Completions response. For reasoning controls and other Responses features, call the Responses API directly.', '调用 GPT 模型时，将同样请求中的模型换成 GPT 模型 ID 即可。TokensBeat 会将其转换为 Responses API，并返回标准的 Chat Completions 响应。如需推理控制等 Responses 功能，请直接调用 Responses API。') },
-        { type: 'code', label: 'JSON · request body', code: gptChatBody },
-        { type: 'note', text: l('Image models (gpt-image-*) are not accepted here; use the Images API instead.', '此接口不接受图片模型（gpt-image-*），请改用 Images API。') },
-      ] },
-      { id: 'streaming', title: l('Stream the answer', '流式输出'), blocks: [
-        { type: 'text', text: l('Add stream: true and stream_options.include_usage: true to the request. Use curl -N to display events as they arrive. Read text from choices[].delta.content and usage from the final usage event.', '在请求中添加 stream: true 和 stream_options.include_usage: true。使用 curl -N 实时显示事件，从 choices[].delta.content 读取文本，从最后的用量事件读取 usage。') },
-        { type: 'code', label: 'JSON · additional fields', code: '{\n  "stream": true,\n  "stream_options": { "include_usage": true }\n}' },
-        { type: 'list', items: [
-          l('While a request waits for a free concurrency slot, the stream sends comment lines that start with a colon to keep the connection open. Ignore them.', '请求等待空闲并发槽位时，流中会发送以冒号开头的注释行以保持连接，请忽略这些行。'),
-          l('If an error occurs after the stream has started, it arrives as an error event inside the stream.', '如果流开始后发生错误，会以流内的错误事件返回。'),
-        ] },
-        { type: 'note', text: l('A streaming HTTP 200 only confirms that the stream opened. Check for error events and the final completion marker before treating the response as successful.', '流式请求的 HTTP 200 仅表示连接已经建立。请检查流中的错误事件和最终结束标记，确认响应是否完整成功。') },
-      ] },
+      {
+        id: "request",
+        title: l("In OpenAI’s format", "OpenAI 的格式"),
+        blocks: [
+          { type: "text", text: l("POST /v1/chat/completions takes a model and a list of messages. Every text model on the price list answers here.", "POST /v1/chat/completions 接收模型名和一组消息。价格表上的每个文字模型都能用。") },
+          { type: "code", label: "cURL · chat/completions", code: CHAT_CURL },
+          { type: "text", text: l("The answer is in choices[0].message.content.", "回答在 choices[0].message.content 里。") },
+        ],
+      },
+      {
+        id: "messages",
+        title: l("In Anthropic’s format", "Anthropic 的格式"),
+        blocks: [
+          { type: "text", text: l("POST /v1/messages takes the same question in Anthropic’s format. Here max_tokens is required.", "同样的问题，也可以用 Anthropic 的格式发到 POST /v1/messages。这里必须写 max_tokens。") },
+          { type: "code", label: "cURL · messages", code: MESSAGES_CURL },
+          { type: "text", text: l("The answer is in content[0].text.", "回答在 content[0].text 里。") },
+        ],
+      },
+      {
+        id: "streaming",
+        title: l("Get the answer as it is written", "边写边收"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Add these fields to a request to /v1/chat/completions. The text comes piece by piece in choices[].delta.content, and the last piece carries the usage.",
+              "发到 /v1/chat/completions 的请求里加上这两个字段。文字会一段一段出现在 choices[].delta.content 里，最后一段带有 usage。",
+            ),
+          },
+          { type: "code", label: "JSON", code: '{\n  "stream": true,\n  "stream_options": { "include_usage": true }\n}' },
+          {
+            type: "list",
+            items: [
+              l("Lines that begin with a colon only keep the connection open. Skip them.", "以冒号开头的行只是用来保持连接，跳过就行。"),
+              l("The status 200 only says that the answer has begun. An error can still come later, as an event in the stream.", "状态码 200 只表示回答开始了。之后仍可能出错，错误会作为流里的一个事件返回。"),
+            ],
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'responses', group: 'api', title: l('Responses API', 'Responses API'),
-    description: l('The native API for GPT models and the endpoint Codex uses.', 'GPT 模型的原生接口，也是 Codex 使用的接口。'),
+    slug: "responses",
+    group: "api",
+    title: l("Responses", "Responses"),
+    description: l("OpenAI’s newer format, the one Codex uses.", "OpenAI 较新的接口格式，Codex 用的就是它。"),
     sections: [
-      { id: 'request', title: l('Create a streamed response', '创建流式响应'), blocks: [
-        { type: 'text', text: l('Use POST /v1/responses with a GPT model: a Best price key or a key pinned to the OpenAI · Discount route. The example below uses gpt-5.6-sol.', '使用 GPT 模型调用 POST /v1/responses：请使用「最优价格」密钥或固定在 OpenAI · Discount 线路上的密钥。以下示例使用 gpt-5.6-sol。') },
-        { type: 'code', label: 'cURL · Bash', code: responses },
-      ] },
-      { id: 'events', title: l('Read server-sent events', '处理 SSE 事件'), blocks: [
-        { type: 'list', items: [
-          l('Append response.output_text.delta events to display the answer.', '将 response.output_text.delta 事件中的内容追加显示为回答。'),
-          l('Wait for response.completed with completed status and read its usage.', '等待状态为 completed 的 response.completed 事件，并读取其中的 usage。'),
-          l('Handle response.failed and error events, even after an HTTP 200. If the gateway hits an error mid-stream, it ends the stream with response.failed.', '即使 HTTP 状态为 200，也需处理 response.failed 和 error 事件。网关在流中途遇到错误时，会以 response.failed 结束流。'),
-        ] },
-      ] },
-      { id: 'state', title: l('Conversation state', '会话状态'), blocks: [
-        { type: 'text', text: l('Send store: false and pass the conversation history you need in input. Do not rely on responses being stored for you: retrieving or deleting a stored response by ID is not supported.', '请设置 store: false，并在 input 中传入所需的历史上下文。不要依赖响应被托管存储：不支持按 ID 获取或删除已存储的响应。') },
-      ] },
-      { id: 'websocket', title: l('WebSocket mode', 'WebSocket 模式'), blocks: [
-        { type: 'text', text: l('Clients such as Codex can also open a WebSocket on GET /v1/responses. The first message must be a response.create event with a model. Each key can hold up to 64 WebSocket connections; beyond that the gateway answers 429 and asks you to retry after 5 seconds.', 'Codex 等客户端也可以通过 GET /v1/responses 建立 WebSocket 连接。第一条消息必须是包含 model 的 response.create 事件。每个密钥最多 64 个 WebSocket 连接，超出后网关返回 429，并建议 5 秒后重试。') },
-      ] },
-      { id: 'qwen', title: l('Qwen through Responses', '通过 Responses 调用 Qwen'), blocks: [
-        { type: 'text', text: l('Keys pinned to the Qwen route can send basic text requests here with model qwen3.8. They are converted to Chat Completions, so advanced Responses features depend on what that conversion supports.', '固定在 Qwen 线路上的密钥也可以使用 qwen3.8 调用此接口发送基本文本请求。请求会转换为 Chat Completions，高级 Responses 功能取决于转换的支持情况。') },
-      ] },
+      {
+        id: "request",
+        title: l("Send a request", "发送请求"),
+        blocks: [
+          { type: "text", text: l("POST /v1/responses takes a model and an input. This example gets the answer as it is written.", "POST /v1/responses 接收模型名和输入。这个示例会边写边返回。") },
+          { type: "code", label: "cURL", code: RESPONSES_CURL },
+        ],
+      },
+      {
+        id: "events",
+        title: l("Read the events", "读取事件"),
+        blocks: [
+          {
+            type: "list",
+            items: [
+              l("response.output_text.delta brings the next piece of the answer.", "response.output_text.delta 带来回答的下一段。"),
+              l("response.completed ends it and carries the usage.", "response.completed 表示结束，并带有 usage。"),
+              l("response.failed and error can come after the status 200, too.", "即使状态码是 200，之后也可能收到 response.failed 或 error。"),
+            ],
+          },
+        ],
+      },
+      {
+        id: "state",
+        title: l("What isn’t kept", "哪些不会保存"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "TokensBeat keeps no answers for you to fetch later. Send store: false and put the history you need into every request. WebSocket connections and background: true aren’t available.",
+              "TokensBeat 不会替你保存回答供以后读取。请设置 store: false，并在每次请求里带上需要的历史内容。不支持 WebSocket 连接和 background: true。",
+            ),
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'images', group: 'api', title: l('Image generation', '图片生成'),
-    description: l('Create and edit images with the image models of the Draw route.', '使用 Draw 线路的图片模型生成和编辑图片。'),
+    slug: "images",
+    group: "api",
+    title: l("Pictures", "图片"),
+    description: l("Make a picture from words, or change one you have.", "用文字生成图片，或者修改已有的图片。"),
     sections: [
-      { id: 'generate', title: l('Generate an image', '生成图片'), blocks: [
-        { type: 'text', text: l('POST /v1/images/generations with a Best price key or a key pinned to the Draw route. The example uses gpt-image-2; the Draw route also has gemini-3.1-flash-image and gemini-3-pro-image-preview. The response follows the OpenAI Images format, with each image as base64 data in data[].b64_json. The example uses jq to save it.', '使用「最优价格」密钥或固定在 Draw 线路上的密钥调用 POST /v1/images/generations。示例使用 gpt-image-2；Draw 线路还提供 gemini-3.1-flash-image 与 gemini-3-pro-image-preview。响应遵循 OpenAI Images 格式，每张图片以 base64 数据返回在 data[].b64_json 中。示例使用 jq 保存图片。') },
-        { type: 'code', label: 'cURL · Bash · images/generations', code: imageGenerate },
-        { type: 'table', headings: [l('Field', '字段'), l('Notes', '说明')], rows: [
-          [l('prompt', 'prompt'), l('Required. Describe the image.', '必填，描述图片内容。')],
-          [l('n', 'n'), l('Number of images, at least 1.', '图片数量，至少为 1。')],
-          [l('size', 'size'), l('For example 1024x1024, 1536x1024, or 1024x1536.', '例如 1024x1024、1536x1024 或 1024x1536。')],
-          [l('quality, background, output_format', 'quality、background、output_format'), l('Optional and passed to the model.', '可选，原样传给模型。')],
-        ] },
-      ] },
-      { id: 'edit', title: l('Edit an image', '编辑图片'), blocks: [
-        { type: 'text', text: l('POST /v1/images/edits accepts multipart form data with one or more image files of up to 20 MB each. JSON requests must reference images by URL in images[].image_url; uploaded file IDs are not supported.', 'POST /v1/images/edits 接受 multipart 表单，可上传一个或多个图片文件，每个不超过 20 MB。JSON 请求需通过 images[].image_url 以 URL 引用图片，不支持上传后的文件 ID。') },
-        { type: 'code', label: 'cURL · Bash · images/edits', code: imageEdit },
-      ] },
-      { id: 'billing', title: l('Billing and limits', '计费与限制'), blocks: [
-        { type: 'list', items: [
-          l('Image requests are billed at the model’s image price (per image or per token, shown in Service Plaza) and appear on the Usage page.', '图片请求按该模型的图片价格计费（按张或按 token，见服务广场），并显示在「使用记录」中。'),
-          l('Image models are not available through Chat Completions or Responses.', '图片模型不能通过 Chat Completions 或 Responses 调用。'),
-          l('Keys pinned to a chat-only route, such as Qwen, cannot call the Images API; the gateway answers 404.', '固定在仅对话线路（如 Qwen）上的密钥不能调用 Images API，网关会返回 404。'),
-        ] },
-        { type: 'links', items: [{ label: l('Plans, routes and prices', '方案、线路与价格'), href: '/docs/models' }] },
-      ] },
+      {
+        id: "generate",
+        title: l("Make a picture", "生成图片"),
+        blocks: [
+          { type: "code", label: "cURL · images/generations", code: IMAGE_CURL },
+          {
+            type: "text",
+            text: l(
+              "The answer has the picture in data[0]: its address in url, or its data in b64_json. Here is the same request in Python; it saves the picture in either case.",
+              "图片在回答的 data[0] 里：url 是它的地址，或者 b64_json 是它的数据。下面是用 Python 写的同一个请求，两种情况都能把图片保存下来。",
+            ),
+          },
+          { type: "code", label: "Python · images/generations", code: IMAGE_PYTHON },
+        ],
+      },
+      {
+        id: "edit",
+        title: l("Change a picture", "修改图片"),
+        blocks: [
+          { type: "text", text: l("Send the picture with the words for what should change. A file may have up to 20 MB.", "把图片和要改的内容一起发送。每个文件不超过 20 MB。") },
+          { type: "code", label: "cURL · images/edits", code: IMAGE_EDIT_CURL },
+        ],
+      },
+      {
+        id: "billing",
+        title: l("What it costs", "怎样计费"),
+        blocks: [
+          { type: "text", text: l("Pictures are paid by the piece, and every request makes a new one. They can’t be made through Chat Completions, Messages or Responses.", "图片按张收费，每次请求都会生成新的一张。不能通过 Chat Completions、Messages 或 Responses 生成。") },
+          { type: "links", items: [{ label: l("All prices", "全部价格"), href: "/pricing" }] },
+        ],
+      },
     ],
   },
   {
-    slug: 'sdks', group: 'api', title: l('Python and JavaScript', 'Python 与 JavaScript'),
-    description: l('Use the official OpenAI SDKs with the TokensBeat base URL.', '通过官方 OpenAI SDK 连接 TokensBeat API。'),
+    slug: "sdks",
+    group: "api",
+    title: l("Python and JavaScript", "Python 与 JavaScript"),
+    description: l("Use OpenAI’s own libraries with your TokensBeat key.", "用 OpenAI 官方的库，配上 TokensBeat 密钥。"),
     sections: [
-      { id: 'python', title: l('Python', 'Python'), blocks: [
-        { type: 'code', label: 'Install', code: 'python -m pip install openai' },
-        { type: 'code', label: 'Python · qwen3.8 · Chat Completions', code: pythonQwen },
-        { type: 'code', label: 'Python · gpt-5.6-sol · Responses', code: pythonResponses },
-      ] },
-      { id: 'javascript', title: l('JavaScript', 'JavaScript'), blocks: [
-        { type: 'code', label: 'Install', code: 'npm install openai' },
-        { type: 'code', label: 'Node.js · qwen3.8 · example.mjs', code: nodeQwen },
-        { type: 'note', text: l('Run these examples on your server or local machine with TOKENSBEAT_API_KEY set. Do not enable browser-side API-key use.', '请先设置 TOKENSBEAT_API_KEY，然后在服务端或本地运行示例。不要在浏览器端暴露 API 密钥。') },
-      ] },
-      { id: 'retries', title: l('Timeouts and retries', '超时与重试'), blocks: [
-        { type: 'text', text: l('The SDKs retry 429 and 5xx responses automatically. Long reasoning requests can take minutes, so raise the client timeout rather than lowering it, and prefer streaming for long outputs.', 'SDK 会自动重试 429 和 5xx 响应。较长的推理请求可能需要数分钟，请适当提高而非降低客户端超时时间；长输出建议使用流式传输。') },
-      ] },
+      {
+        id: "key",
+        title: l("Set your key", "设置密钥"),
+        blocks: [
+          { type: "text", text: l("The programs below read your key from the terminal you start them in.", "下面的程序会从启动它们的终端里读取密钥。") },
+          { type: "code", label: "macOS / Linux / WSL · Bash", code: BASH_KEY },
+          { type: "code", label: "Windows · PowerShell", code: POWERSHELL_KEY },
+          {
+            type: "note",
+            text: l("Run them on your server or your own computer. In a web page everybody could read your key.", "请在服务器或自己的电脑上运行。放进网页里，所有人都能看到你的密钥。"),
+          },
+        ],
+      },
+      {
+        id: "python",
+        title: same("Python"),
+        blocks: [
+          { type: "code", label: "Install", code: "python -m pip install openai" },
+          { type: "code", label: "Python · Chat Completions", code: CHAT_PYTHON },
+          { type: "code", label: "Python · Responses", code: RESPONSES_PYTHON },
+        ],
+      },
+      {
+        id: "javascript",
+        title: same("JavaScript"),
+        blocks: [
+          { type: "code", label: "Install", code: "npm install openai" },
+          { type: "code", label: "Node.js · example.mjs", code: CHAT_NODE },
+        ],
+      },
+      {
+        id: "retries",
+        title: l("Long answers", "很长的回答"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "A model that thinks for long can take minutes. Give the client a longer timeout, or get the answer as it is written. The libraries repeat requests that ended in 429 or a 5xx error by themselves.",
+              "模型思考得久，可能要等几分钟。可以把客户端的超时时间调长，或者边写边收。遇到 429 或 5xx 错误，这些库会自动重试。",
+            ),
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'compatible-apps', group: 'api', title: l('Compatible apps', '第三方应用接入'),
-    description: l('Connect an app that supports a custom OpenAI-compatible provider.', '接入支持自定义 OpenAI 兼容服务商的应用。'),
+    slug: "compatible-apps",
+    group: "api",
+    title: l("Other apps", "其他应用"),
+    description: l("Use TokensBeat in any app that lets you enter your own OpenAI-compatible service.", "在支持自定义 OpenAI 兼容服务的应用里使用 TokensBeat。"),
     sections: [
-      { id: 'settings', title: l('Provider settings', '服务商设置'), blocks: [
-        { type: 'text', text: l('For apps with a custom OpenAI-compatible provider, use the values below. Field names vary between apps.', '如果应用支持自定义 OpenAI 兼容服务商，请使用以下配置。不同应用的字段名称可能不同。') },
-        { type: 'table', headings: [l('Setting', '设置'), l('Value', '值')], rows: [
-          [l('Provider name', '服务商名称'), l('TokensBeat', 'TokensBeat')],
-          [l('API base URL', 'API 基础地址'), l('https://api.tokensbeat.com/v1', 'https://api.tokensbeat.com/v1')],
-          [l('API key', 'API 密钥'), l('Your TokensBeat API key', '你的 TokensBeat API 密钥')],
-          [l('Model', '模型'), l('A model your key lists, such as qwen3.8 or gpt-5.6-sol with a Best price key', '密钥列出的模型，例如「最优价格」密钥可使用 qwen3.8 或 gpt-5.6-sol')],
-        ] },
-        { type: 'text', text: l('Most apps call Chat Completions, which works for qwen3.8 and the GPT models. If an app offers a Responses option, use it for GPT models to get the full feature set.', '大多数应用调用 Chat Completions，qwen3.8 与 GPT 模型均可使用。如果应用提供 Responses 选项，使用 GPT 模型时建议选用，以获得完整功能。') },
-      ] },
-      { id: 'check', title: l('Verify the connection', '验证连接'), blocks: [
-        { type: 'steps', items: [
-          l('Save the provider, refresh the model list if the app supports it, and select a model your key can use.', '保存服务商，按需刷新模型列表，然后选择密钥可用的模型。'),
-          l('Send a short message and check that a matching entry appears on the Usage page.', '发送简短消息，并确认「使用记录」中出现对应记录。'),
-          l('If the app appends /v1 automatically, enter https://api.tokensbeat.com as its host. The final URL must contain /v1 only once.', '如果应用自动添加 /v1，请将主机地址填为 https://api.tokensbeat.com。最终地址中只能出现一次 /v1。'),
-        ] },
-      ] },
-      { id: 'opencode', title: l('OpenCode and CC-Switch', 'OpenCode 与 CC-Switch'), blocks: [
-        { type: 'text', text: l('Use key on the API Keys page generates an opencode.json for OpenCode, and Import to CC-Switch adds the key to CC-Switch in one click.', '在「API 密钥」页面点击「使用密钥」可生成 OpenCode 的 opencode.json；「导入 CC-Switch」可一键将密钥添加到 CC-Switch。') },
-        keyLinks,
-      ] },
-      // Mika (github.com/wangzan101/mika; added 2026-11-02 from the Vue site's docs-mika branch, after the port) builds
-      // its URLs as {base}/models, {base}/chat/completions, {base}/responses and {base}/v1/messages (Anthropic). Checked
-      // against the live gateway on 1 Nov 2026 with gemini-3.8-flash over Chat Completions: model list, streamed tool
-      // call with stream_options, tool-result replay and a screenshot as an image_url data URL. Mika sends no
-      // chat_template_kwargs, so qwen3.8 always thinks. The Aha app for Android bundles it (Phone tasks, set up in one tap).
-      { id: 'mika', title: l('Mika (Android)', 'Mika（安卓）'), blocks: [
-        { type: 'text', text: l('Mika is a free, open-source Android app, not made by TokensBeat, that operates the apps on your phone and the web for you. It needs a model that supports tool calling, and a TokensBeat key can be its model provider.', 'Mika 是一款免费开源的安卓应用（并非 TokensBeat 出品），可以替你操作手机上的应用和网页。它需要支持工具调用的模型，可以用 TokensBeat 密钥作为它的模型服务商。') },
-        { type: 'note', text: l('The Aha app for Android has Mika built in as Phone tasks, and sets it up with your key in one tap. The steps below are for the Mika app on its own.', 'Aha 安卓应用已内置 Mika（即「手机任务」），可一键用你的密钥完成设置。以下步骤适用于单独安装的 Mika 应用。') },
-        { type: 'steps', items: [
-          l('Create a key just for Mika and give it spending windows. Mika calls the model at every step of a task, so long tasks add up.', '为 Mika 单独创建一个密钥并设置周期限额。Mika 在任务的每一步都会调用模型，较长的任务费用会累积。'),
-          l('In Mika, open Settings › Model, add a provider and choose Custom (自定义). Pick the interface type and base URL for your model from the table below, then paste the key.', '在 Mika 中打开「设置 › 模型」，添加服务商并选择「自定义」。按下表为你要使用的模型选择接口类型和基础地址，然后粘贴密钥。'),
-          l('Choose Test and save. Mika lists the models your key can use and sends one short, billed test request.', '点击「测试并保存」。Mika 会列出密钥可用的模型，并发送一次简短的测试请求（会计费）。'),
-          l('Choose the main model. If it understands images, as gemini-3.8-flash does, set the vision model to Use main model so Mika can read screenshots.', '选择主模型。如果主模型能理解图片（例如 gemini-3.8-flash），请将看图模型设为「用主模型」，以便 Mika 读取截图。'),
-        ] },
-        { type: 'table', headings: [l('Model', '模型'), l('Interface type', '接口类型'), l('Base URL', '基础地址')], rows: [
-          [l('gemini-3.8-flash, qwen3.8', 'gemini-3.8-flash、qwen3.8'), l('OpenAI-compatible', 'OpenAI 兼容'), l('https://api.tokensbeat.com/v1', 'https://api.tokensbeat.com/v1')],
-          [l('GPT models', 'GPT 系列模型'), l('OpenAI Responses', 'OpenAI Responses'), l('https://api.tokensbeat.com/v1', 'https://api.tokensbeat.com/v1')],
-          [l('Claude models', 'Claude 系列模型'), l('Anthropic', 'Anthropic'), l('https://api.tokensbeat.com (without /v1; Mika adds it)', 'https://api.tokensbeat.com（不带 /v1，Mika 会自动添加）')],
-        ] },
-        { type: 'list', items: [
-          l('qwen3.8 thinks before answering by default, and Mika has no setting to turn that off, so each step takes longer.', 'qwen3.8 默认先思考再回答，Mika 没有关闭思考的设置，因此每一步耗时更长。'),
-          l('Mika sends what it reads on your screen, including screenshots and the text of chats it opens, to the model you set up. With a TokensBeat key, that goes through TokensBeat to the model’s provider.', 'Mika 会把它在屏幕上读到的内容（包括截图和它打开的聊天文字）发送给你设置的模型。使用 TokensBeat 密钥时，这些内容会经由 TokensBeat 发送给模型服务商。'),
-          l('Letting an app operate other apps automatically may break their terms of service. Mika is supported by its own developers, not by TokensBeat.', '让应用自动操作其他应用可能违反这些应用的服务条款。Mika 由其开发者提供支持，而非 TokensBeat。'),
-        ] },
-        { type: 'links', items: [
-          { label: l('Open API keys', '打开 API 密钥'), href: '/keys' },
-          { label: l('Models and pricing', '模型与价格'), href: '/docs/models' },
-          { label: l('Phone tasks in the Aha app', 'Aha 应用中的手机任务'), href: '/docs/agent#phone-tasks' },
-          { label: l('Mika on GitHub', 'Mika 的 GitHub 页面'), href: 'https://github.com/wangzan101/mika' },
-        ] },
-      ] },
+      {
+        id: "settings",
+        title: l("What to enter", "填写什么"),
+        blocks: [
+          { type: "text", text: l("Look for a setting called custom API, API address or OpenAI-compatible. The names differ from app to app.", "找到名为“自定义 API”“API 地址”或“OpenAI 兼容”的设置，不同应用的叫法不一样。") },
+          {
+            type: "table",
+            headings: [l("Setting", "设置"), l("Value", "填写")],
+            rows: [
+              [l("Address", "地址"), same("https://api.tokensbeat.com/v1")],
+              [l("Key", "密钥"), l("Your TokensBeat key", "你的 TokensBeat 密钥")],
+              [l("Model", "模型"), l("A name from the list of models, for example {gpt}", "模型列表里的名字，例如 {gpt}")],
+            ],
+          },
+          { type: "links", items: [{ label: l("All models", "全部模型"), href: "/docs/models" }] },
+        ],
+      },
+      {
+        id: "check",
+        title: l("Check it", "检查"),
+        blocks: [
+          {
+            type: "steps",
+            items: [
+              l("Send a short message in the app.", "在应用里发一条简短的消息。"),
+              l("In the console, look under Access keys › Requests. The request should be there.", "在控制台打开“访问密钥 › 请求记录”，应该能看到这次请求。"),
+              l("If the app answers 404, it may add /v1 by itself. Then enter https://api.tokensbeat.com as the address.", "如果应用返回 404，可能是它自己会加 /v1。这时把地址改为 https://api.tokensbeat.com。"),
+            ],
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'errors', group: 'help', title: l('Errors and limits', '错误与限制'),
-    description: l('What each error means, and the limits that apply to your account.', '各类错误的含义，以及账户适用的限制。'),
+    slug: "errors",
+    group: "help",
+    title: l("Errors and limits", "错误与限制"),
+    description: l("What an error means and what to do about it.", "各种错误是什么意思、该怎么办。"),
     sections: [
-      { id: 'format', title: l('Error format', '错误格式'), blocks: [
-        { type: 'text', text: l('Errors return JSON. Key and account checks use {"code": "...", "message": "..."}; model errors use the format of the API you called, for example {"error": {"type": "...", "code": "...", "message": "..."}} for OpenAI-style endpoints. Some messages are in Chinese, so handle errors by HTTP status and code rather than message text.', '错误以 JSON 返回。密钥和账户检查使用 {"code": "...", "message": "..."}；模型调用错误使用所调接口的格式，例如 OpenAI 风格接口为 {"error": {"type": "...", "code": "...", "message": "..."}}。部分错误信息为中文，请根据 HTTP 状态码和 code 处理，而不是依赖信息文本。') },
-      ] },
-      { id: 'codes', title: l('Common errors', '常见错误'), blocks: [
-        { type: 'table', headings: [l('Status', '状态'), l('Code', '代码'), l('Meaning and fix', '含义与处理')], rows: [
-          [l('400', '400'), l('api_key_in_query_deprecated', 'api_key_in_query_deprecated'), l('The key was sent in the URL. Send it in the Authorization header.', '密钥放在了 URL 中。请改用 Authorization 请求头。')],
-          [l('400', '400'), l('—', '—'), l('Invalid JSON, a missing model, or a parameter the model does not accept.', 'JSON 无效、缺少 model，或参数不被模型接受。')],
-          [l('401', '401'), l('API_KEY_REQUIRED, INVALID_API_KEY', 'API_KEY_REQUIRED、INVALID_API_KEY'), l('No key, or the key does not exist. Check the Bearer header.', '缺少密钥或密钥不存在。请检查 Bearer 请求头。')],
-          [l('401', '401'), l('API_KEY_DISABLED, USER_INACTIVE', 'API_KEY_DISABLED、USER_INACTIVE'), l('The key or the account is turned off.', '密钥或账户已停用。')],
-          [l('403', '403'), l('INSUFFICIENT_BALANCE, billing_error', 'INSUFFICIENT_BALANCE、billing_error'), l('The balance is zero or below. Top up.', '余额为零或负数。请充值。')],
-          [l('403', '403'), l('API_KEY_EXPIRED', 'API_KEY_EXPIRED'), l('The key passed its expiry date. Extend it or create a new key.', '密钥已过期。请延长有效期或创建新密钥。')],
-          [l('403', '403'), l('ACCESS_DENIED', 'ACCESS_DENIED'), l('Your IP is outside the key’s allowlist or on its blocklist.', '你的 IP 不在密钥白名单中或在黑名单中。')],
-          [l('403', '403'), l('GROUP_DISABLED, GROUP_NOT_ALLOWED', 'GROUP_DISABLED、GROUP_NOT_ALLOWED'), l('The key’s route is off or no longer available to you. Move the key to a plan or another route.', '密钥所在线路已停用或不再对你开放。请将密钥改为方案或其他线路。')],
-          [l('404', '404'), l('MODEL_NOT_IN_PLAN', 'MODEL_NOT_IN_PLAN'), l('No route of the key’s plan offers the model on this endpoint. Run GET /v1/models with the same key.', '密钥所用方案中没有线路在此接口提供该模型。请用同一密钥调用 GET /v1/models。')],
-          [l('404', '404'), l('model_not_found', 'model_not_found'), l('The model is not on the key’s pinned route. Run GET /v1/models with the same key.', '模型不在密钥固定的线路中。请用同一密钥调用 GET /v1/models。')],
-          [l('404', '404'), l('—', '—'), l('The endpoint is not available for the key’s route, for example images with a key pinned to the Qwen route.', '该接口不适用于密钥所在线路，例如使用固定在 Qwen 线路上的密钥调用图片接口。')],
-          [l('413', '413'), l('—', '—'), l('The request body is larger than the limit.', '请求体超过大小限制。')],
-          [l('429', '429'), l('API_KEY_QUOTA_EXHAUSTED, insufficient_quota', 'API_KEY_QUOTA_EXHAUSTED、insufficient_quota'), l('The key used its whole quota. Raise or reset the quota.', '密钥额度已用完。请提高或重置额度。')],
-          [l('429', '429'), l('rate_limit_exceeded', 'rate_limit_exceeded'), l('A 5-hour, daily, 7-day or 30-day spending window is used up, or the per-minute request limit was hit. Wait for Retry-After or the window to end. On /v1/chat/completions, error.code says which: key_window_full (the key’s window), quota_exhausted (your platform quota) or rate_limited (the per-minute limit).', '5 小时、每日、7 天或 30 天周期限额已用完，或触发每分钟请求数限制。请按 Retry-After 等待或等到周期结束。在 /v1/chat/completions 上，error.code 会说明原因：key_window_full（密钥的周期限额）、quota_exhausted（平台额度）或 rate_limited（每分钟请求数限制）。')],
-          [l('429', '429'), l('rate_limited', 'rate_limited'), l('Too many requests at once, or the upstream is rate limited. Lower your parallelism and retry after a short wait.', '同时请求过多，或上游限流。请降低并发，稍等后重试。')],
-          [l('429', '429'), l('INVALID_AUTH_RATE_LIMITED', 'INVALID_AUTH_RATE_LIMITED'), l('Too many requests with invalid keys from your address. Fix the key and wait for Retry-After.', '来自你的地址的无效密钥请求过多。请修正密钥并按 Retry-After 等待。')],
-          [l('502, 503', '502、503'), l('upstream_error, api_error', 'upstream_error、api_error'), l('The upstream service failed or is busy. Retry with backoff.', '上游服务出错或繁忙。请退避后重试。')],
-        ] },
-      ] },
-      { id: 'limits', title: l('Limits', '限制'), blocks: [
-        { type: 'table', headings: [l('Limit', '限制'), l('Value', '值')], rows: [
-          [l('Concurrent requests', '并发请求'), l('5 per account by default, shared by all keys. Extra requests wait up to 30 seconds for a free slot, then return 429.', '默认每个账户 5 个，所有密钥共享。超出的请求最多等待 30 秒，之后返回 429。')],
-          [l('Request body', '请求体大小'), l('256 MB for most endpoints; 20 MB per uploaded image file.', '大多数接口为 256 MB；每个上传图片文件 20 MB。')],
-          [l('Responses WebSocket', 'Responses WebSocket'), l('64 connections per key.', '每个密钥 64 个连接。')],
-          [l('Idle stream', '流式空闲'), l('A stream with no data for 180 seconds is closed.', '流式传输 180 秒无数据时会被关闭。')],
-          [l('Spending', '消费'), l('The quota and spending windows you set on each key.', '各密钥上设置的额度与周期限额。')],
-        ] },
-      ] },
-      { id: 'retries', title: l('Retrying safely', '安全重试'), blocks: [
-        { type: 'list', items: [
-          l('Retry 429 and 5xx responses with exponential backoff, and honor Retry-After when it is present.', '对 429 和 5xx 响应使用指数退避重试，如有 Retry-After 请遵循。'),
-          l('Do not retry other 4xx responses unchanged; fix the request first.', '其他 4xx 响应请先修正请求，不要原样重试。'),
-          l('Before repeating a request that may have completed, check the Usage page so you are not charged twice.', '重复可能已完成的请求前，请先查看「使用记录」，避免重复计费。'),
-        ] },
-      ] },
+      {
+        id: "format",
+        title: l("What an error looks like", "错误长什么样"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "An error comes as JSON with a code and a message. Errors about the key or the account have them at the top; errors from a model have them inside error, in the format you called. Let your program go by the HTTP status and the code, not by the words of the message.",
+              "错误以 JSON 返回，带有 code 和 message。密钥和账户方面的错误，这两项在最外层；模型方面的错误，它们在 error 里，格式和你调用的接口一致。程序请按 HTTP 状态码和 code 处理，不要依赖 message 的文字。",
+            ),
+          },
+        ],
+      },
+      {
+        id: "codes",
+        title: l("Common errors", "常见错误"),
+        blocks: [
+          {
+            type: "table",
+            headings: [l("Status", "状态"), l("Code", "代码"), l("What it means and what to do", "含义与处理")],
+            rows: [
+              [same("400"), same("api_key_in_query_deprecated"), l("The key stood in the address. Send it in the Authorization header.", "密钥写在了网址里。请改用 Authorization 请求头。")],
+              [same("400"), same("MODEL_REQUIRED"), l("The request names no model.", "请求里没有写模型。")],
+              [same("401"), l("API_KEY_REQUIRED, INVALID_API_KEY", "API_KEY_REQUIRED、INVALID_API_KEY"), l("There is no key, or no such key. Copy it again.", "没有带密钥，或密钥不存在。请重新复制。")],
+              [same("401"), l("API_KEY_DISABLED, USER_INACTIVE", "API_KEY_DISABLED、USER_INACTIVE"), l("The key or the account is turned off.", "密钥或账户已停用。")],
+              [same("403"), same("INSUFFICIENT_BALANCE"), l("The balance is used up. Top up.", "余额用完了。请充值。")],
+              [same("403"), same("API_KEY_EXPIRED"), l("The key has reached its end date. Give it a later one, or make a new key.", "密钥已过有效期。请延长，或新建一把。")],
+              [same("403"), same("ACCESS_DENIED"), l("The key’s IP restriction doesn’t let your address in.", "密钥的 IP 限制不允许你的地址。")],
+              [same("403"), same("KEY_PLAN_ENDPOINT_UNSUPPORTED"), l("Keys can’t use this address of the API.", "密钥不能使用这个接口地址。")],
+              [same("404"), same("MODEL_NOT_IN_PLAN"), l("No such model here, or not at this address. Ask GET /v1/models with the same key.", "没有这个模型，或它不在这个接口地址上。请用同一把密钥调用 GET /v1/models。")],
+              [same("413"), same("—"), l("The request is too large.", "请求太大。")],
+              [same("429"), same("API_KEY_QUOTA_EXHAUSTED"), l("The key has used its quota. Raise or reset it.", "密钥的额度用完了。请提高或重置额度。")],
+              [
+                same("429"),
+                l("key_window_full, rate_limited", "key_window_full、rate_limited"),
+                l("A spending cap of the key is used up, or there were too many requests at once. Wait as long as Retry-After says, or until the period ends.", "密钥在这段时间的消费上限用完了，或同时发来的请求太多。请按 Retry-After 等待，或等到这段时间结束。"),
+              ],
+              [same("429"), same("INVALID_AUTH_RATE_LIMITED"), l("Your address has sent too many wrong keys. Correct the key and wait.", "你的地址发来了太多无效的密钥。请改正后稍等再试。")],
+              [same("502, 503"), same("—"), l("The model’s service failed or is busy. Try again after a moment.", "模型的服务出错或繁忙。请稍等再试。")],
+            ],
+          },
+        ],
+      },
+      {
+        id: "limits",
+        title: l("How many requests at once", "同时能发多少请求"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "An account can run a certain number of requests at the same time, over all its keys. Profile shows it as Concurrency limit. A request beyond that waits up to 30 seconds for a free place, then it is refused with 429.",
+              "一个账户的所有密钥加起来，同时能运行的请求有上限，在“资料”里显示为“并发限制”。超出的请求最多等 30 秒，等不到空位就返回 429。",
+            ),
+          },
+        ],
+      },
+      {
+        id: "retries",
+        title: l("Trying again", "重试"),
+        blocks: [
+          {
+            type: "list",
+            items: [
+              l("Repeat a 5xx, or a 429 that says when to come back (Retry-After), after a pause. Make the pause longer each time.", "遇到 5xx，或带有 Retry-After 的 429，停一会儿再试，每次多等一些。"),
+              l("Don’t repeat any other refusal as it is. Correct its cause first.", "其他拒绝不要原样重试，先解决原因。"),
+              l("Before you repeat a request that may have gone through, look under Access keys › Requests, so that you don’t pay twice.", "请求可能已经成功时，重试之前先看看“访问密钥 › 请求记录”，免得付两次钱。"),
+            ],
+          },
+        ],
+      },
     ],
   },
   {
-    slug: 'troubleshooting', group: 'help', title: l('Troubleshooting', '常见问题'),
-    description: l('Fixes for the problems people run into most often.', '最常见问题的解决方法。'),
+    slug: "troubleshooting",
+    group: "help",
+    title: l("Common problems", "常见问题"),
+    description: l("The problems people run into most often.", "大家最常遇到的问题。"),
     sections: [
-      { id: 'model', title: l('“Model is not available for this group”', '“Model is not available for this group”'), blocks: [
-        { type: 'text', text: l('The key is pinned to a route that does not offer that model. Run GET /v1/models with the same key and use an id from the list, or move the key to the Best price plan, which reaches every public route.', '密钥固定的线路不提供该模型。请用同一密钥调用 GET /v1/models 并使用列表中的 id，或将密钥改为「最优价格」方案，它可调用所有公开线路。') },
-      ] },
-      { id: 'balance', title: l('Requests fail with insufficient balance', '提示余额不足'), blocks: [
-        { type: 'text', text: l('Requests stop when the balance reaches zero, even if the key still has quota. Top up; a long request just before may have taken the balance slightly below zero.', '余额归零后请求会停止，即使密钥仍有额度。请充值；此前较长的请求可能已使余额略低于零。') },
-        { type: 'links', items: [{ label: l('Top up', '充值'), href: '/purchase' }] },
-      ] },
-      { id: 'codex-login', title: l('Codex keeps asking you to sign in', 'Codex 仍然要求登录'), blocks: [
-        { type: 'text', text: l('Confirm model_provider is tokensbeat, requires_openai_auth is false, and TOKENSBEAT_API_KEY exists in the process that starts Codex. Check for another configuration overriding your provider, then restart the client.', '确认 model_provider 为 tokensbeat，requires_openai_auth 为 false，且启动 Codex 的进程能读取 TOKENSBEAT_API_KEY。检查是否有其他配置覆盖服务商设置，然后重启客户端。') },
-      ] },
-      { id: 'claude-code', title: l('Claude Code returns 403 or 404', 'Claude Code 返回 403 或 404'), blocks: [
-        { type: 'text', text: l('A 403 about /v1/messages dispatch means the key is pinned to the OpenAI · Discount route; use a Best price key or a key pinned to the Claude · Discount or Qwen route. A 404 (model_not_found or MODEL_NOT_IN_PLAN) means Claude Code asked for a model the key cannot call: with a Claude key, set ANTHROPIC_MODEL to a Claude model ID that GET /v1/models lists; with a Qwen route key, set ANTHROPIC_MODEL and every ANTHROPIC_DEFAULT_*_MODEL variable to qwen3.8.', '与 /v1/messages dispatch 相关的 403 表示密钥固定在 OpenAI · Discount 线路上，请改用「最优价格」密钥，或固定在 Claude · Discount 或 Qwen 线路上的密钥。404（model_not_found 或 MODEL_NOT_IN_PLAN）表示 Claude Code 请求了密钥无法调用的模型：使用 Claude 密钥时，请将 ANTHROPIC_MODEL 设为 GET /v1/models 列出的 Claude 模型 ID；使用 Qwen 线路密钥时，请将 ANTHROPIC_MODEL 和所有 ANTHROPIC_DEFAULT_*_MODEL 变量设为 qwen3.8。') },
-        { type: 'links', items: [{ label: l('Claude Code setup', 'Claude Code 配置'), href: '/docs/claude-code' }] },
-      ] },
-      { id: 'url', title: l('The app reports 404 for every request', '应用的每个请求都返回 404'), blocks: [
-        { type: 'text', text: l('The URL probably contains /v1 twice, or none at all. API clients need https://api.tokensbeat.com/v1; apps that append /v1 themselves need https://api.tokensbeat.com; Claude Code needs https://api.tokensbeat.com.', '地址中可能出现了两次 /v1，或缺少 /v1。API 客户端应使用 https://api.tokensbeat.com/v1；会自动添加 /v1 的应用应使用 https://api.tokensbeat.com；Claude Code 应使用 https://api.tokensbeat.com。') },
-      ] },
-      { id: 'order-permission', title: l('A payment page says you have no permission', '支付页面提示无权限'), blocks: [
-        { type: 'text', text: l('The order belongs to a different account than the one now signed in, usually because you signed in to another account in the same browser. Sign back in to the account that created the order, or let the order expire and create a new one.', '该订单属于另一个账户，而不是当前登录的账户，通常是因为在同一浏览器中登录了其他账户。请重新登录创建订单的账户，或等订单过期后重新下单。') },
-      ] },
-      { id: 'support', title: l('Share useful diagnostics', '提供有效的排查信息'), blocks: [
-        { type: 'text', text: l('When you ask for help, include the request time, key name, model, endpoint, HTTP status, error code and message, and the x-request-id response header if your client shows it. Remove sensitive prompt content, and never include your full API key.', '寻求帮助时，请提供请求时间、密钥名称、模型、接口、HTTP 状态、错误代码与信息，以及客户端可见的 x-request-id 响应头。请移除敏感提示词内容，不要附带完整 API 密钥。') },
-        keyLinks,
-      ] },
+      {
+        id: "model",
+        title: l("404 MODEL_NOT_IN_PLAN", "404 MODEL_NOT_IN_PLAN"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "The model isn’t offered, its name is spelled differently, or it answers at another address: pictures, film and speech have addresses of their own. Ask GET /v1/models with the same key and copy the name from there.",
+              "这个模型没有提供，或者名字写得不一样，或者它用的是别的接口地址：图片、视频和语音各有自己的地址。用同一把密钥调用 GET /v1/models，从结果里复制名字。",
+            ),
+          },
+          { type: "links", items: [{ label: l("All models", "全部模型"), href: "/docs/models" }] },
+        ],
+      },
+      {
+        id: "balance",
+        title: l("403 INSUFFICIENT_BALANCE", "403 INSUFFICIENT_BALANCE"),
+        blocks: [
+          { type: "text", text: l("Your balance is used up, even if the key still has quota. Top up and try again.", "余额用完了，即使密钥还有额度也不行。充值后再试。") },
+          { type: "links", items: [{ label: l("Top up", "充值"), href: "/purchase" }] },
+        ],
+      },
+      {
+        id: "codex-login",
+        title: l("Codex keeps asking you to sign in", "Codex 一直要求登录"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "In config.toml, model_provider must be tokensbeat and requires_openai_auth must be false. TOKENSBEAT_API_KEY must be set in the terminal that starts Codex. Then start Codex again.",
+              "在 config.toml 里，model_provider 要写 tokensbeat，requires_openai_auth 要写 false；启动 Codex 的终端里要设置好 TOKENSBEAT_API_KEY。然后重新启动 Codex。",
+            ),
+          },
+          { type: "links", items: [{ label: same("Codex"), href: "/docs/codex" }] },
+        ],
+      },
+      {
+        id: "url",
+        title: l("An app answers 404 to every request", "应用的每个请求都返回 404"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "The address probably has /v1 twice, or not at all. Most programs need https://api.tokensbeat.com/v1. Claude Code and apps that add /v1 themselves need https://api.tokensbeat.com.",
+              "地址里可能有两个 /v1，或者一个都没有。大多数程序用 https://api.tokensbeat.com/v1；Claude Code 和会自己加 /v1 的应用，用 https://api.tokensbeat.com。",
+            ),
+          },
+        ],
+      },
+      {
+        id: "order-permission",
+        title: l("A payment page says you have no permission", "支付页面提示没有权限"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "The order belongs to another account than the one signed in now. Sign in to that account again, or let the order end and make a new one.",
+              "这个订单属于另一个账户，不是现在登录的这个。请重新登录原来的账户，或等订单失效后重新下单。",
+            ),
+          },
+        ],
+      },
+      {
+        id: "support",
+        title: l("Ask a person", "找人帮忙"),
+        blocks: [
+          {
+            type: "text",
+            text: l(
+              "Open a ticket under Support in the console. Write when it happened, the name of the key, the model, the address you called, the status and the code. Never send the key itself.",
+              "在控制台的“工单支持”里提交工单。请写明发生的时间、密钥的名字、模型、调用的地址、状态码和错误代码。不要发送密钥本身。",
+            ),
+          },
+          { type: "links", items: [{ label: l("Open a ticket", "提交工单"), href: "/support/new" }] },
+        ],
+      },
     ],
   },
-]
+];

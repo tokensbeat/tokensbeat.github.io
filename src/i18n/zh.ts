@@ -1,6 +1,6 @@
 /**
  * The Chinese of the pages React renders, keyed by the English (src/i18n/index.tsx): the product pages' words
- * (./zh-site.ts), the code examples' notes, the maps' and the kit's. i18n.test.ts renders every Chinese page and fails
+ * (./zh-site.ts), the maps' and the kit's. i18n.test.ts renders every Chinese page and fails
  * on any English left without Chinese. The home page and every page's head and foot have theirs beside the English
  * (src/home/words.json).
  */
@@ -23,15 +23,6 @@ export const ZH: Readonly<Record<string, string>> = {
   "kit:: and ": " 和 ",
   // the head and the foot
   "Language": "语言",
-  // Aha's apps on the Aha page (src/page/pages/Aha.tsx)
-  "Open in Aha": "在 Aha 中打开",
-  // the AI models page's code examples (Vue storefront.ts snippets)
-  "Code examples": "代码示例",
-  "Merge this into your Codex config. A Best price key works, or a key pinned to an OpenAI route.":
-    "将以上内容合并到 Codex 配置中。「最优价格」Key 或固定在 OpenAI 线路上的 Key 都可以用。",
-  "Set TOKENSBEAT_API_KEY in your shell first.": "请先在终端中设置 TOKENSBEAT_API_KEY。",
-  "Install the SDK with python -m pip install openai.": "先运行 python -m pip install openai 安装 SDK。",
-  "Install the SDK with npm install openai.": "先运行 npm install openai 安装 SDK。",
   // the price maps on the pricing page (src/page/PriceMap.tsx, src/lib/priceMap.ts) and the AI models page's link to them
   "The price map": "价格地图",
   "AI API pricing is a mess. Here's the map.": "AI API 的价格一团乱，这是地图。",

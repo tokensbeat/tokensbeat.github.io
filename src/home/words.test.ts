@@ -66,6 +66,6 @@ describe("the Chinese face of the big lines", () => {
     const headings = pages.flatMap((html) => [...html.matchAll(/<h[123]\b[^>]*>(.*?)<\/h[123]>/gs)].map((m) => m[1].replace(/<[^>]+>/g, "")));
     expect(headings.length).toBeGreaterThan(20);
     const missing = [...new Set(headings.join(""))].filter((c) => c > "⺀" && !signs.has(c));
-    expect(missing, "cut the font again with these signs").toEqual([]);
+    expect(missing, "cut the font again with these signs: scripts/art/fonts.py").toEqual([]);
   });
 });

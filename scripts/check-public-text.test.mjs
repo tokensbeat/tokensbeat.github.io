@@ -41,9 +41,9 @@ describe("the reseller-name check", () => {
 
   it("reads every text file of the repository, tests, scripts, workflows and README included", () => {
     const files = publicFiles(ROOT, null).map((f) => path.relative(ROOT, f).split(path.sep).join("/"));
-    for (const f of ["index.html", "README.md", "package.json", ".github/workflows/pages.yml", "legal/privacy.en.md", "src/home/words.json", "src/home/words.test.ts", "scripts/check-public-text.test.mjs", "public/favicon.svg"]) expect(files).toContain(f);
+    for (const f of ["index.html", "README.md", "package.json", ".github/workflows/pages.yml", "legal/privacy.en.md", "src/home/words.json", "src/home/words.test.ts", "scripts/check-public-text.test.mjs", "scripts/art/milkyway.py", "deploy/singapore/nginx.conf", "public/favicon.svg"]) expect(files).toContain(f);
     expect(files.some((f) => /^(node_modules|dist|\.git)\//.test(f))).toBe(false);
-    expect(files.some((f) => f.endsWith(".png") || f.endsWith(".webp"))).toBe(false);
+    expect(files.some((f) => readFileSync(path.join(ROOT, f)).includes(0)), "a binary file").toBe(false);
   });
 
   it("finds no name in the repository", () => {

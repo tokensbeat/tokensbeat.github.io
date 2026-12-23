@@ -25,7 +25,8 @@ export const NAME_HASHES = new Set([
   "ef2abb1099fea93a046223cf5f0e1b9a8fce57e9ebc8e87890221804f0e6888c",
 ]);
 
-const TEXT = /\.(?:ts|tsx|js|mjs|cjs|json|css|html|svg|md|txt|xml|yml|yaml|webmanifest)$|(?:^|\/)(?:LICENSE|\.gitignore)$/i;
+/** Pictures and fonts: everything else is text. */
+const BINARY = /\.(?:webp|jpg|png|woff2)$/i;
 /** Never read: installed packages, build outputs, git's own files. */
 const SKIP = new Set(["node_modules", "dist", "dist-ssr", "coverage", ".git"]);
 const sha = (/** @type {string} */ s) => createHash("sha256").update(s, "utf8").digest("hex");
@@ -71,7 +72,7 @@ function walk(dir) {
  * @param {string | null} dist
  */
 export function publicFiles(root, dist) {
-  return walk(dist ?? root).filter((f) => TEXT.test(f.split(path.sep).join("/")));
+  return walk(dist ?? root).filter((f) => !BINARY.test(f));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

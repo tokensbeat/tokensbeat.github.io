@@ -128,7 +128,7 @@ const modeOf = (m: PlazaModel): BillingMode => {
 };
 
 /** Speech and embedding models, by name: the list has no kind for them. */
-const NOT_CHAT = /(?:^|-)(?:realtime|tts|transcribe|asr|embedding)(?:-|$)/;
+export const NOT_CHAT = /(?:^|-)(?:realtime|tts|transcribe|asr|embedding)(?:-|$)/;
 
 /** The rate a model is charged at in this group; null when the list does not say (the head of this file). */
 function rateOf(mode: BillingMode, g: PlazaGroup, m: PlazaModel): number | null {

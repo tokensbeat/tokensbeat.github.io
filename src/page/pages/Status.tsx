@@ -5,7 +5,7 @@
  *             build); an error answer is a problem, no answer (or a "backend unreachable" from a host that passes
  *             it on) is Unknown: it may be the visitor's connection or the link, not the gateway
  *   aha       the snapshot the build probed (/status.json): Aha lets no other site read its health check
- *   runtime, support   no public check yet
+ *   support   no public check
  * The prerender makes no request: every check says Checking until the page runs.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -20,14 +20,14 @@ import { apiUrl, fetchWithTimeout, SNAPSHOT_MAX_AGE_MS, type StatusSnapshot } fr
 import { CtaArt } from "../CtaArt";
 import { BeatLine, CtaBand, Lines, LinkButton, More, PageHero, Section, SectionHead } from "../parts";
 
-type ComponentId = "website" | "api" | "aha" | "runtime" | "support";
+type ComponentId = "website" | "api" | "aha" | "support";
 type RowState = "operational" | "problem" | "checking" | "unknown" | "unchecked";
 interface LiveResult {
   ok: boolean;
   at: Date;
   answered: boolean;
 }
-const COMPONENTS: readonly ComponentId[] = ["website", "api", "aha", "runtime", "support"];
+const COMPONENTS: readonly ComponentId[] = ["website", "api", "aha", "support"];
 /** The API gateway's health, on the API origin (src/page/live.ts). */
 export const API_HEALTH_PATH = "/health";
 export const STATUS_SNAPSHOT_PATH = "/status.json";
@@ -120,10 +120,8 @@ export function Status() {
         if (probe.ok === null) return { state: "unknown", source: t(P.source.snapshotUnreachable, { time }) };
         return { state: probe.ok ? "operational" : "problem", source: t(P.source.snapshot, { time }) };
       }
-      case "runtime":
-        return { state: "unchecked", source: t(P.source.none.runtime) };
       case "support":
-        return { state: "unchecked", source: t(P.source.none.support) };
+        return { state: "unchecked", source: t(P.source.none) };
     }
   }
 
@@ -185,7 +183,7 @@ export function Status() {
 
       <Section id="status-how" band>
         <SectionHead id="status-how" eyebrow={t(P.how.eyebrow)} title={t(P.how.title)} />
-        <Lines icon={Info} items={(["api", "aha", "runtime", "models"] as const).map((id) => t(P.how[id]))} />
+        <Lines icon={Info} items={(["api", "aha", "models"] as const).map((id) => t(P.how[id]))} />
       </Section>
 
       <CtaBand id="status-cta" title={t(P.cta.title)} lead={t(P.cta.lead)} aside={<CtaArt art="status" />}>

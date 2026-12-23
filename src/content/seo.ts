@@ -18,56 +18,62 @@ export const SEO: Readonly<Record<PageId, { en: SeoText; zh: SeoText }>> = {
   },
   models: {
     en: {
-      title: "One API key for the leading AI models | TokensBeat",
-      description:
-        "Anthropic, OpenAI, Google and open-weight models behind one endpoint, with key plans and a public price for every model. Pay per request from one balance.",
+      title: "One API key for every model | TokensBeat",
+      description: "One key and one address for the text, picture and film models on the public price list, in the formats of OpenAI and of Anthropic, with a first request to copy.",
     },
     zh: {
-      title: "一个 API Key 调用主流 AI 模型 | TokensBeat",
-      description: "Anthropic、OpenAI、Google 和开放权重模型，统一一个接口地址，带 Key 方案，每个模型的价格公开可查。按请求从一份余额中扣费。",
+      title: "一把密钥，调用所有模型 | TokensBeat",
+      description: "一把密钥、一个地址，就能调用公开价格表上的文字、图片和视频模型，支持 OpenAI 和 Anthropic 两种接口格式，还有可以直接复制的第一个请求。",
     },
   },
   aha: {
     en: {
-      title: "Aha: the agent app built on TokensBeat",
-      description: "Chat with tools, research with sources, images, apps and a store at aha.tokensbeat.com, paid from your TokensBeat balance.",
+      title: "Aha: an assistant that does the work, too | TokensBeat",
+      description: "Ask Aha something, hand it a file, let it search the web, write a document or make a picture, and give bots what comes back every day. In the browser and on Android phones.",
     },
-    zh: { title: "Aha：跑在 TokensBeat 上的 Agent 应用", description: "能用工具的对话、有出处的研究、图片、应用和商店，地址 aha.tokensbeat.com，用你的 TokensBeat 余额付费。" },
+    zh: {
+      title: "Aha：会回答，也能把事做完 | TokensBeat",
+      description: "向 Aha 提问，把文件交给它，让它上网查、写文档、画图，每天重复的事交给机器人。打开浏览器就能用，安卓手机上也有应用。",
+    },
   },
   pricing: {
     en: {
-      title: "Pricing: pay as you go from one balance | TokensBeat",
-      description:
-        "Top up by card or Link from $5, or USDT or USDC from $15, and pay per use for AI models, images and private sessions. Fees shown at checkout.",
+      title: "Prices: pay as you go from one balance | TokensBeat",
+      description: "What every model costs, on a map. You top up from $5 by card or Link, or from $15 in USDT or USDC, and every use takes its price from your balance.",
     },
     zh: {
       title: "价格：一份余额，按量计费 | TokensBeat",
-      description: "银行卡或 Link 5 美元起充，USDT 或 USDC 15 美元起；AI 模型、图片和私有会话按用量计费。手续费在结账时显示。",
+      description: "每个模型的价格都画在一张地图上。银行卡或 Link 5 美元起充，USDT 或 USDC 15 美元起充，每次使用从余额里扣费。",
     },
   },
   help: {
     en: {
-      title: "Support: guides and people | TokensBeat",
-      description: "17 guides for keys, billing, the APIs, Codex and Claude Code, and support tickets answered by the people who run TokensBeat.",
+      title: "Help: guides and people | TokensBeat",
+      description: "17 guides for keys, payments, the API, Codex, Claude Code and Aha, and tickets that a person answers.",
     },
-    zh: { title: "支持：指南与真人 | TokensBeat", description: "17 篇指南，涵盖 Key、计费、各类 API、Codex 和 Claude Code；支持工单由运营 TokensBeat 的人回复。" },
+    zh: {
+      title: "帮助：指南与真人 | TokensBeat",
+      description: "17 篇指南，讲密钥、支付、API、Codex、Claude Code 和 Aha；提交工单，由真人回复。",
+    },
   },
   status: {
     en: {
       title: "Status: website, API and Aha | TokensBeat",
-      description: "Whether the TokensBeat website, API gateway and Aha are up right now, from their public health checks. No model names or prices.",
+      description: "Whether the TokensBeat website, the API and Aha are up right now.",
     },
-    zh: { title: "状态：网站、API 与 Aha | TokensBeat", description: "根据公开的健康检查，查看 TokensBeat 网站、API 网关和 Aha 是否正常。不显示模型名称和价格。" },
+    zh: {
+      title: "状态：网站、API 与 Aha | TokensBeat",
+      description: "TokensBeat 的网站、API 和 Aha 现在是否正常。",
+    },
   },
   start: {
     en: {
       title: "Get started: the console or Aha | TokensBeat",
-      description:
-        "Open the TokensBeat console for API keys, top-ups, usage, the Service Plaza and invoices, or launch Aha, the AI agent app. One account works for both.",
+      description: "Open the TokensBeat console for keys, models and top-ups, or Aha, the assistant. One account works for both.",
     },
     zh: {
       title: "开始使用：控制台或 Aha | TokensBeat",
-      description: "打开 TokensBeat 控制台，管理 API Key、充值、用量、服务广场和发票；或者启动 AI Agent 应用 Aha。两边用同一个账户。",
+      description: "打开 TokensBeat 控制台，管理密钥、模型和充值；或者打开助手 Aha。两边用同一个账户。",
     },
   },
 };

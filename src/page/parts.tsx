@@ -1,31 +1,17 @@
 /**
- * The parts the product pages are built from, after v4's site components (the earlier Vue site): the status chip, the
- * beat line, a page's hero, a section and its head, feature cells, lines with icons, "Not there yet", the Support /
- * Serve rails and the closing band, in the site's type and colours (src/styles/frame.css, theme.css).
+ * The parts the product pages are built from, after v4's site components (the earlier Vue site): the beat line, a
+ * page's hero, a section and its head, feature cells, lines with icons and the closing band, in the site's type and
+ * colours (src/styles/frame.css, theme.css).
  *
  * A "night" slab is the night's paper inside the page (data-theme="dark" on the element): it stays dark on light paper
  * and sits a step above the paper at night.
  */
 import type { ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, Check, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 import { Button, type ButtonSize, type ButtonVariant } from "@/components/s1lin/button";
 import { cn } from "@/components/s1lin/cn";
-import { C } from "@/content/copy";
-import type { SiteStatus } from "@/content/site";
-import { useT } from "@/i18n";
 
 /* ------------------------------------------------------------------ small */
-
-/** Live, Beta, Early access or Coming, in words, with a shape (dot, half dot, ring, dashed ring) in the status's hue. */
-export function StatusChip({ status, size = "md", className }: { status: SiteStatus; size?: "sm" | "md"; className?: string }) {
-  const t = useT();
-  return (
-    <span className={cn("h-chip", `h-chip--${status}`, size === "sm" && "h-chip--sm", className)} data-status={status}>
-      <span className="h-chip__dot" aria-hidden="true" />
-      {t(C.status[status])}
-    </span>
-  );
-}
 
 /** The beat: a flat line with one pulse. Decorative; it marks what we keep running. */
 export function BeatLine({ animated = true, className }: { animated?: boolean; className?: string }) {
@@ -78,11 +64,10 @@ export function LinkButton({
 
 /* ------------------------------------------------------------------ page structure */
 
-/** A page's opening: eyebrow (and status), the page's one h1, the lead, what to do, a note, and a picture beside. */
+/** A page's opening: eyebrow, the page's one h1, the lead, what to do, a note, and a picture beside. */
 export function PageHero({
   id,
   eyebrow,
-  status,
   title,
   lead,
   note,
@@ -91,7 +76,6 @@ export function PageHero({
 }: {
   id: string;
   eyebrow: string;
-  status?: SiteStatus;
   title: string;
   lead: string;
   note?: string;
@@ -104,7 +88,6 @@ export function PageHero({
         <div className="h-hero__copy">
           <p className="h-eyebrow">
             <span>{eyebrow}</span>
-            {status && <StatusChip status={status} />}
           </p>
           <h1 id={id} className="h-h1">
             {title}
@@ -131,14 +114,13 @@ export function Section({ id, band = false, className, children }: { id: string;
   );
 }
 
-/** A section's head: the eyebrow (and status) over the title, the lead beside it on a wide page. */
-export function SectionHead({ id, eyebrow, title, lead, status, stacked = false }: { id: string; eyebrow: string; title: string; lead?: string; status?: SiteStatus; stacked?: boolean }) {
+/** A section's head: the eyebrow over the title, the lead beside it on a wide page. */
+export function SectionHead({ id, eyebrow, title, lead, stacked = false }: { id: string; eyebrow: string; title: string; lead?: string; stacked?: boolean }) {
   return (
     <div className={cn("h-section-head", stacked && "is-stacked", !lead && "is-bare")}>
       <div>
         <p className="h-eyebrow">
           <span>{eyebrow}</span>
-          {status && <StatusChip status={status} />}
         </p>
         <h2 id={id} className="h-h2">
           {title}
@@ -153,36 +135,22 @@ export interface Cell {
   id: string;
   title: string;
   body: string;
-  status?: SiteStatus;
-  points?: string[];
   href?: string;
   linkLabel?: string;
-  /** Something drawn at the top of the cell (vendor marks). */
-  art?: ReactNode;
 }
 
-/** Feature cells: a grid of framed cells, each a title (and status), words, points and a link. */
-export function FeatureCells({ items, columns = 3 }: { items: Cell[]; columns?: 2 | 3 | 4 }) {
+/** Feature cells: a grid of framed cells, each a title, words and a link. */
+export function FeatureCells({ items, columns = 3 }: { items: Cell[]; columns?: 3 | 4 }) {
   return (
     <ul className="h-cells" data-cols={columns}>
       {items.map((item) => (
         <li key={item.id} className="h-cell" data-cell={item.id}>
-          {item.art}
-          <div className="h-cell__top">
-            <h3 className="h-h3">{item.title}</h3>
-            {item.status && <StatusChip status={item.status} size="sm" />}
-          </div>
+          <h3 className="h-h3">{item.title}</h3>
           <p className="h-body">{item.body}</p>
-          {item.points && item.points.length > 0 && (
-            <ul className="h-points">
-              {item.points.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-          )}
           {item.href && (
             <More href={item.href} className="h-cell__more">
               {item.linkLabel}
+              <span className="h-visually-hidden">: {item.title}</span>
             </More>
           )}
         </li>
@@ -192,9 +160,9 @@ export function FeatureCells({ items, columns = 3 }: { items: Cell[]; columns?: 
 }
 
 /** Lines, each with an icon: what a part does, how it is guarded, what to know. */
-export function Lines({ items, icon: Icon = Check, one = false }: { items: string[]; icon?: LucideIcon; one?: boolean }) {
+export function Lines({ items, icon: Icon }: { items: string[]; icon: LucideIcon }) {
   return (
-    <ul className={cn("h-lines", one && "h-lines--one")}>
+    <ul className="h-lines">
       {items.map((line) => (
         <li key={line}>
           <Icon className="h-lines__icon" aria-hidden="true" focusable="false" />
@@ -202,56 +170,6 @@ export function Lines({ items, icon: Icon = Check, one = false }: { items: strin
         </li>
       ))}
     </ul>
-  );
-}
-
-/** What is not there yet, said plainly, in a dashed frame. */
-export function NotYet({ id, items, title }: { id: string; items: string[]; title?: string }) {
-  const t = useT();
-  return (
-    <aside className="h-notyet" aria-labelledby={id}>
-      <h3 id={id} className="h-notyet__title">
-        <StatusChip status="coming" size="sm" />
-        <span>{title ?? t(C.common.notYet)}</span>
-      </h3>
-      <ul>
-        {items.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-    </aside>
-  );
-}
-
-/** The two rails of a product page: how we support you while you build, how we serve it in production. */
-export function SupportServe({ id, support, serve }: { id: string; support: string[]; serve: string[] }) {
-  const t = useT();
-  return (
-    <section className="h-section h-rails-section" aria-labelledby={`${id}-support`}>
-      <div className="h-wrap">
-        <div className="h-rails">
-          <div className="h-rail">
-            <p className="h-rail__tag">
-              <span>01</span>
-              {t(C.common.support)}
-            </p>
-            <h2 id={`${id}-support`} className="h-rail__title">
-              {t(C.common.supportTitle)}
-            </h2>
-            <Lines items={support} one />
-          </div>
-          <div className="h-rail h-rail--serve h-night" data-theme="dark">
-            <p className="h-rail__tag">
-              <span>02</span>
-              {t(C.common.serve)}
-            </p>
-            <h2 className="h-rail__title">{t(C.common.serveTitle)}</h2>
-            <Lines items={serve} one />
-            <BeatLine className="h-rail__beat" />
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }
 
