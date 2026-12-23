@@ -81,7 +81,7 @@
   "th-video": { "en": "Film, per second", "zh": "视频，每秒" },
   "prices-film": { "en": "Film prices are rounded up to a tenth of a cent. The exact ones are on the {link}.", "zh": "视频价格向上取整到 0.1 美分，精确价格见{link}。" },
   "prices-film-link": { "en": "price page", "zh": "价格页" },
-  "balance-h": { "en": "One balance, and no bill at the end of the month", "zh": "一份余额，月底没有账单" },
+  "balance-h": { "en": "One balance, and no subscription needed", "zh": "一份余额，无需订阅" },
   "balance-1": { "en": "You top up, and every use takes its price from the balance, whether it came from Aha, Aha Work or your own key. When the balance is used up, new requests are refused until you top up again.", "zh": "先充值，再使用。不管是 Aha、Aha Work，还是你自己的密钥，每用一次，就从余额里扣一次。余额用完后，新的请求会被拒绝，充了值再继续。" },
   "balance-2": { "en": "A top-up starts at $5 by card and at $15 in USDT or USDC. If there is a fee, you see it before you pay.", "zh": "银行卡 5 美元起充，USDT 和 USDC 15 美元起充。如果有手续费，付款前会先告诉你。" },
   "day-start": { "en": "The day starts with", "zh": "一天开始时有" },
