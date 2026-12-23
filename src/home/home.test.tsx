@@ -11,7 +11,7 @@ import { PAGE_IDS } from "@/content/site";
 import { LANGS, tagOf } from "@/i18n";
 import { CHAPTERS, Foot, Head } from "@/page/chrome";
 import SAVED from "./facts.json";
-import { homeFacts } from "./facts";
+import { homeFacts, makerName } from "./facts";
 import { Home } from "./Home";
 import { Letter } from "./Letter";
 import { request } from "./request";
@@ -60,8 +60,9 @@ describe.each(LANGS)("the home page in %s", (lang) => {
 
   it("names every supported model under its maker, and leaves no place unfilled", () => {
     expect(document.body.textContent).not.toMatch(/\{\w+\}|undefined|NaN|null/);
-    const named = [...document.querySelectorAll(".makers > li")].map((li) => [...li.querySelectorAll("li")].map((m) => m.firstChild!.textContent));
-    expect(named).toEqual(F.makers.map((m) => m.models.map((x) => x.name)));
+    const named = [...document.querySelectorAll(".makers > li")].map((li) => [li.querySelector("h3")!.textContent, ...[...li.querySelectorAll("li")].map((m) => m.firstChild!.textContent)]);
+    expect(named).toEqual(F.makers.map((m) => [makerName(m.maker, lang), ...m.models.map((x) => x.name)]));
+    expect(named.map((m) => m[0])).toContain(lang === "zh" ? "字节跳动" : "ByteDance");
   });
 
   it("says no price of a model and no cost of a use: its only amounts are the smallest top-ups", () => {
