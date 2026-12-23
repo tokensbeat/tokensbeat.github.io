@@ -1,4 +1,4 @@
-Version: 2026-12-19
+Version: 2026-12-23
 
 This Privacy Policy explains what personal data {{site_name}} ({{site_host}}, {{api_host}} and {{agent_name}}, our agent at {{agent_host}} — the "Service") collects, why, who it is shared with, and how long it is kept. The controller is the operator of {{site_host}} ("we"). It forms part of our [Terms of Service](/legal/terms).
 
@@ -6,7 +6,7 @@ This Privacy Policy explains what personal data {{site_name}} ({{site_host}}, {{
 
 **Account data.** Sign-in is handled by Clerk. From it we receive and store your e-mail address, display name, avatar and a user identifier, plus the time of your sign-ins. We keep settings you choose (language, theme, notification preferences) and the API keys you create (stored so that we can recognise them; treat them as secrets).
 
-**Billing data.** Orders, the amount and currency, the payment method type, the processor's reference and status, promo or redeem codes used, affiliate ledger entries, your balance and subscriptions. Card numbers and wallet keys are handled by the payment processor and never reach us.
+**Billing data.** Orders, the amount and currency, the payment method type, the processor's reference and status, promo or redeem codes used, affiliate ledger entries, your balance and subscriptions. Card numbers and wallet keys are handled by the payment processor and never reach us. If you take the monthly subscription, we also keep when you agreed, to which version of the words and to which amount, the time zone of your browser (to count the months), and your bank's last answer when a payment failed; and, until the subscription ends, the brand and last four digits of your card and Stripe's reference to it.
 
 **Gift cards.** For each gift card we keep its amount, state and dates, the account that made it and the top-ups that paid for it, the account that redeemed it, and a history of what was done with it (for example made, code shown, sent, cancelled, redeemed, put on hold, reversed), with the balance after each change. The code is stored encrypted; only its last five characters are kept readable, to tell cards apart. If the maker gives a recipient's e-mail address and a note, we keep them with the card and use the address only to send that person the card: its code, amount, note and expiry date, and the maker's e-mail address with most characters hidden. The recipient does not need an account. When the maker shows a card's code in the console, the page holds it in memory only and hides it after two minutes; each showing is recorded. Failed attempts to redeem a code are counted per account and per IP address for ten minutes, to stop guessing. A redeem link carries the code after a "#", which the browser does not send to our servers; the console keeps it in that tab's session storage for up to 30 minutes, so that signing in does not lose it.
 
@@ -44,7 +44,7 @@ This Privacy Policy explains what personal data {{site_name}} ({{site_host}}, {{
 - To provide the Service you asked for: route requests, run {{agent_name}}, render videos, keep your chats and projects (performance of our contract with you).
 - To bill you and keep the accounting records the law requires.
 - To protect the Service, its users and the model providers against abuse, fraud and illegal content, and to comply with the providers' usage policies (our legitimate interest and legal obligations).
-- To send service messages: balance and quota warnings, order confirmations, security and moderation notices, and a gift card to the recipient its maker named. We do not send marketing e-mail. Notification e-mails contain an unsubscribe link for non-essential messages.
+- To send service messages: balance and quota warnings, order confirmations, reminders before a monthly payment and notices when it fails or the subscription ends, security and moderation notices, and a gift card to the recipient its maker named. We do not send marketing e-mail. Notification e-mails contain an unsubscribe link for non-essential messages.
 - To understand how the Service is used, with aggregated statistics that do not identify you.
 
 ## 3. Who receives data
@@ -66,7 +66,8 @@ We do not sell personal data and we do not share it with advertisers. Where a re
 | Account and settings | Until you delete your account; the e-mail address of a deleted account is kept for 30 days so that it cannot be used for a new account during that time, then erased with the rest of the profile |
 | Support tickets | While the account exists; closed tickets of a deleted account are deleted 30 days after the deletion |
 | Sign-in identifier of a deleted account | Kept without other personal data, so that the deleted account cannot be signed into again |
-| Orders, invoices, balance ledger | As long as accounting law requires after the transaction |
+| Orders, invoices, balance ledger, the record of a monthly subscription | As long as accounting law requires after the transaction |
+| The card of a monthly subscription (brand, last four digits, Stripe's reference) | Until the subscription ends |
 | Gift cards and their history, including the recipient's e-mail address and note | As long as accounting law requires after the card is redeemed, cancelled or expires |
 | Promotional-credit records (first-top-up credit) | IP address and browser: 90 days; other signals and refusal reasons: 12 months; the e-mail fingerprint: 36 months, also after the account is deleted; the credit and its reversals stay with the balance ledger |
 | Usage records | For the life of the account, for billing, disputes and abuse analysis; older records may be aggregated |
