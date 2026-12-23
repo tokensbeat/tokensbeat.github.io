@@ -135,6 +135,12 @@ describe("the prerendered pages", () => {
     for (const lang of LANGS) expect(existsSync(path.join(ROOT, "public", OG_IMAGE[lang])), OG_IMAGE[lang]).toBe(true);
   });
 
+  it("say that no subscription is needed, never that there is none", () => {
+    const said = PAGES.filter((p) => !p.file.includes("legal/")).map((p) => p.head + p.render());
+    for (const html of said) expect(html).not.toMatch(/\bno subscriptions?\b(?! needed)|没有订阅|不用订阅/i);
+    expect(said.filter((html) => /no subscription needed|无需订阅/i.test(html)).length).toBeGreaterThan(1);
+  });
+
   it("are published with the mark the daily letter's mails show, which no page names", () => {
     expect(existsSync(path.join(ROOT, "public/brand/tokensbeat-mark-96.png"))).toBe(true);
   });

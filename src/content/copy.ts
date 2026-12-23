@@ -185,7 +185,7 @@ export const C = {
   pricing: {
     eyebrow: "Prices",
     title: "Pay as you go, from one balance.",
-    lead: "Top up once. Aha, Aha Work and your keys all draw on the same balance.",
+    lead: "No subscription needed: top up once, and Aha, Aha Work and your keys all draw on the same balance.",
     pay: {
       eyebrow: "Paying",
       title: "How you top up.",
@@ -254,7 +254,7 @@ export const C = {
     },
     cta: {
       title: "Start with a key and a small top-up.",
-      lead: "Nothing is charged until you use it.",
+      lead: "Nothing is taken from your balance until you use it.",
     },
     paused: "Top-ups are paused on this site right now.",
   },
