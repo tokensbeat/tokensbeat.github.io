@@ -163,9 +163,28 @@ export function headTags(page: PageId, lang: Lang): string {
   return headFromMeta({ title, description, urls: { en: pageUrl(page, "en"), zh: pageUrl(page, "zh") }, jsonLd: structuredData(page, lang) }, lang);
 }
 
-/** robots.txt: every page allowed; the sitemap only in an indexable build (a preview has none, its pages say noindex). */
+/** Robots that collect pages to train AI models, as Cloudflare lists them. Baidu's is on that list too, but it searches: it may come. */
+const TRAINING_ROBOTS = [
+  "Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Diffbot", "Google-Extended", "GPTBot", "omgili", "anthropic-ai", "Claude-Web",
+  "cohere-ai", "MistralAI-Training", "meta-externalagent", "GoogleOther", "PetalBot", "AwarioSmartBot", "AwarioRssBot", "Google-CloudVertexBot",
+  "QualifiedBot", "Cotoyogi", "ICC-Crawler", "atlassian-bot", "FishBot", "BorderxBot", "NavuBot", "SemrushBot-SWA", "WARDBot", "magpie-crawler", "KimiBot",
+  "CitibotSiteCrawler",
+];
+
+/**
+ * robots.txt: every search engine may come, a robot that trains AI models may not, and the sitemap. A preview allows
+ * every page (so the noindex can be read) and names no sitemap.
+ */
 export function robotsTxt(): string {
-  return INDEXABLE ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n` : "User-agent: *\nAllow: /\n";
+  if (!INDEXABLE) return "User-agent: *\nAllow: /\n";
+  return `# Search engines are welcome. Robots that collect pages to train AI models are not.
+User-agent: *
+Content-Signal: search=yes, ai-train=no
+Allow: /
+
+${TRAINING_ROBOTS.map((name) => `User-agent: ${name}\nDisallow: /\n`).join("\n")}
+Sitemap: ${SITE_URL}/sitemap.xml
+`;
 }
 
 /** The site's pages' entries for the sitemap: each page's address in every language. */

@@ -86,6 +86,7 @@ for p in /legal/admin-compliance/ /zh/legal/admin-compliance/ /404.html /robots.
   [ "$c" = 200 ] && ok "$p 200" || bad "$p answered $c"
 done
 "${CURL[@]}" "$SITE/robots.txt" | grep -q '^Sitemap: https://tokensbeat.com/sitemap.xml$' && ok "robots.txt names the sitemap" || bad "robots.txt names no sitemap"
+if "${CURL[@]}" "$SITE/robots.txt" | grep -qi '^User-agent: Baiduspider'; then bad "robots.txt turns Baidu away: Cloudflare adds its own lines"; else ok "robots.txt turns no search engine away"; fi
 c=$(get /status.json)
 if [ "$c" = 200 ] && grep -q '"generated_at"' "$work/b" && [ "$(header cache-control)" = no-cache ]; then ok "/status.json 200, no-cache ($(grep -o '"generated_at": "[^"]*"' "$work/b"))"; else bad "/status.json answered $c, Cache-Control '$(header cache-control)'"; fi
 
