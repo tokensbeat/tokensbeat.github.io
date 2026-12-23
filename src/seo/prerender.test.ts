@@ -174,6 +174,12 @@ describe("the prerendered pages", () => {
     expect(files["robots.txt"]()).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
   });
 
+  it("let every search engine in and keep robots that train AI models out", () => {
+    const out = [...files["robots.txt"]().matchAll(/^User-agent: (\S+)\nDisallow: \/$/gm)].map(([, name]) => name);
+    expect(out).toEqual(expect.arrayContaining(["GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Bytespider"]));
+    for (const engine of ["*", "Googlebot", "bingbot", "Baiduspider", "YandexBot", "Applebot"]) expect(out).not.toContain(engine);
+  });
+
   it("start the 404 page with the script that sends old addresses where they live now", () => {
     const html = written("404.html");
     const head = html.slice(0, html.indexOf("</head>"));
