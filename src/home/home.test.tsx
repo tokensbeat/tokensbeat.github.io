@@ -1,6 +1,7 @@
 /**
- * The home page and the letter's two pages as they are written at build time: every link lands, every number on the page
- * is the price list's, the letter's form is honest while sign-up is closed and sends to the right place once it is open.
+ * The home page and the letter's two pages as they are written at build time: every link lands, the models are the
+ * public list's and no price is said, the letter's form is honest while sign-up is closed and sends to the right place
+ * once it is open.
  * What a visitor does with them is scripts/browser.mjs, in a real browser.
  */
 import { render, screen, within } from "@testing-library/react";
@@ -10,7 +11,7 @@ import { PAGE_IDS } from "@/content/site";
 import { LANGS, tagOf } from "@/i18n";
 import { CHAPTERS, Foot, Head } from "@/page/chrome";
 import SAVED from "./facts.json";
-import { cents, filmPrice, homeFacts, tokenCount, usdText } from "./facts";
+import { homeFacts } from "./facts";
 import { Home } from "./Home";
 import { Letter } from "./Letter";
 import { request } from "./request";
@@ -57,26 +58,16 @@ describe.each(LANGS)("the home page in %s", (lang) => {
     expectLinksToLand(lang);
   });
 
-  it("shows the list's prices with their day, and leaves no place unfilled", () => {
+  it("names every supported model under its maker, and leaves no place unfilled", () => {
     expect(document.body.textContent).not.toMatch(/\{\w+\}|undefined|NaN|null/);
-    const cells = (table: string) => [...document.querySelectorAll(`${table} tbody tr`)].map((r) => [...r.querySelectorAll("td:not(.track)")].map((c) => c.textContent));
-    expect(cells(".scale")).toEqual(F.texts.map((m) => [usdText(m.input), usdText(m.output)]));
-    expect(cells(".five")).toEqual(F.five.map((m) => [tokenCount(m.tokens, lang)]));
-    const [pictures, films] = document.querySelectorAll(".two table");
-    expect([...pictures.querySelectorAll("td")].map((c) => c.textContent)).toEqual(F.pictures.map((m) => usdText(m.unit!)));
-    expect([...films.querySelectorAll("tbody tr")].map((r) => r.querySelector("td")!.textContent)).toEqual(F.films.map((m) => filmPrice(m.unit!)));
-    expect(document.querySelector("#prices .text")).toHaveTextContent(lang === "zh" ? "2026 年 12 月 22 日 11:45 UTC" : "22 December 2026 at 11:45 UTC");
+    const named = [...document.querySelectorAll(".makers > li")].map((li) => [...li.querySelectorAll("li")].map((m) => m.firstChild!.textContent));
+    expect(named).toEqual(F.makers.map((m) => m.models.map((x) => x.name)));
   });
 
-  it("says once that film prices are rounded up, and where the exact ones are", () => {
-    const note = document.querySelector<HTMLElement>(".fine")!;
-    expect(within(note).getByRole("link")).toHaveAttribute("href", `${appPagePath("pricing", lang)}#pricing-map`);
-  });
-
-  it("closes the example day with what it used and what is left", () => {
-    const foot = document.querySelector(".day-list tfoot")!;
-    expect(foot).toHaveTextContent(cents(500 - F.left));
-    expect(foot).toHaveTextContent(`${cents(F.left)} ${say("day-left")}`);
+  it("says no price of a model and no cost of a use: its only amounts are the smallest top-ups", () => {
+    const main = document.querySelector("main")!;
+    expect(main.textContent!.match(/[$¥€]\s?\d[\d.]*|\d[\d.]* ?(?:美元|美分|元|dollars?|cents?)/g)).toEqual(lang === "zh" ? ["5 美元", "15 美元"] : ["$5", "$15"]);
+    expect(main.querySelector("a[href*=pricing]")).toBeNull();
   });
 
   it("keeps the letter's form shut and says that it opens soon", () => {

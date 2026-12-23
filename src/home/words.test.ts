@@ -46,9 +46,9 @@ describe("the words", () => {
     for (const t of TEXTS) {
       expect(t.en, t.id).not.toMatch(FLAVOUR_EN);
       expect(t.zh, t.id).not.toMatch(FLAVOUR_ZH);
-      expect(t.en, t.id).not.toMatch(/subscription|per month|AIGC|iPhone|news\.tokensbeat/i);
-      // 订阅 is the letter's word only.
-      if (!/^(f|lc|lu|l|letter)-/.test(t.id)) expect(t.zh, t.id).not.toMatch(/订阅|会员|套餐/);
+      expect(t.en.replace("no subscription needed", ""), t.id).not.toMatch(/subscription|per month|AIGC|iPhone|news\.tokensbeat/i);
+      // 订阅 is the letter's word, but for saying that none is needed.
+      if (!/^(f|lc|lu|l|letter)-/.test(t.id)) expect(t.zh.replace("无需订阅", ""), t.id).not.toMatch(/订阅|会员|套餐/);
     }
   });
 

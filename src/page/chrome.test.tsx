@@ -32,11 +32,11 @@ describe.each(PAGES.flatMap((page) => LANGS.map((lang) => [page, lang] as const)
       return;
     }
     const place = page === "home" ? "" : home;
-    expect(hrefs(within(head).getByRole("navigation"))).toEqual(["#aha", "#aha-work", "#key", "#prices", "#letter"].map((id) => place + id));
+    expect(hrefs(within(head).getByRole("navigation"))).toEqual(["#aha", "#aha-work", "#key", "#models", "#letter"].map((id) => place + id));
     expect(hrefs(head).at(-1)).toBe(`https://console.tokensbeat.com/register${lang === "zh" ? "?lang=zh" : ""}`);
   });
 
-  it("has the foot: the docs, help, status, terms and privacy policy in its language, and no page of ours twice", () => {
+  it("has the foot: the models, prices, docs, help, status, terms and privacy policy in its language, and no page of ours twice", () => {
     render(<Foot page={page} lang={lang} facts={FACTS} />);
     const links = hrefs(screen.getByRole("contentinfo"));
     expect(links).toContain(appPagePath("legal:terms", lang));
@@ -45,7 +45,7 @@ describe.each(PAGES.flatMap((page) => LANGS.map((lang) => [page, lang] as const)
     if (page.startsWith("letter:")) return expect(links).toHaveLength(2);
     expect(links).toEqual(expect.arrayContaining(["https://aha.tokensbeat.com/", FACTS.windows.url, FACTS.android.url]));
     expect(links).toContain(`${page === "home" ? "" : appPagePath("home", lang)}#letter`);
-    expect(links).toEqual(expect.arrayContaining(["docs:quickstart", "help", "status"].map((id) => appPagePath(id as AppPage, lang))));
+    expect(links).toEqual(expect.arrayContaining(["models", "pricing", "docs:quickstart", "help", "status"].map((id) => appPagePath(id as AppPage, lang))));
     expect(links.join(" ")).not.toMatch(/news\.tokensbeat|\/plaza|admin/);
   });
 });

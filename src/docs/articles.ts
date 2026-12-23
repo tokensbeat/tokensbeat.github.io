@@ -43,7 +43,7 @@ export type DocBlock =
   | { type: "code"; label: string; code: string }
   | { type: "table"; headings: DocText[]; rows: DocText[][] }
   | { type: "links"; items: { label: DocText; href: string }[] }
-  /** Every text, picture and film model on the price list, maker by maker (./data.ts fills `makers`). */
+  /** Every model on the price list, maker by maker (./data.ts fills `makers`). */
   | { type: "models"; headings: DocText[]; makers: NamedModels["makers"] };
 export interface DocSection {
   id: string;
@@ -367,8 +367,8 @@ export const DOC_ARTICLES: DocArticle[] = [
           {
             type: "text",
             text: l(
-              "These text, picture and film models are on the public price list. In a request, write the name exactly as it stands here.",
-              "公开价格表上有下面这些文字、图片和视频模型。在请求里，模型名要和这里写的完全一样。",
+              "These models are on the public price list. In a request, write the name exactly as it stands here.",
+              "公开价格表上有下面这些模型。在请求里，模型名要和这里写的完全一样。",
             ),
           },
           { type: "models", headings: [l("Made by", "开发公司"), l("Name in a request", "请求里的模型名")], makers: [] },
@@ -985,6 +985,13 @@ export const DOC_ARTICLES: DocArticle[] = [
         title: l("Make a picture", "生成图片"),
         blocks: [
           { type: "code", label: "cURL · images/generations", code: IMAGE_CURL },
+          {
+            type: "note",
+            text: l(
+              "A picture usually takes 15 to 45 seconds, sometimes up to two minutes. Give the request a long timeout.",
+              "生成一张图片通常要 15 到 45 秒，有时会到两分钟。请把请求的超时时间设长一些。",
+            ),
+          },
           {
             type: "text",
             text: l(

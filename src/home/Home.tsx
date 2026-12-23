@@ -1,8 +1,9 @@
 /**
  * / and /zh/: the home page's own part, between the common head and foot (../page/chrome.tsx). React writes it once, at
  * build time; what a visitor can move is page.ts and sky.ts, plain scripts that find their places by id. One centred
- * column in hairlines with a square on every crossing, the Milky Way on top, then the six things one balance does as
- * drawings, and a chapter for each. Every number comes from the saved price list (facts.ts), every word from words.json.
+ * column in hairlines with a square on every crossing, the Milky Way on top, then six drawings of what one can do here,
+ * and a chapter for each. The models come from the public list (facts.ts), every word from words.json. The page is about
+ * the products: it names the models they work with and says no price of a model and no cost of a use.
  */
 import type { CSSProperties, ReactNode } from "react";
 import { AHA_URL, consoleUrl } from "@/content/links";
@@ -12,7 +13,7 @@ import type { Lang } from "@/i18n";
 import { CHAPTERS } from "@/page/chrome";
 import { Sign } from "@/page/signs";
 import { patterns, plates, type Drawing } from "./drawings";
-import { cents, FILM_SIZES, filmPrice, inWords, makerName, megabytes, sizePrice, tokenCount, usdText, type HomeFacts } from "./facts";
+import { makerName, megabytes, type HomeFacts } from "./facts";
 import { request } from "./request";
 import stillDay from "./img/still-light-wide.webp";
 import stillDayTall from "./img/still-light-tall.webp";
@@ -25,7 +26,6 @@ const SHOTS = import.meta.glob<string>("./img/aha-*.webp", { eager: true, import
 export const LETTER_API = import.meta.env.VITE_HOME_LETTER_API || "";
 
 const vars = (values: Record<`--${string}`, string | number>) => values as CSSProperties;
-const percent = (n: number, digits = 2) => `${(n * 100).toFixed(digits)}%`;
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** The textures every drawing on a page is filled with. */
@@ -48,7 +48,7 @@ interface Part {
 type ChapterId = (typeof CHAPTERS)[number];
 
 /** A chapter: its number and name (back to the sheet), its heading and words, its figure, its buttons. */
-function Chapter({ id, say, title, words, actions, children }: { id: ChapterId; say: Say; title: string; words: string[]; actions?: ReactNode; children: ReactNode }) {
+function Chapter({ id, say, title, words, actions, children }: { id: ChapterId; say: Say; title: string; words: ReactNode[]; actions?: ReactNode; children?: ReactNode }) {
   return (
     <section className="row chapter" id={id}>
       <div className="text">
@@ -59,8 +59,8 @@ function Chapter({ id, say, title, words, actions, children }: { id: ChapterId; 
           {say(`t-${id}`)}
         </a>
         <h2>{title}</h2>
-        {words.map((p) => (
-          <p key={p}>{p}</p>
+        {words.map((p, i) => (
+          <p key={i}>{p}</p>
         ))}
       </div>
       {children}
@@ -69,7 +69,7 @@ function Chapter({ id, say, title, words, actions, children }: { id: ChapterId; 
   );
 }
 
-function PillLink({ href, sign, quiet = false, children }: { href: string; sign: "out" | "down"; quiet?: boolean; children: ReactNode }) {
+function PillLink({ href, sign, quiet = false, children }: { href: string; sign: "out" | "down" | "next"; quiet?: boolean; children: ReactNode }) {
   return (
     <a className={quiet ? "pill quiet" : "pill"} href={href}>
       {children}
@@ -78,7 +78,7 @@ function PillLink({ href, sign, quiet = false, children }: { href: string; sign:
   );
 }
 
-function Opening({ say, facts, lang }: Part) {
+function Opening({ say }: Part) {
   return (
     <section className="open">
       <div className="art" id="art" aria-hidden="true" data-name={say("sky-name")}>
@@ -95,7 +95,7 @@ function Opening({ say, facts, lang }: Part) {
           {say("over")} <strong>{say("big")}</strong>
         </h1>
         <div>
-          <p>{say("lead", { makers: inWords(facts.makers.size, lang) })}</p>
+          <p>{say("lead")}</p>
           <PillLink href="#sheet" sign="down">
             {say("see")}
           </PillLink>
@@ -106,9 +106,8 @@ function Opening({ say, facts, lang }: Part) {
 }
 
 /** The six drawings; pressed, each leads to its chapter. The tour shows them one after the other, large. */
-function Sheet({ say, facts, lang }: Part) {
-  const makers = inWords(facts.makers.size, lang);
-  const drawings = plates(facts.texts, facts.makers.size);
+function Sheet({ say, facts }: Part) {
+  const drawings = plates(facts.makers.map((m) => m.models.length));
   return (
     <section className="row sheet-row" id="sheet" aria-labelledby="sheet-title">
       <div className="sheet-head">
@@ -159,7 +158,7 @@ function Sheet({ say, facts, lang }: Part) {
               <h3>{say(`t-${id}`)}</h3>
               <Sign of="down" />
               <span className="told-line" hidden>
-                {say(`s-${id}`, { makers })}
+                {say(`s-${id}`)}
               </span>
             </a>
           </li>
@@ -268,7 +267,7 @@ function KeyChapter({ say, facts, lang }: Part) {
           <PillLink href={consoleUrl("/keys", lang)} sign="out">
             {say("key-go")}
           </PillLink>
-          <PillLink href={consoleUrl("/models", lang)} sign="out" quiet>
+          <PillLink href={`${pagePath("models", lang)}#models-list`} sign="next" quiet>
             {say("key-names")}
           </PillLink>
         </>
@@ -291,7 +290,7 @@ function KeyChapter({ say, facts, lang }: Part) {
             <span>{say("key-model")}</span>
             <select id="ask-model">
               {facts.texts.map((m) => (
-                <option key={m.model} value={m.model}>
+                <option key={m.id} value={m.id}>
                   {m.name}
                 </option>
               ))}
@@ -303,7 +302,7 @@ function KeyChapter({ say, facts, lang }: Part) {
         </div>
         <pre className="mono" id="ask-code" tabIndex={0} data-hello={say("key-hello")}>
           {before}
-          <b>{facts.texts[0].model}</b>
+          <b>{facts.texts[0].id}</b>
           {after}
         </pre>
         <figcaption>{say("key-fig")}</figcaption>
@@ -312,147 +311,32 @@ function KeyChapter({ say, facts, lang }: Part) {
   );
 }
 
-/** A model in a table: its name, a star when longer requests cost more, its maker. */
-function Named({ model, lang }: { model: { name: string; maker: string; upTo: number | null }; lang: Lang }) {
+/** The supported models by their makers, and whose they are. */
+function ModelsChapter({ say, facts, lang }: Part) {
+  const privacy = <a href={legalPath("privacy", lang)}>{say("foot-privacy")}</a>;
   return (
-    <th scope="row">
-      {model.name}
-      {model.upTo !== null && "*"} <small>{makerName(model.maker, lang)}</small>
-    </th>
-  );
-}
-
-function PricesChapter({ say, facts, lang }: Part) {
-  const zh = lang === "zh";
-  const others = facts.upTo?.others.map((m) => `${m.name}${zh ? " 为 " : ": "}${m.upTo.toLocaleString("en")}`) ?? [];
-  const aside = zh ? `（${others.join("，")}）` : ` (${others.join(", ")})`;
-  const ticks = [
-    [0.1, "$0.10"],
-    [1, "$1"],
-    [10, "$10"],
-  ] as const;
-  const scale = vars({ "--t0": facts.along(0.1).toFixed(4), "--t1": facts.along(1).toFixed(4), "--t2": facts.along(10).toFixed(4) });
-  return (
-    <Chapter id="prices" say={say} title={say("prices-h")} words={[say("prices-1"), say("prices-2", { day: dayIn(lang, facts.read), minute: `${facts.read.toISOString().slice(11, 16)} UTC` })]}>
+    <Chapter id="models" say={say} title={say("models-h")} words={[say("models-1"), say("models-2"), withParts(say("models-3"), { link: privacy })]}>
       <figure>
-        <table className="list scale num" style={scale}>
-          <thead>
-            <tr>
-              <th scope="col">{say("th-model")}</th>
-              <th scope="col">
-                {say("th-read")} <small>{say("th-million")}</small>
-              </th>
-              <th scope="col">
-                {say("th-written")} <small>{say("th-million")}</small>
-              </th>
-              <td className="track" aria-hidden="true">
-                {ticks.map(([price, label]) => (
-                  <span key={label} style={vars({ "--p": facts.along(price).toFixed(4) })}>
-                    {label}
-                  </span>
+        <ul className="makers">
+          {facts.makers.map(({ maker, models }) => (
+            <li key={maker}>
+              <h3>{makerName(maker, lang)}</h3>
+              <ul>
+                {models.map((m) => (
+                  <li key={m.id}>
+                    {m.name} {m.kind !== "text" && <small>{say(`k-${m.kind}`)}</small>}
+                  </li>
                 ))}
-              </td>
-            </tr>
-          </thead>
-          <tbody>
-            {facts.texts.map((m) => (
-              <tr key={m.model}>
-                <Named model={m} lang={lang} />
-                <td>{usdText(m.input)}</td>
-                <td>{usdText(m.output)}</td>
-                <td className="track" aria-hidden="true">
-                  <i style={vars({ "--a": percent(facts.along(m.input)), "--b": percent(facts.along(m.output)) })} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <figcaption>
-          {say("prices-fig")} {facts.upTo && say("prices-long", { most: facts.upTo.usual.toLocaleString("en"), others: others.length ? aside : "" })}
-        </figcaption>
-        <div className="two">
-          <table className="list num">
-            <thead>
-              <tr>
-                <th scope="col">{say("th-image")}</th>
-                <th scope="col">{say("th-each")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {facts.pictures.map((m) => (
-                <tr key={m.model}>
-                  <Named model={m} lang={lang} />
-                  <td>{usdText(m.unit!)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div>
-            <table className="list num">
-              <thead>
-                <tr>
-                  <th scope="col">{say("th-video")}</th>
-                  {FILM_SIZES.map((size) => (
-                    <th key={size} scope="col">
-                      {size}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {facts.films.map((m) => (
-                  <tr key={m.model}>
-                    <Named model={m} lang={lang} />
-                    {FILM_SIZES.map((size) => {
-                      const price = sizePrice(m, size);
-                      return <td key={size}>{price === undefined ? "–" : filmPrice(price)}</td>;
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="fine">{withParts(say("prices-film"), { link: <a href={`${pagePath("pricing", lang)}#pricing-map`}>{say("prices-film-link")}</a> })}</p>
-          </div>
-        </div>
-      </figure>
-      <figure>
-        <table className="five num" style={vars({ "--most": Math.ceil(Math.max(...facts.five.map((m) => m.squares))) })}>
-          <thead>
-            <tr>
-              <th scope="col">{say("th-model")}</th>
-              <th scope="col">{say("th-five")}</th>
-              <td className="track" aria-hidden="true">
-                {say("five-square")}
-              </td>
-            </tr>
-          </thead>
-          <tbody>
-            {facts.five.map((m) => (
-              <tr key={m.model}>
-                <Named model={m} lang={lang} />
-                <td>{tokenCount(m.tokens, lang)}</td>
-                <td className="track" aria-hidden="true">
-                  <i style={vars({ "--n": m.drawn.toFixed(2) })} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <figcaption>{say("five-fig", { makers: inWords(facts.five.length, lang) })}</figcaption>
+              </ul>
+            </li>
+          ))}
+        </ul>
       </figure>
     </Chapter>
   );
 }
 
-/** "22 December 2026"; 2026 年 12 月 22 日. */
-function dayIn(lang: Lang, date: Date): string {
-  if (lang === "zh") return `${date.getUTCFullYear()} 年 ${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 日`;
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
-}
-
-function BalanceChapter({ say, facts, lang }: Part) {
-  const zh = lang === "zh";
-  const bar = (left: number, before: number) => vars({ "--a": percent(left / 500, 1), "--b": percent(before / 500, 1) });
+function BalanceChapter({ say, lang }: Part) {
   return (
     <Chapter
       id="balance"
@@ -464,60 +348,7 @@ function BalanceChapter({ say, facts, lang }: Part) {
           {say("balance-go")}
         </PillLink>
       }
-    >
-      <figure>
-        <table className="day-list num">
-          <thead>
-            <tr>
-              <td className="when" />
-              <th scope="row">{say("day-start")}</th>
-              <td>{cents(500)}</td>
-              <td className="track" aria-hidden="true">
-                <i style={bar(500, 500)} />
-              </td>
-            </tr>
-          </thead>
-          <tbody>
-            {facts.day.map((use) => {
-              let amount = say("u-picture");
-              if ("seconds" in use) amount = say("u-film");
-              if ("read" in use) {
-                const [read, written] = [use.read.toLocaleString("en"), use.written.toLocaleString("en")];
-                amount = zh ? `${say("day-read")} ${read}，${say("day-write")} ${written}` : `${read} ${say("day-read")}, ${written} ${say("day-write")}`;
-              }
-              return (
-                <tr key={use.at}>
-                  <td className="when mono">{use.at}</td>
-                  <th scope="row">
-                    {say(use.what)}{" "}
-                    <small>
-                      {use.where === "key" ? say("t-key") : use.where} · {use.model} · {amount}
-                    </small>
-                  </th>
-                  <td>−{cents(use.spent)}</td>
-                  <td className="track" aria-hidden="true">
-                    <i style={bar(use.left, use.before)} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td className="when" />
-              <th scope="row">{say("day-end")}</th>
-              <td>{cents(500 - facts.left)}</td>
-              <td className="track">
-                <b style={vars({ "--a": percent(facts.left / 500, 1) })}>
-                  {cents(facts.left)} {say("day-left")}
-                </b>
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-        <figcaption>{say("balance-fig", { day: dayIn(lang, facts.read) })}</figcaption>
-      </figure>
-    </Chapter>
+    />
   );
 }
 
@@ -628,28 +459,6 @@ function LetterChapter(part: Part) {
   );
 }
 
-/** Whose models these are, maker by maker. */
-function Whose({ say, facts, lang }: Part) {
-  return (
-    <section className="row mid whose">
-      <div>
-        <h2>{say("whose-h")}</h2>
-        <p>{say("whose-1", { makers: inWords(facts.makers.size, lang) })}</p>
-        <p>{say("whose-2")}</p>
-        <p>{withParts(say("whose-3"), { link: <a href={legalPath("privacy", lang)}>{say("foot-privacy")}</a> })}</p>
-      </div>
-      <ul>
-        {[...facts.makers].map(([maker, names]) => (
-          <li key={maker}>
-            <h3>{makerName(maker, lang)}</h3>
-            <p>{names.join(lang === "zh" ? "、" : ", ")}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** The bar under the head while the chapters are read: which one this is, and the way to the others (page.ts). */
 function Here({ say }: { say: Say }) {
   return (
@@ -684,7 +493,6 @@ function Here({ say }: { say: Say }) {
 export function Home({ lang, facts }: { lang: Lang; facts: HomeFacts }) {
   const part: Part = { lang, facts, say: sayIn(lang) };
   const { say } = part;
-  const counts = { texts: facts.texts.length, pictures: facts.pictures.length, films: facts.films.length };
   return (
     <>
       <Textures />
@@ -692,7 +500,7 @@ export function Home({ lang, facts }: { lang: Lang; facts: HomeFacts }) {
         <Opening {...part} />
         <section className="row reading">
           <div className="text">
-            <p>{say("intro-1", counts)}</p>
+            <p>{say("intro-1")}</p>
             <p>{say("intro-2")}</p>
           </div>
         </section>
@@ -702,11 +510,10 @@ export function Home({ lang, facts }: { lang: Lang; facts: HomeFacts }) {
         <AhaChapter {...part} />
         <WorkChapter {...part} />
         <KeyChapter {...part} />
-        <PricesChapter {...part} />
+        <ModelsChapter {...part} />
         <BalanceChapter {...part} />
         <LetterChapter {...part} />
         <div className="row lined" aria-hidden="true" />
-        <Whose {...part} />
         <section className="row end">
           <h2>{say("end-h")}</h2>
           <PillLink href={consoleUrl("/register", lang)} sign="out">

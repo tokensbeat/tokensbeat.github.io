@@ -8,7 +8,7 @@ Chinese. It is a Vite + React app, prerendered to static HTML, and published on 
 
 | Where | What |
 |---|---|
-| `src/home/` | The home page and the daily letter's two small pages. React writes them at build time only; what moves is plain scripts (`page.ts`, `sky.ts`, `letter.ts`). Every word is in `words.json`, every price comes from `facts.ts` |
+| `src/home/` | The home page and the daily letter's two small pages. React writes them at build time only; what moves is plain scripts (`page.ts`, `sky.ts`, `letter.ts`). Every word is in `words.json`, the supported models come from `facts.ts`; the page says no price |
 | `src/page/chrome.tsx`, `src/styles/frame.css` | The head, the foot, the type and the colours of every page |
 | `src/page/`, `src/docs/`, `src/content/` | The product pages, the docs and legal pages, and their words |
 | `scripts/facts.mjs` | The public price list and the newest downloads, read at every build |
@@ -20,7 +20,7 @@ Node 22.22 or later.
 
 ```sh
 npm ci
-npm run dev        # http://127.0.0.1:5330, with the prices saved in src/home/facts.json
+npm run dev        # http://127.0.0.1:5330, with the models saved in src/home/facts.json
 npm run check      # typecheck, lint, tests, and no reseller named in public text
 ```
 
@@ -38,11 +38,11 @@ marks every page `noindex` and writes no sitemap. `VITE_HOME_API_ORIGIN` is wher
 top-up status, API health). `VITE_HOME_LETTER_API` is the daily letter's server: with it the sign-up form and the
 letter's pages are open; without it they say that sign-up opens soon and send nothing.
 
-The home page's prices are the public price list's at the time of the build, and the page says when that was. If the
+The supported models on the home page are the public price list's at the time of the build, by their names only. If the
 list can't be read, or no page can be made from it, the build takes the last good one: the published site's
 (`/facts.json`), else the repository's, and leaves a warning. `HOME_FACTS=saved` takes the repository's without asking;
 `node scripts/facts.mjs` renews it. A model on the list that `src/home/models.json` gives no name is left out, and the
-build says which.
+build says which. The price page asks for the prices itself, in the visitor's browser.
 
 The docs and the AI models page name models too, all of them from that list: `{gpt}`, `{claude}`, `{image}`… in an
 example (`src/content/examples.ts`) or a guide (`src/docs/articles.ts`) become one that is offered, and a test finds any
@@ -61,8 +61,8 @@ npm run build && python3 scripts/art/fonts.py          # the title fonts, cut ag
 
 ## Publish
 
-Two workflows check and build on every push to `main`, every six hours (to refresh the prices and the status page's
-snapshot, `status.json`) and by hand:
+Two workflows check and build on every push to `main`, every six hours (to refresh the models, the downloads and the status
+page's snapshot, `status.json`) and by hand:
 
 - `.github/workflows/pages.yml` publishes the build for https://tokensbeat.github.io (every page `noindex`) on GitHub
   Pages, until the cutover retires it;

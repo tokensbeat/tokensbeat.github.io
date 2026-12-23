@@ -10,7 +10,7 @@
 :lang(zh) :is(h1, h2, h3, h1 strong) { font-family: Funnel, Han, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
 
 html { scroll-padding-top: calc(var(--head) + 56px); }
-h1, h2, h3, h4, p, ul, ol, dl, dd, figure, table { margin: 0; padding: 0; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
 a { color: inherit; }
@@ -136,7 +136,7 @@ h2 { font-size: 48px; line-height: 1.2; letter-spacing: -.028em; }
 /* ------------------------------------------------------------------ the chapters */
 
 .chapter { padding: 48px 0; }
-.chapter h2, .whose h2 { font-size: 32px; line-height: 1.2; letter-spacing: -.022em; }
+.chapter h2 { font-size: 32px; line-height: 1.2; letter-spacing: -.022em; }
 .chapter h2 { margin: 12px 0 30px; }
 .back {
   display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: var(--pill); font-size: 14px;
@@ -197,57 +197,12 @@ select { font: inherit; color: inherit; height: 36px; padding: 0 10px; border: 1
 .ask-api pre { margin: 0; padding: 28px 24px; border: 1px solid var(--rule); font-size: 14px; line-height: 24px; overflow-x: auto; background: var(--paper); }
 .ask-api pre b { font-weight: 400; background: var(--lime); }
 
-/* ------------------------------------------------------------------ tables */
-
-table { width: 100%; border-collapse: collapse; text-align: right; }
-td { white-space: nowrap; }
-th { font-weight: 400; }
-th:first-child, .when + th { text-align: left; }
-td, th { padding: 9px 0 9px 20px; border-top: 1px solid var(--rule); vertical-align: baseline; }
-td:first-child, th:first-child { padding-left: 0; }
-thead :is(td, th) { border-top: 0; padding-top: 0; font-size: 14px; color: var(--soft); vertical-align: bottom; }
-th small { color: var(--soft); font-size: 14px; margin-left: .35em; }
-thead small { margin: 0; font-size: inherit; }
-tfoot :is(td, th) { border-top-color: var(--handle); }
-tfoot { font-weight: 450; }
-
-/* A price as two squares on a line: reading and writing. */
-.track { width: 46%; position: relative; padding-left: 32px; }
-.track i { position: relative; display: block; height: 1px; }
-.list tbody .track i::before { content: ""; position: absolute; top: 0; left: var(--a); width: calc(var(--b) - var(--a)); height: 1px; background: var(--jade); }
-.list tbody .track i::after {
-  content: ""; position: absolute; top: -4px; left: calc(var(--a) - 4.5px); width: calc(var(--b) - var(--a) + 9px); height: 9px;
-  background: linear-gradient(var(--handle) 0 0) 0 0 / 9px 9px no-repeat, linear-gradient(var(--handle) 0 0) 100% 0 / 9px 9px no-repeat;
-}
-.list tbody .track::before {
-  content: ""; position: absolute; inset: 0 0 0 32px;
-  background: linear-gradient(var(--rule) 0 0) calc(100% * var(--t0)) 0 / 1px 100% no-repeat,
-    linear-gradient(var(--rule) 0 0) calc(100% * var(--t1)) 0 / 1px 100% no-repeat, linear-gradient(var(--rule) 0 0) calc(100% * var(--t2)) 0 / 1px 100% no-repeat;
-}
-.list .track i { top: -5px; }
-.list .track span { position: absolute; bottom: 9px; left: calc(32px + (100% - 32px) * var(--p)); translate: -50%; }
-.two { display: grid; grid-template-columns: 1fr 1.7fr; gap: 64px; margin-top: 56px; align-items: start; }
-.fine { margin-top: 16px; font-size: 14px; line-height: 1.64; color: var(--soft); }
-
-/* What $5.00 buys: a square for every 500,000 tokens, as large as the longest row allows, in whole pixels. */
-.five .track { container-type: inline-size; text-align: left; vertical-align: middle; }
-.five .track i {
-  --u: 4px; display: block; width: calc(var(--n) * var(--u)); height: calc(var(--u) * .75);
-  background: linear-gradient(90deg, var(--handle) 75%, #0000 0) 0 0 / var(--u) 100%;
-}
-@supports (width: round(down, 1px, 1px)) { .five .track i { --u: round(down, min(8px, 100cqi / var(--most)), 1px); } }
-
-/* 05: the balance through a day; its light green end is what the row took. */
-.day-list .track { vertical-align: middle; }
-.day-list .track i {
-  height: 14px; border: 1px solid var(--jade);
-  background: linear-gradient(90deg, var(--jade) 1px, #0000 1px) -1px 0 / 5% 100%,
-    linear-gradient(90deg, var(--sky) var(--a), var(--lime) 0 var(--b), var(--paper) 0);
-}
-.day-list .track i::after { content: ""; position: absolute; left: calc(var(--a) - 4.5px); top: 1.5px; width: 9px; height: 9px; background: var(--handle); }
-.day-list .track b { font-weight: inherit; display: block; padding-left: var(--a); text-align: left; white-space: nowrap; translate: -.4em; }
-.when { width: 74px; text-align: left; font-size: 12px; color: var(--soft); }
-.day-list th small { display: block; margin: 2px 0 0; }
+/* 04: the models by their makers, in columns that end level. */
+.makers { columns: 3; column-gap: 48px; }
+.makers > li { break-inside: avoid; padding: 12px 0 32px; border-top: 1px solid var(--rule); }
+.makers h3 { margin-bottom: 8px; font-size: 20px; line-height: 1.4; letter-spacing: -.012em; }
+.makers li li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
+.makers small { font-size: 14px; line-height: inherit; color: var(--soft); }
 
 /* ------------------------------------------------------------------ 06: the letter */
 
@@ -323,19 +278,6 @@ button.link { border: 0; background: none; padding: 0; }
 .small + .foot p { margin: 0; }
 .small + .foot a { margin-left: 20px; }
 
-/* ------------------------------------------------------------------ whose models, the end */
-
-.whose { display: grid; grid-template-columns: 1fr 1fr; }
-.whose > div { padding: var(--pad); }
-.whose h2 { font-size: 48px; letter-spacing: -.028em; line-height: 1.2; margin-bottom: 14px; }
-.whose p + p { margin-top: 16px; }
-.whose ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule); border-left: 1px solid var(--rule); }
-.whose li { background: var(--paper); padding: 20px 16px 24px 20px; }
-/* The last maker's cell fills its row, however many makers the list has. */
-.whose li:last-child:nth-child(3n + 1) { grid-column: span 3; }
-.whose li:last-child:nth-child(3n + 2) { grid-column: span 2; }
-.whose h3 { font-size: 16px; line-height: 1.4; }
-.whose li p { font-size: 14px; line-height: 1.5; color: var(--soft); margin-top: 6px; }
 .end { padding: 64px 16px; text-align: center; }
 .end h2 { margin-bottom: 24px; }
 
@@ -370,11 +312,8 @@ button.link { border: 0; background: none; padding: 0; }
 
 /* ------------------------------------------------------------------ narrower windows; the turned phone keeps two columns */
 
-@media (max-width: 1100px) { .scale tbody small { display: block; margin: 0; } }
 @media (max-width: 1000px) {
-  .two { grid-template-columns: 1fr; gap: 48px; }
-  .whose { grid-template-columns: 1fr; }
-  .whose ul { border: 0; border-top: 1px solid var(--rule); }
+  .makers { columns: 2; }
   .tour { grid-template-columns: 1fr; }
   .told { border: 0; border-top: 1px solid var(--rule); }
   .told .line { min-height: 3.2em; }
@@ -394,7 +333,7 @@ button.link { border: 0; background: none; padding: 0; }
   .title .pill { min-height: 40px; padding: 8px 18px; }
 }
 @media (max-width: 760px) {
-  h2, .whose h2 { font-size: 32px; }
+  h2 { font-size: 32px; }
   .chapter h2 { font-size: 24px; line-height: 1.12; margin: 14px 0 26px; }
   .chapter { padding: 32px 0; }
   .reading { padding: 32px 0; }
@@ -422,22 +361,10 @@ button.link { border: 0; background: none; padding: 0; }
   .pick span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   select { width: 100%; }
   .ask-api pre { font-size: 12px; line-height: 20px; padding: 18px 16px; }
-  .scale, .scale :is(thead, tbody, .track) { display: block; }
-  .scale tr { display: grid; grid-template-columns: 1fr 84px 84px; }
-  .scale thead small { display: block; }
-  .scale .track { grid-column: 1 / -1; width: auto; padding: 0 0 14px; border: 0; }
-  .scale thead .track { height: 24px; }
-  .list .track span { left: calc(100% * var(--p)); bottom: 0; }
-  .list tbody .track::before { inset: 0; }
-  .list th small { display: block; margin: 0; }
-  .two td { font-size: 13px; padding-left: 10px; }
-  .five, .five :is(thead, tbody, .track) { display: block; }
-  .five tr { display: grid; grid-template-columns: 1fr auto; }
-  .five .track { grid-column: 1 / -1; width: auto; padding: 0 0 12px; border: 0; }
-  .five thead .track { padding: 0 0 8px; }
-  .day-list, .day-list :is(thead, tbody, tfoot) { display: block; }
-  .day-list tr { display: grid; grid-template-columns: 46px 1fr auto; }
-  .day-list .track { grid-column: 2 / -1; width: auto; padding: 0 0 14px; border: 0; }
+  .makers { columns: 1; }
+  .makers > li { display: grid; grid-template-columns: 84px 1fr; align-items: baseline; padding: 12px 0; }
+  .makers h3 { margin: 0; font-size: inherit; letter-spacing: 0; }
+  .makers li li { column-gap: 8px; }
   .slip { grid-template-columns: 1fr; min-height: 0; }
   .slip .stage { padding: 28px 16px 20px; }
   .slip .stage .plate { scale: 1.12; }
@@ -452,9 +379,6 @@ button.link { border: 0; background: none; padding: 0; }
   .signup legend { width: 100%; margin: 0; }
   .field { flex-direction: column; }
   .field input { height: 48px; flex: none; }
-  .whose ul { grid-template-columns: 1fr 1fr; }
-  .whose li:last-child:nth-child(n) { grid-column: auto; }
-  .whose li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 380px) {
   .turn pre { font-size: 10px; }

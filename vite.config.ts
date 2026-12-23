@@ -16,7 +16,7 @@ const light: Plugin = {
   },
 };
 
-/** The dev server answers every address with the page the build would write there, made afresh, with the saved prices. */
+/** The dev server answers every address with the page the build would write there, made afresh, with the saved list. */
 const pagesInDev: Plugin = {
   name: "pages-in-dev",
   apply: "serve",

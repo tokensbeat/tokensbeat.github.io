@@ -13,7 +13,7 @@
  *                                                            first script sends an old tokensbeat.com address where
  *                                                            it lives now (seo/moved.ts)
  *   dist/robots.txt, dist/sitemap.xml                        (no sitemap in a noindex preview build: src/seo/head.ts)
- *   dist/facts.json                                          the prices and downloads the home page was built from
+ *   dist/facts.json                                          the list and downloads the home page was built from
  *                                                            (./facts.mjs: read now, else the last good ones)
  *   dist/status.json                                         the status page's snapshot (below)
  *
