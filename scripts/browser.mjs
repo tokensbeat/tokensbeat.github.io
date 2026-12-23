@@ -343,7 +343,7 @@ check("sky: under a finger, sideways it turns, up and down the page scrolls; a s
   const before = await turned(page);
   await swipe(0, -200);
   assert.ok((await page.evaluate(() => scrollY)) > 100, "the page did not scroll");
-  assert.ok(Math.abs((await turned(page)) - before) < 2, "it turned while the page scrolled");
+  assert.equal(await turned(page), before, "it turned while the page scrolled");
 });
 
 check("sky: without graphics a finished picture stands there, for the theme and the shape", { at: "/", as: { colorScheme: "dark" } }, async ({ page, asked }) => {
