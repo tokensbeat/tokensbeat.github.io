@@ -3,11 +3,15 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { appPagePath, CONTENT_PAGES, DOC_SLUGS, LEGAL_UNLISTED, LETTER_IDS, type AppPage } from "@/content/routes";
 import { PAGE_IDS, pagePath } from "@/content/site";
+import * as examples from "@/content/examples";
+import { nameModels } from "@/content/models";
 import { SEO } from "@/content/seo";
 import { assemble, files, pages, policyTags, sitePaths } from "@/entry-server";
 import FACTS from "@/home/facts.json";
-import { homeFacts, usdText } from "@/home/facts";
+import { homeFacts, usdText, type Facts } from "@/home/facts";
+import MODELS from "@/home/models.json";
 import { fill, LANGS, tagOf, type Lang } from "@/i18n";
+import { readPlaza } from "@/lib/priceMap";
 import { headTags, INDEXABLE, OG_IMAGE, pageUrl, SITE_URL, structuredData } from "@/seo/head";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -24,7 +28,31 @@ function written(file: string): string {
 }
 const h1Of = (html: string) => /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1].replace(/<[^>]+>/g, "").trim();
 
+/** What reads like a model's name: a family, at most one word, a version ("gpt-6.1-terra", "Claude Haiku 5.5", "MiniMax M4"). */
+const MODEL_NAME =
+  /\b(?:claude|gpt|chatgpt|gemini|nano[ -]banana|qwen|qwq|deepseek|glm|kimi|grok|llama|mistral|minimax|hunyuan|hy|seedance|seedream|wan|sora|veo|flux|jev)(?:[ -][a-z]+)?[ -]?[hmv]?\d[\w.-]*/gi;
+const plain = (name: string) => name.toLowerCase().replace(/[ .]/g, "-").replace(/-+$/, "");
+/** The model names in a page's HTML that are not on the price list; in code only a name a request can use counts. */
+function strangers(html: string, facts: Facts): string[] {
+  const ids = readPlaza({ groups: facts.groups })!.flatMap((g) => g.models.map((m) => m.name));
+  const known = new Set(ids.flatMap((id) => [id, (MODELS as Record<string, string[]>)[id]?.[0] ?? id]).flatMap((name) => name.match(MODEL_NAME) ?? []).map(plain));
+  const said = (tag: string) => [...tag.matchAll(/\s(?:alt|aria-label|content|placeholder|title)="([^"]*)"/g)].map((m) => m[1]).join("\n");
+  const words = (part: string) => part.replace(/<[^>]+>/g, (tag) => `\n${said(tag)}\n`).replace(/&quot;|&#x27;/g, '"');
+  const text = html.replace(/<(script|style)\b.*?<\/\1>/gs, "");
+  const code = words([...text.matchAll(/<(pre|code)\b.*?<\/\1>/gs)].map((m) => m[0]).join("\n"));
+  const asked = [...code.matchAll(/(?:\bmodel|_MODEL)"?\s*[:=]\s*["']?([\w.-]+)/g)].map((m) => m[1]);
+  return [...new Set([...(code.match(MODEL_NAME) ?? []), ...asked].filter((name) => !ids.includes(name))), ...(words(text).match(MODEL_NAME) ?? []).filter((name) => !known.has(plain(name)))];
+}
+
 describe("the prerendered pages", () => {
+  it("name no model that is not on the price list, nor does an example", () => {
+    expect(strangers('<p>Use Qwen3.8, GPT-5.6 or Claude Opus 5.</p><img alt="Aha with Kimi K3">', FACTS)).toEqual(["Qwen3.8", "GPT-5.6", "Claude Opus 5.", "Kimi K3"]);
+    expect(strangers("<pre>gpt-6.1 {&quot;model&quot;: &quot;deepseek-chat&quot;} ANTHROPIC_DEFAULT_OPUS_MODEL=claude-latest</pre>", FACTS)).toEqual(["gpt-6.1", "deepseek-chat", "claude-latest"]);
+    expect(strangers('<p>GPT-6.1 Terra, Claude Haiku 5.5.</p><code>model = "gpt-6.1-terra"</code>', FACTS)).toEqual([]);
+    for (const p of PAGES) expect(strangers(p.head + p.render(), FACTS), p.file).toEqual([]);
+    for (const [name, code] of Object.entries(examples)) expect(strangers(`<pre>${nameModels(code, homeFacts(FACTS).named)}</pre>`, FACTS), name).toEqual([]);
+  });
+
   it("are the site's pages, the guides, the legal documents and the letter's two in both languages, and the 404 page", () => {
     expect(PAGES.map((p) => p.file)).toEqual([...each([...PAGE_IDS, ...CONTENT_PAGES, ...LETTERS]).map(([page, lang]) => fileOf(page, lang)), "404.html"]);
     const all = PAGES.map((p) => p.file);
@@ -107,10 +135,19 @@ describe("the prerendered pages", () => {
     for (const lang of LANGS) expect(existsSync(path.join(ROOT, "public", OG_IMAGE[lang])), OG_IMAGE[lang]).toBe(true);
   });
 
+  it("are published with the mark the daily letter's mails show, which no page names", () => {
+    expect(existsSync(path.join(ROOT, "public/brand/tokensbeat-mark-96.png"))).toBe(true);
+  });
+
   it("mark the 404 page for the client", () => {
     const html = written("404.html");
-    expect(html).toContain('<div id="root" data-page="404">');
+    expect(html).toContain('<div id="root" data-page="404"');
     expect(html).toContain("Page not found.");
+  });
+
+  it("carry the models they name on the root React hydrates", () => {
+    const models = / data-models="([^"]+)"/.exec(written("docs/codex/index.html"))![1].replace(/&quot;/g, '"');
+    expect(JSON.parse(models)).toEqual(homeFacts(FACTS).named);
   });
 
   it("are in the sitemap in both languages, each with its alternates; the unlisted ones are not", () => {
@@ -190,6 +227,11 @@ describe.skipIf(!built)("the built site", () => {
   it("shows the prices of the facts it publishes: the next build's last good ones", () => {
     const facts = homeFacts(JSON.parse(read("facts.json")));
     for (const m of facts.texts) expect(read("index.html")).toContain(`<td>${usdText(m.output)}</td>`);
+  });
+
+  it("names no model that is not on the price list it was built from", () => {
+    const facts = JSON.parse(read("facts.json"));
+    for (const { file } of PAGES) expect(strangers(read(file), facts), file).toEqual([]);
   });
 
   it("allows every inline script of every page by its hash in the policy the page carries first", () => {

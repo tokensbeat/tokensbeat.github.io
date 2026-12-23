@@ -7,8 +7,9 @@
  * a place for. The $5.00 table and the example day name their models; when one leaves the list, the nearest one of the
  * same maker takes its place, and in the example day the cheapest of its kind when the maker has none.
  */
+import type { NamedModels } from "@/content/models";
 import type { Lang } from "@/i18n";
-import { cheapestFares, readPlaza, usd, type BillingMode, type Fare } from "@/lib/priceMap";
+import { cheapestFares, NOT_CHAT, readPlaza, usd, type BillingMode, type Fare } from "@/lib/priceMap";
 import MODELS from "./models.json";
 
 export interface Facts {
@@ -74,9 +75,9 @@ export const filmPrice = (price: number) => `$${(Math.ceil(exact(price * 1000)) 
 /** A film model's price for a size, or undefined where it has none. */
 export const sizePrice = (film: Pick<Fare, "tiers">, size: (typeof FILM_SIZES)[number]) => film.tiers.find((tier) => tier.label === size)?.price;
 
-/** Whether the page has a place for a price: text both ways and not free (the scale has no zero), a picture, film in a size the table shows. */
+/** Whether the page has a place for a price: text both ways and not free (the scale has no zero), a picture, film in a size the table shows. Speech has none. */
 function hasPlace(f: Fare): boolean {
-  if (f.mode === "token") return (f.input ?? 0) > 0 && (f.output ?? 0) > 0;
+  if (f.mode === "token") return !NOT_CHAT.test(f.model) && (f.input ?? 0) > 0 && (f.output ?? 0) > 0;
   if (f.mode === "video") return FILM_SIZES.some((size) => sizePrice(f, size) !== undefined);
   return f.mode === "image" && f.unit != null;
 }
@@ -107,12 +108,12 @@ export function homeFacts(facts: Facts) {
     .sort((a, b) => a.output - b.output);
   const pictures = of("image").sort((a, b) => a.unit! - b.unit!);
   const films = of("video").sort((a, b) => a.unit! - b.unit!);
-  must(texts.length && pictures.length && films.length, "the list has no text, picture or film model the page knows");
+  must(texts.length > 0 && pictures.length > 0 && films.length > 0, "the list has no text, picture or film model the page knows");
 
   /** The model `id`, else its maker's nearest one in models.json that is on the list. */
   function stand<M extends Model>(id: string, list: readonly M[]): M | undefined {
     const far = (m: M) => Math.abs(IDS.indexOf(m.model) - IDS.indexOf(id));
-    return list.filter((m) => m.maker === NAMES[id][1]).sort((a, b) => far(a) - far(b))[0];
+    return list.filter((m) => m.maker === NAMES[id]?.[1]).sort((a, b) => far(a) - far(b))[0];
   }
 
   // The scale of the price table is logarithmic, from 3 cents to 20 dollars, and wider when a price needs it.
@@ -132,11 +133,11 @@ export function homeFacts(facts: Facts) {
   // Each use of the day is rounded to the cent, and only then taken off.
   let left = 500;
   const day = DAY.map((use) => {
-    const list: readonly Model[] = "read" in use ? texts : "seconds" in use ? films : pictures;
-    const model = stand(use.model, list) ?? list[0];
+    const list: readonly Model[] = "read" in use ? texts : "seconds" in use ? films.filter((m) => sizePrice(m, "720p")) : pictures;
+    const model = must(stand(use.model, list) ?? list[0], `no film model has a price for 720p`);
     let cost = model.unit ?? 0;
     if ("read" in use) cost = (model.input! * use.read + model.output! * use.written) / 1e6;
-    if ("seconds" in use) cost = use.seconds * must(sizePrice(model, "720p"), `${model.name} has no price for 720p`);
+    if ("seconds" in use) cost = use.seconds * sizePrice(model, "720p")!;
     const spent = Math.round(exact(cost * 100));
     const before = left;
     left -= spent;
@@ -152,10 +153,22 @@ export function homeFacts(facts: Facts) {
   const makers = new Map<string, string[]>();
   for (const m of models) makers.set(m.maker, [...(makers.get(m.maker) ?? []), m.name]);
 
+  // The models the docs name (src/content/models.ts).
+  // shortcut: every picture model is taken to change pictures as well, as today's two do; ask when one joins that can't.
+  const named: NamedModels = {
+    gpt: (stand("gpt-6.1-terra", texts) ?? texts[0]).model,
+    claude: (stand("claude-haiku-5-5", texts) ?? texts[0]).model,
+    sonnet: (stand("claude-sonnet-5-5", texts) ?? texts[0]).model,
+    opus: (stand("claude-opus-5-5", texts) ?? texts[0]).model,
+    image: (stand("gpt-image-2", pictures) ?? pictures[0]).model,
+    makers: [...makers.keys()].map((maker) => ({ name: { en: maker, zh: makerName(maker, "zh") }, models: models.filter((m) => m.maker === maker).map((m) => m.model) })),
+  };
+
   // What a visitor could write, draw or film with and the page can't show: it has no name here.
   const unnamed = [...fares.values()].filter((f) => !NAMES[f.model] && hasPlace(f)).map((f) => f.model);
 
   return {
+    named,
     unnamed,
     read,
     windows: facts.windows,

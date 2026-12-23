@@ -1,40 +1,27 @@
 /**
- * /aha/: v4's SiteAhaView. Aha, the agent app we run on our own platform: what it does (with its storage, and Aha Work,
- * the coding agent in early access inside Aha for Windows), its apps (LaTeX and TokensBeat News among them), each set as
- * a story with its own screenshot (../figures.tsx), and its store.
+ * /aha/: Aha, the assistant: what it does in a chat, its bots (beside the home page's picture of one), its apps, and
+ * Aha Work, the Windows app for code.
  */
-import { BookOpen, FileText, Gift, LayoutGrid, MessageCircle, Sparkles, Zap } from "lucide-react";
+import { Bot, Check, FileText, FolderOpen, Globe, Image, LayoutGrid } from "lucide-react";
 import { C } from "@/content/copy";
-import { ahaAppUrl, docUrl, links, NEWS_URL } from "@/content/links";
-import { pagePath, type SiteStatus } from "@/content/site";
+import { ahaAppUrl, docUrl, links } from "@/content/links";
+import { pagePath } from "@/content/site";
 import { useI18n } from "@/i18n";
 import { CtaArt } from "../CtaArt";
-import { Stories } from "../figures";
-import { CtaBand, FeatureCells, LinkButton, More, NotYet, PageHero, Section, SectionHead } from "../parts";
+import { Spread } from "../figures";
+import { CtaBand, FeatureCells, Lines, LinkButton, More, PageHero, Section, SectionHead } from "../parts";
 
 const TILES = [
-  { id: "chat", icon: MessageCircle, label: C.aha.today.chatTitle },
-  { id: "research", icon: BookOpen, label: C.aha.today.researchTitle },
-  { id: "images", icon: Sparkles, label: C.aha.today.imagesTitle },
-  { id: "documents", icon: FileText, label: C.aha.today.documentsTitle },
+  { id: "search", icon: Globe, label: C.aha.today.searchTitle },
+  { id: "files", icon: FileText, label: C.aha.today.filesTitle },
+  { id: "pictures", icon: Image, label: C.aha.today.picturesTitle },
+  { id: "projects", icon: FolderOpen, label: C.aha.today.projectsTitle },
+  { id: "bots", icon: Bot, label: C.aha.bots.eyebrow },
   { id: "apps", icon: LayoutGrid, label: C.aha.apps.eyebrow },
-  { id: "store", icon: Gift, label: C.aha.store.eyebrow },
 ] as const;
 
-const TODAY: readonly (readonly ["chat" | "research" | "images" | "documents" | "video" | "session" | "storage" | "code", SiteStatus])[] = [
-  ["chat", "live"],
-  ["research", "live"],
-  ["images", "live"],
-  ["documents", "live"],
-  ["video", "beta"],
-  ["session", "live"],
-  ["storage", "live"],
-  // Released inside Aha for Windows, shown for the accounts TokensBeat turns on (2026-11-16).
-  ["code", "early"],
-];
-
-/** The apps in the order the page sets them: LaTeX leads, the others two by two. Each is shown by its own screenshot. */
-const APPS = ["latex", "beads", "metro", "diary", "news"] as const;
+const TODAY = ["ask", "search", "files", "pictures", "projects", "session"] as const;
+const APPS = ["latex", "engineering", "metro", "beads", "diary", "readings"] as const;
 
 export function Aha() {
   const { lang, t } = useI18n();
@@ -45,10 +32,9 @@ export function Aha() {
       <PageHero
         id="aha-title"
         eyebrow={t(A.eyebrow)}
-        status="live"
         title={t(A.title)}
         lead={t(A.lead)}
-        note={t(A.phone)}
+        note={t(A.note)}
         actions={
           <>
             <LinkButton href={to.aha} variant="go">
@@ -76,43 +62,25 @@ export function Aha() {
 
       <Section id="aha-today">
         <SectionHead id="aha-today" eyebrow={t(A.today.eyebrow)} title={t(A.today.title)} />
-        <FeatureCells
-          items={TODAY.map(([id, status]) => ({
-            id,
-            status,
-            title: t(A.today[`${id}Title`]),
-            body: t(A.today[`${id}Body`]),
-            ...(id === "storage" ? { href: to.plazaStorage, linkLabel: t(C.common.plaza) } : {}),
-          }))}
-        />
+        <FeatureCells items={TODAY.map((id) => ({ id, title: t(A.today[`${id}Title`]), body: t(A.today[`${id}Body`]) }))} />
       </Section>
 
-      <Section id="aha-apps" band>
-        <SectionHead id="aha-apps" eyebrow={t(A.apps.eyebrow)} title={t(A.apps.title)} lead={t(A.apps.lead)} status="live" />
-        <Stories
-          items={APPS.map((id) => ({
-            id,
-            shot: id,
-            title: t(A.apps[id]),
-            body: t(A.apps[`${id}Body`]),
-            link: id === "news" ? { href: NEWS_URL, label: "news.tokensbeat.com" } : { href: ahaAppUrl(id), label: t("Open in Aha") },
-          }))}
-        />
+      <Section id="aha-bots" band>
+        <SectionHead id="aha-bots" eyebrow={t(A.bots.eyebrow)} title={t(A.bots.title)} lead={t(A.bots.lead)} />
+        <Spread shot="bot" points={(["tell", "runs", "waits"] as const).map((id) => ({ id, body: t(A.bots[id]) }))} />
       </Section>
 
-      <Section id="aha-store">
-        <SectionHead id="aha-store" eyebrow={t(A.store.eyebrow)} title={t(A.store.title)} status="live" />
-        <ul className="h-lines">
-          <li>
-            <Sparkles className="h-lines__icon" aria-hidden="true" focusable="false" />
-            <span>{t(A.store.readings)}</span>
-          </li>
-          <li>
-            <Zap className="h-lines__icon" aria-hidden="true" focusable="false" />
-            <span>{t(A.store.skills)}</span>
-          </li>
-        </ul>
-        <NotYet id="aha-store-missing" items={[t(A.store.consult)]} />
+      <Section id="aha-apps">
+        <SectionHead id="aha-apps" eyebrow={t(A.apps.eyebrow)} title={t(A.apps.title)} lead={t(A.apps.lead)} />
+        <FeatureCells items={APPS.map((id) => ({ id, title: t(A.apps[`${id}Title`]), body: t(A.apps[`${id}Body`]), href: ahaAppUrl(id), linkLabel: t(A.apps.open) }))} />
+      </Section>
+
+      <Section id="aha-work" band>
+        <SectionHead id="aha-work" eyebrow={t(A.work.eyebrow)} title={t(A.work.title)} lead={t(A.work.lead)} />
+        <Lines icon={Check} items={(["stays", "undo", "others"] as const).map((id) => t(A.work[id]))} />
+        <p className="h-after">
+          <More href={`${pagePath("home", lang)}#aha-work`}>{t(A.work.more)}</More>
+        </p>
       </Section>
 
       <CtaBand id="aha-cta" title={t(A.cta.title)} lead={t(A.cta.lead)} aside={<CtaArt art="aha" />}>

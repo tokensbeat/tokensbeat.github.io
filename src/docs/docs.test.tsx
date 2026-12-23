@@ -6,10 +6,12 @@ import { renderToString } from "react-dom/server";
 import { App } from "@/App";
 import { assemble, pages } from "@/entry-server";
 import { appPagePath, CONTENT_PAGES, DOC_SLUGS, docPath, LEGAL_IDS, legalPath, type ContentPage } from "@/content/routes";
-import { PAGE_IDS } from "@/content/site";
+import { HELP_GUIDES, PAGE_IDS } from "@/content/site";
+import { C } from "@/content/copy";
+import { homeFacts } from "@/home/facts";
 import FACTS from "@/home/facts.json";
-import { LANGS, missingZh, tagOf } from "@/i18n";
-import { CONTENT_DATA } from "./data";
+import { LANGS, missingZh, tagOf, translate } from "@/i18n";
+import { CONTENT_DATA, withModels } from "./data";
 import { contentEntries, contentMeta } from "./head";
 import { LEGAL_DOCS } from "./legal";
 import { resolveContentHref } from "./links";
@@ -17,43 +19,41 @@ import { renderMarkdown } from "./markdown";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const TEMPLATE = readFileSync(path.join(ROOT, "index.html"), "utf8");
-const { articles } = CONTENT_DATA;
+const { named } = homeFacts(FACTS);
+const DATA = withModels(CONTENT_DATA, named);
+const { articles } = DATA;
 /** Every address of this site a guide or a legal document may link to. */
 const KNOWN = new Set([...PAGE_IDS, ...CONTENT_PAGES].flatMap((p) => LANGS.map((l) => appPagePath(p, l))));
-/** Sections written here after the port (2026-11-02), as "<slug>#<section>": the Vue site never had them. */
-const ADDED_AFTER_PORT = new Set(["agent#phone-tasks", "compatible-apps#mika"]);
 
-describe("the docs, ported from the Vue site", () => {
+describe("the docs", () => {
   it("has every guide of /docs, in its order, at its address", () => {
     expect(articles.map((a) => a.slug)).toEqual([...DOC_SLUGS]);
     expect(docPath("quickstart", "en")).toBe("/docs/");
     expect(docPath("codex", "zh")).toBe("/zh/docs/codex/");
   });
 
-  it("has the sections written here after the port: Phone tasks in the Aha app, and Mika with your own key", () => {
-    const section = (slug: string, id: string) => articles.find((a) => a.slug === slug)!.sections.find((s) => s.id === id)!;
-    for (const key of ADDED_AFTER_PORT) expect(section(...(key.split("#") as [string, string])), key).toBeTruthy();
-    const phone = JSON.stringify(section("agent", "phone-tasks"));
-    for (const words of ["Set up and open", "“Aha phone agent”", "gemini-3.8-flash", "Wireless debugging", "accessibility service", "Android 12", "设置并打开", "无线调试", "无障碍服务"]) expect(phone).toContain(words);
-    const mika = JSON.stringify(section("compatible-apps", "mika"));
-    expect(mika).toContain("https://api.tokensbeat.com/v1");
-    expect(mika).toContain("/docs/agent#phone-tasks");
-    for (const lang of LANGS) expect(resolveContentHref("/docs/agent#phone-tasks", lang)!.href).toBe(`${docPath("agent", lang)}#phone-tasks`);
+  it("fills the price list's models into every example, and lists them all", () => {
+    expect(JSON.stringify(articles)).not.toMatch(/\{(gpt|claude|sonnet|opus|image)\}/);
+    const code = (slug: string) => articles.find((a) => a.slug === slug)!.sections.flatMap((s) => s.blocks.flatMap((b) => (b.type === "code" ? [b.code] : [])));
+    expect(code("codex").join("\n")).toContain(`model = "${named.gpt}"`);
+    for (const [size, model] of [["OPUS", named.opus], ["SONNET", named.sonnet], ["HAIKU", named.claude]]) expect(code("claude-code").filter((c) => new RegExp(`${size}_MODEL"?(?: = |: |=)"${model}"`).test(c)), size).toHaveLength(3);
+    expect(code("images").filter((c) => c.includes(named.image))).toHaveLength(3);
+    const { container } = render(<App lang="en" page="docs:models" content={DATA} />);
+    expect([...container.querySelectorAll("#groups code")].map((c) => c.textContent)).toEqual(named.makers.flatMap((m) => m.models));
   });
 
-  it("puts the account at console.tokensbeat.com (this site is tokensbeat.com), with a console link beside it", () => {
-    const words = JSON.stringify(articles);
-    // No sentence locates the account on the bare tokensbeat.com any more.
-    expect(words).not.toMatch(/(?<![\w./@-])tokensbeat\.com(?![\w/])/);
+  it("calls a guide what the help page calls it", () => {
+    for (const { id } of HELP_GUIDES) for (const lang of LANGS) expect(articles.find((a) => a.slug === id)!.title[lang], id).toBe(translate(lang, C.help.guides[id]));
+    expect(C.help.guides.lead).toContain(String(articles.length));
+  });
+
+  it("tells one story of the account: in the console, one kind of key, no balance in Aha", () => {
+    // No sentence locates the account on the bare tokensbeat.com, and none sells what isn't there any more.
+    expect(JSON.stringify(articles)).not.toMatch(/(?<![\w./@-])tokensbeat\.com(?![\w/])/);
+    expect(JSON.stringify(articles)).not.toMatch(/best price|official only|key plan|最优价格|仅官方|方案|Aha Code|news\.tokensbeat|subscription|订阅/i);
     const quickstart = articles.find((a) => a.slug === "quickstart")!.sections.find((s) => s.id === "prepare")!;
-    expect(JSON.stringify(quickstart)).toContain("Sign in at console.tokensbeat.com");
-    expect(JSON.stringify(quickstart)).toContain("在 console.tokensbeat.com 使用邮箱");
-    const links = quickstart.blocks.flatMap((b) => (b.type === "links" ? b.items.map((i) => i.href) : []));
-    expect(links).toEqual(["/login", "/purchase", "/keys", "/docs/billing"]);
+    expect(quickstart.blocks.flatMap((b) => (b.type === "links" ? b.items.map((i) => i.href) : []))).toEqual(["/login", "/purchase", "/keys"]);
     expect(resolveContentHref("/login", "zh")!.href).toBe("https://console.tokensbeat.com/login?lang=zh");
-    const agent = articles.find((a) => a.slug === "agent")!.sections.find((s) => s.id === "billing")!;
-    expect(JSON.stringify(agent)).toContain("the same account you use on console.tokensbeat.com");
-    expect(agent.blocks.some((b) => b.type === "links" && b.items.some((i) => i.href === "/dashboard"))).toBe(true);
   });
 
   it("writes the brand TokensBeat everywhere", () => {
@@ -137,7 +137,7 @@ describe("the Markdown of the legal documents", () => {
 
 describe.each(CONTENT_PAGES.flatMap((page) => LANGS.map((lang) => [page, lang] as const)))("%s in %s", (page, lang) => {
   it("renders one h1 named by the main landmark", () => {
-    render(<App lang={lang} page={page} content={CONTENT_DATA} />);
+    render(<App lang={lang} page={page} content={DATA} />);
     const h1s = screen.getAllByRole("heading", { level: 1 });
     expect(h1s).toHaveLength(1);
     expect(screen.getByRole("main")).toHaveAttribute("aria-labelledby", h1s[0].id);
@@ -156,7 +156,7 @@ describe("the content pages' prerender", () => {
   it("has Chinese for every word the Chinese pages show (the docs' words are their own, both languages)", () => {
     for (const page of CONTENT_PAGES) {
       missingZh.clear();
-      renderToString(createElement(App, { lang: "zh", page, content: CONTENT_DATA }));
+      renderToString(createElement(App, { lang: "zh", page, content: DATA }));
       expect([...missingZh], page).toEqual([]);
     }
   });
@@ -165,7 +165,7 @@ describe("the content pages' prerender", () => {
     const p = pages(FACTS).find((x) => x.file === "zh/docs/codex/index.html")!;
     const html = assemble(TEMPLATE, { ...p, body: p.render() });
     expect(html).toContain(`<html lang="${tagOf("zh")}" data-theme="light">`);
-    expect(html).toContain('<div id="root" data-page="docs:codex">');
+    expect(html).toContain('<div id="root" data-page="docs:codex"');
     expect(html).toContain('<link rel="canonical" href="https://tokensbeat.com/zh/docs/codex/" />');
     expect(html).toContain('<link rel="alternate" hreflang="en" href="https://tokensbeat.com/docs/codex/" />');
     const codex = articles.find((a) => a.slug === "codex")!;

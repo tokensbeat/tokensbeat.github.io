@@ -120,6 +120,14 @@ describe("the example day", () => {
     expect(facts.day.find((use) => use.what === "d-picture")!.spent).toBe(15);
   });
 
+  it("films with a model that has a price for 720p", () => {
+    const facts = homeFacts(changed((g) => {
+      const film = find(g, "seedance-2.0-sss").pricing!;
+      film.intervals = film.intervals!.filter((tier) => tier.tier_label !== "720p");
+    }));
+    expect(facts.day.find((use) => use.what === "d-film")!.model).toBe("Seedance 2.0 fast");
+  });
+
   it("goes on with the maker's nearest model when its own leaves the list, else with the cheapest of its kind", () => {
     const day = homeFacts(without("claude-opus-5-5", "nano-banana-3")).day;
     expect(day.find((use) => use.what === "d-letter")!.model).toBe("Claude Sonnet 5.5");
@@ -158,6 +166,20 @@ describe("a list the page can't be made from", () => {
   it("names what is priced and has no name here", () => {
     expect(F.unnamed).toEqual([]);
     expect(homeFacts(changed((g) => void (find(g, "gpt-6.2-sol").name = "gpt-6.4-nova"))).unnamed).toEqual(["gpt-6.4-nova"]);
+    // A speech model with a rate of its own is priced, but the page has no place for it.
+    expect(homeFacts(changed((g) => void (find(g, "gpt-4o-mini-tts").rate_multiplier = 1))).unnamed).toEqual([]);
+  });
+});
+
+describe("the models the docs name", () => {
+  it("are on the list, a stand-in of the same maker when the first choice has left it", () => {
+    expect(F.named).toMatchObject({ gpt: "gpt-6.1-terra", claude: "claude-haiku-5-5", sonnet: "claude-sonnet-5-5", opus: "claude-opus-5-5", image: "gpt-image-2" });
+    expect(homeFacts(without("gpt-6.1-terra", "claude-haiku-5-5", "claude-opus-5-5", "gpt-image-2")).named).toMatchObject({ gpt: "gpt-6.2-sol", claude: "claude-sonnet-5-5", opus: "claude-sonnet-5-5", image: "nano-banana-3" });
+  });
+
+  it("are every text, picture and film model, under its maker's name in the reader's language", () => {
+    expect(F.named.makers.flatMap((m) => m.models).sort()).toEqual([...F.texts, ...F.pictures, ...F.films].map((m) => m.model).sort());
+    expect(F.named.makers.find((m) => m.name.en === "Zhipu")).toEqual({ name: { en: "Zhipu", zh: "智谱" }, models: ["glm-5.4"] });
   });
 });
 

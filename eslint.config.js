@@ -24,8 +24,8 @@ export default tseslint.config(
     languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: globals.node },
   },
   {
-    // Its checks run inside the pages it opens.
-    files: ["scripts/browser.mjs"],
+    // Parts of them run inside the pages they open.
+    files: ["scripts/browser.mjs", "scripts/art/stills.mjs"],
     languageOptions: { globals: globals.browser },
   },
   {

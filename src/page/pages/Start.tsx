@@ -1,7 +1,7 @@
 /**
  * /start/ and /zh/start/: where invite links lead. A short title, then two choices side by side (stacked on a phone),
  * each a framed card with its picture, its address, one line of what it is and its one action; the whole card is the
- * link. The console (for building, on the night slab) and Aha (the agent app, on paper). Under them, the docs and pricing for a visitor who is not sure yet.
+ * link. The console (for building, on the night slab) and Aha (the assistant, on paper). Under them, the docs and the prices for a visitor who is not sure yet.
  *
  * A visitor who arrived with an invite code (?aff=CODE: a referral link to this page) goes to the console's sign-up
  * with it. The code is read in the browser after hydration (useSyncExternalStore: the prerendered page, and the first

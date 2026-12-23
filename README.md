@@ -12,6 +12,7 @@ Chinese. It is a Vite + React app, prerendered to static HTML, and published on 
 | `src/page/chrome.tsx`, `src/styles/frame.css` | The head, the foot, the type and the colours of every page |
 | `src/page/`, `src/docs/`, `src/content/` | The product pages, the docs and legal pages, and their words |
 | `scripts/facts.mjs` | The public price list and the newest downloads, read at every build |
+| `scripts/art/` | The programs that made the pictures of the sky and the title fonts |
 
 ## Develop
 
@@ -42,6 +43,21 @@ list can't be read, or no page can be made from it, the build takes the last goo
 (`/facts.json`), else the repository's, and leaves a warning. `HOME_FACTS=saved` takes the repository's without asking;
 `node scripts/facts.mjs` renews it. A model on the list that `src/home/models.json` gives no name is left out, and the
 build says which.
+
+The docs and the AI models page name models too, all of them from that list: `{gpt}`, `{claude}`, `{image}`… in an
+example (`src/content/examples.ts`) or a guide (`src/docs/articles.ts`) become one that is offered, and a test finds any
+model name in the pages that isn't on the list.
+
+## Pictures and fonts
+
+The home page's pictures of the sky and the two title fonts are made by programs in `scripts/art/`, by hand and only when
+they have to change; no build or check runs them. What each needs is written at its top.
+
+```sh
+python3 scripts/art/milkyway.py                        # the Milky Way, computed: src/home/img/sky-*.webp
+npm run build && node scripts/art/stills.mjs           # the stills and the link previews: src/home/img/still-*.webp, public/og
+npm run build && python3 scripts/art/fonts.py          # the title fonts, cut again for new Chinese headings: src/styles/fonts
+```
 
 ## Publish
 

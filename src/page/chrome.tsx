@@ -5,7 +5,7 @@
  * letter's two small pages have a head and a foot with only what such a page needs.
  */
 import { AHA_URL, consoleUrl } from "@/content/links";
-import { appPagePath, legalPath, type AppPage } from "@/content/routes";
+import { appPagePath, docPath, legalPath, type AppPage } from "@/content/routes";
 import { pagePath } from "@/content/site";
 import type { Facts } from "@/home/facts";
 import { sayIn } from "@/home/words";
@@ -109,6 +109,9 @@ export function Foot({ page, lang, facts }: { page: AppPage; lang: Lang; facts: 
       title: say("foot-look"),
       links: [
         { href: consoleUrl("/models", lang), label: say("foot-models") },
+        { href: docPath("quickstart", lang), label: say("foot-docs") },
+        { href: pagePath("help", lang), label: say("foot-help") },
+        { href: pagePath("status", lang), label: say("foot-status") },
         { href: homePlace(page, lang, "letter"), label: say("t-letter") },
       ],
     },

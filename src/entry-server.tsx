@@ -9,9 +9,10 @@
 import { StrictMode } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { App } from "./App";
+import { ModelsContext } from "./content/models";
 import { appPagePath, CONTENT_PAGES, isContentPage, LETTER_IDS, type AppPage, type LetterId } from "./content/routes";
 import { PAGE_IDS, type PageId } from "./content/site";
-import { CONTENT_DATA } from "./docs/data";
+import { CONTENT_DATA, withModels } from "./docs/data";
 import { contentEntries, contentHead } from "./docs/head";
 import { homeFacts, inWords, type Facts } from "./home/facts";
 import { Home, LETTER_API } from "./home/Home";
@@ -51,6 +52,8 @@ export function sitePaths(): string[] {
 
 export function pages(facts: Facts): PrerenderPage[] {
   const numbers = homeFacts(facts);
+  const models = numbers.named;
+  const content = withModels(CONTENT_DATA, models);
   const write = (page: AppPage, lang: Lang, template: PrerenderPage["template"], head: string, own: () => string): PrerenderPage => ({
     file: page === "404" ? "404.html" : `${appPagePath(page, lang).slice(1)}index.html`,
     template,
@@ -61,10 +64,12 @@ export function pages(facts: Facts): PrerenderPage[] {
   const hydrated = (page: AppPage, lang: Lang) => () => {
     const app = (
       <StrictMode>
-        <App lang={lang} page={page} content={isContentPage(page) ? CONTENT_DATA : null} />
+        <ModelsContext value={models}>
+          <App lang={lang} page={page} content={isContentPage(page) ? content : null} />
+        </ModelsContext>
       </StrictMode>
     );
-    return `<div id="root" data-page="${page}">${renderToString(app)}</div>`;
+    return `<div id="root" data-page="${page}" data-models="${escapeHtml(JSON.stringify(models))}">${renderToString(app)}</div>`;
   };
   const letterHead = (id: LetterId, lang: Lang) =>
     [`<title>${escapeHtml(sayIn(lang)(id === "confirm" ? "lc-title" : "lu-title"))}</title>`, `<meta name="robots" content="noindex" />`].join("\n    ");
