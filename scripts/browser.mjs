@@ -503,7 +503,7 @@ check("without scripts everything can be read, and nothing that needs them shows
   assert.equal(await page.locator(".still img").evaluate((image) => image instanceof HTMLImageElement && image.naturalWidth > 1000), true);
   await blue(page);
   for (const control of ["#tour-open", button, ".ask-head", ".signup form"]) assert.equal(await page.locator(control).isVisible(), false, `${control} does nothing here`);
-  assert.equal(await page.locator(".scale tbody tr").first().isVisible(), true);
+  assert.equal(await page.locator(".makers li li").first().isVisible(), true);
 });
 
 check("the price map on /pricing/ charges by the rules, and its list opens", { at: "" }, async ({ page }) => {
