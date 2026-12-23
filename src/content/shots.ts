@@ -1,7 +1,7 @@
 /**
  * The product pages' pictures: real captures of the products with example data, a light and a dark one in each language.
- * No real account, name, e-mail, balance, key or chat is in any of them. Aha's is the home page's (src/home/img); the
- * console's is in src/assets/shots, made from its mock build.
+ * No real account, name, e-mail, balance, key or chat is in any of them. They are in src/assets/shots; the console's is
+ * made from its mock build.
  *
  * Each has its words in both languages: the address on its frame, the alternative text, the caption and the credit.
  */
@@ -38,8 +38,8 @@ export const SHOTS: Readonly<Record<ShotId, Shot>> = {
     },
     caption: { en: "The bot has read two suppliers’ pages and asks before it opens the third.", zh: "机器人看完两家供应商的网页，打开第三家之前先来问你。" },
     credit: { en: "Aha · example data · 22 Dec 2026", zh: "Aha · 示例数据 · 2026 年 12 月 22 日" },
-    wide: { width: 2280, height: 1652, file: (theme, lang) => `../home/img/aha-${lang}-${theme}-wide.webp` },
-    tall: { width: 800, height: 1400, file: (theme, lang) => `../home/img/aha-${lang}-${theme}-tall.webp` },
+    wide: { width: 2280, height: 1652, file: (theme, lang) => `../assets/shots/aha-${lang}-${theme}-wide.webp` },
+    tall: { width: 800, height: 1400, file: (theme, lang) => `../assets/shots/aha-${lang}-${theme}-tall.webp` },
   },
   ticket: {
     host: "console.tokensbeat.com",
@@ -54,7 +54,7 @@ export const SHOTS: Readonly<Record<ShotId, Shot>> = {
 };
 
 /** The captures by their file (Vite gives each its hashed address under /assets/). */
-const FILES = import.meta.glob<string>(["../assets/shots/*.webp", "../home/img/aha-*.webp"], { eager: true, import: "default" });
+const FILES = import.meta.glob<string>("../assets/shots/*.webp", { eager: true, import: "default" });
 
 /** The address of a capture for a theme and a language. A missing one is a broken build. */
 export function captureSrc(capture: Capture, theme: Theme, lang: Lang): string {

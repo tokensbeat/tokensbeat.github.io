@@ -58,6 +58,14 @@ describe.each(LANGS)("the home page in %s", (lang) => {
     expectLinksToLand(lang);
   });
 
+  it("draws the bot that asks: one sentence for a screen reader, the page's own type, no screenshot", () => {
+    const figure = document.querySelector<HTMLElement>("#aha figure")!;
+    expect(within(figure).getByRole("img")).toHaveAccessibleName(say("aha-alt"));
+    expect(document.querySelector("#aha img")).toBeNull();
+    for (const id of ["aha-bot", "aha-read", "aha-ask", "aha-yes", "aha-no", "aha-daily"] as const) expect(figure).toHaveTextContent(say(id));
+    expect(figure.querySelector("figcaption")).toHaveTextContent(lang === "zh" ? /^这是一幅示意图，内容是示例。/ : /^A drawing with example data\./);
+  });
+
   it("names every supported model under its maker, and leaves no place unfilled", () => {
     expect(document.body.textContent).not.toMatch(/\{\w+\}|undefined|NaN|null/);
     const named = [...document.querySelectorAll(".makers > li")].map((li) => [li.querySelector("h3")!.textContent, ...[...li.querySelectorAll("li")].map((m) => m.firstChild!.textContent)]);

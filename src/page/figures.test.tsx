@@ -9,7 +9,6 @@ import { render, screen } from "@testing-library/react";
 import { App } from "@/App";
 import type { PageId } from "@/content/site";
 import { SHOTS, type ShotId } from "@/content/shots";
-import WORDS from "@/home/words.json";
 import { LANGS } from "@/i18n";
 import { PAGE_COMPONENTS } from "@/page/pages";
 import { prop, rules } from "@/test/css";
@@ -67,13 +66,6 @@ describe("the captures", () => {
           }
         }
       }
-    }
-  });
-
-  it("have the home page's words where the picture is the home page's", () => {
-    for (const lang of LANGS) {
-      expect(SHOTS.bot.alt[lang]).toBe(WORDS["aha-alt"][lang]);
-      expect(WORDS["aha-fig"][lang]).toContain(SHOTS.bot.caption[lang]);
     }
   });
 });

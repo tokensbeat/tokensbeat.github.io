@@ -1,5 +1,6 @@
 /**
- * The home page's drawings, made at build time as SVG: one plate for each of the six things. A plate is a little
+ * The home page's drawings, made at build time as SVG: one plate for each of the six things, and one of a bot on its
+ * round. A plate is a little
  * isometric scene; x runs to the lower right, y to the lower left, z up. What stands in it is counted from the real
  * thing: a bots' house has eight rooms, a key as many teeth as there are makers, a maker's tower a storey for each model.
  *
@@ -36,7 +37,7 @@ export function patterns(): string {
   return out.join("");
 }
 
-/** Draws back to front: whoever calls puts far things first. The finished drawing is fitted into a 2:1 window. */
+/** Draws back to front: whoever calls puts far things first. */
 class Plate {
   private out: string[] = [];
   private xs: number[] = [];
@@ -86,10 +87,13 @@ class Plate {
     this.out.push("</g>");
     return this;
   }
-  drawn(): Drawing {
+  /** The finished drawing, fitted into the 2:1 window the six share, or `close` into one of its own shape. */
+  drawn(close = false): Drawing {
     const [x0, x1, y0, y1] = [Math.min(...this.xs), Math.max(...this.xs), Math.min(...this.ys), Math.max(...this.ys)];
+    const inside = this.out.join("");
+    if (close) return { viewBox: [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8].map((v) => v.toFixed(0)).join(" "), inside };
     const w = Math.max((x1 - x0) / 0.6, ((y1 - y0) / 0.84) * 2);
-    return { viewBox: [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - w / 4, w, w / 2].map((v) => v.toFixed(0)).join(" "), inside: this.out.join("") };
+    return { viewBox: [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - w / 4, w, w / 2].map((v) => v.toFixed(0)).join(" "), inside };
   }
 }
 
@@ -200,6 +204,27 @@ export function letter(): Drawing {
     [21, 17, 19].forEach((w, q) => p.line([[x, y + 7.5 + q * 3.4, 35.6], [x + w, y + 7.5 + q * 3.4, 35.6]], ""));
   }
   return p.end().drawn();
+}
+
+/** A bot on its round: two pages read and ticked, the third not opened yet, with the bot's question pinned to it. */
+export function round(): Drawing {
+  const p = new Plate();
+  const [step, W, H] = [100, 74, 88];
+  p.box(-14, -10, -4, 3 * step + 2, 88, 4);
+  for (const x of [0, step]) {
+    p.right(x + W, -4, 0, 4, H, "cd").top(x, -4, H, W, 4).left(x, 0, 0, W, H, null, "p").left(x, 0, H - 13, W, 13, "cm");
+    [52, 38, 58, 46, 30].forEach((w, k) => p.left(x + 8, 0, 62 - k * 8, w, 2.6, null, "p"));
+    p.left(x + W - 25, 0, 7, 18, 18, "lm").line([[x + W - 21, 0, 15.5], [x + W - 17, 0, 11.5], [x + W - 11, 0, 20]], "");
+  }
+  const x = 2 * step;
+  p.left(x, 0, 0, W, H, null, "o").line([[x, 0, H - 13], [x + W, 0, H - 13]]);
+  p.left(x + 5, 10, 24, 64, 46, null, "p").left(x + 12, 10, 58, 34, 4, "cm").left(x + 12, 10, 50, 50, 4, null, "p");
+  p.left(x + 12, 10, 31, 22, 11, "lm").left(x + 39, 10, 31, 22, 11, null, "p");
+  for (const dx of [5, 69]) for (const z of [24, 70]) p.handle(x + dx, 10, z);
+  // The way so far, a stop in front of each page; then the bot, with its sign of six squares.
+  p.line([[W / 2, 50, 0], [x + 6, 50, 0]], "").handle(W / 2, 50, 0).handle(step + W / 2, 50, 0).box(x + 6, 36, 0, 32, 28, 24, "wm", "wm", "ld");
+  for (const dx of [12, 20, 28]) for (const z of [7, 14]) p.left(x + dx, 64, z, 4, 4, null, "k");
+  return p.drawn(true);
 }
 
 /** The six plates, in the page's order: Aha, Aha Work, a key, the models, the balance, the letter. `storeys`: each maker's models. */

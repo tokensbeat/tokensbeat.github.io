@@ -150,11 +150,22 @@ figcaption { width: min(676px, 100%); margin: 16px auto 0; font-size: 14px; line
 p.go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
 .quiet { background: var(--pill); }
 
-/* 01: Aha as it looks, by day and by night. */
-.shot { width: 100%; }
-.shot img { display: block; width: 100%; height: auto; border: solid var(--rule); border-width: 1px 0; }
-.night, [data-theme="dark"] .day { display: none; }
-[data-theme="dark"] .night { display: block; }
+/* 01: a bot that asks, drawn: the plate on its ground, and beside it what the bot says. */
+.drawn { width: 100%; }
+.round { display: grid; grid-template-columns: 2fr 1fr; border: solid var(--rule); border-width: 1px 0; }
+.round .plate { max-width: 500px; stroke-width: .7; }
+.asks { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 32px var(--pad) 0; border-left: 1px solid var(--rule); background: var(--paper); }
+.asks .big { font-size: 28px; line-height: 1.2; letter-spacing: -.02em; }
+.who, .daily { align-self: stretch; display: flex; align-items: center; gap: 10px; }
+.who { font-weight: 450; }
+.who svg { width: 20px; height: 12px; fill: var(--handle); }
+.asks span.mono { margin-left: auto; font-weight: 400; color: var(--soft); }
+.asks .at { align-self: stretch; padding: 9px 12px; border: 1px dashed var(--jade); font-size: 15px; }
+.answers { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.answers span { display: flex; align-items: center; gap: 8px; padding: 9px 14px 9px 11px; border: 1px solid var(--jade); font-weight: 450; }
+.answers span:first-child { background: var(--lime); }
+.answers svg { width: 16px; height: 16px; }
+.daily { margin: auto calc(-1 * var(--pad)) 0; padding: 20px var(--pad); border-top: 1px solid var(--rule); color: var(--soft); }
 
 /* 02: a file, before and after. */
 .ask { width: min(676px, 100%); margin: 0 auto 20px; padding: 12px 18px; border: 1px solid var(--rule); background: var(--wash); }
@@ -314,8 +325,8 @@ button.link { border: 0; background: none; padding: 0; }
 
 @media (max-width: 1000px) {
   .makers { columns: 2; }
-  .tour { grid-template-columns: 1fr; }
-  .told { border: 0; border-top: 1px solid var(--rule); }
+  .tour, .round { grid-template-columns: 1fr; }
+  .told, .asks { border: 0; border-top: 1px solid var(--rule); }
   .told .line { min-height: 3.2em; }
 }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 520px) {
@@ -339,8 +350,12 @@ button.link { border: 0; background: none; padding: 0; }
   .reading { padding: 32px 0; }
   .text { width: calc(100% - 32px); }
   figure { width: calc(100% - 32px); margin-top: 48px; }
-  .shot { width: 100%; }
-  .shot figcaption { width: calc(100% - 32px); }
+  .drawn { width: 100%; }
+  .drawn figcaption { width: calc(100% - 32px); }
+  .round .stage { padding: 16px 14px; }
+  .asks { padding: 24px 16px 0; }
+  .asks .big { font-size: 22px; }
+  .daily { margin: 6px -16px 0; padding: 16px; }
   .gap { height: 96px; }
   .lined { height: 107px; }
   .sheet-head { flex-direction: column; align-items: flex-start; gap: 18px; }
