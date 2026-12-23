@@ -988,8 +988,8 @@ export const DOC_ARTICLES: DocArticle[] = [
           {
             type: "note",
             text: l(
-              "A picture usually takes 15 to 45 seconds, sometimes up to two minutes. Give the request a long timeout.",
-              "生成一张图片通常要 15 到 45 秒，有时会到两分钟。请把请求的超时时间设长一些。",
+              "A picture usually takes 15 to 45 seconds, sometimes several minutes. Give the request a long timeout. After a minute the answer begins, with status 200 and blank lines, so that the connection stays open; the picture follows. If the picture fails after that, the answer has an error instead of data: look for it first.",
+              "生成一张图片通常要 15 到 45 秒，有时要几分钟。请把请求的超时时间设长一些。超过一分钟时，回答会先以状态码 200 和空行开始，让连接保持打开，图片随后送到。如果图片在这之后失败，回答里是 error 而不是 data，请先检查它。",
             ),
           },
           {
