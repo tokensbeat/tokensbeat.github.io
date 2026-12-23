@@ -16,7 +16,7 @@ import { AHA_URL, API_BASE_URL, CONSOLE_ORIGIN } from "@/content/links";
 import { SEO } from "@/content/seo";
 import { pagePath, type PageId } from "@/content/site";
 import { sayIn } from "@/home/words";
-import { fill, LANGS, tagOf, translate, type Lang, type Vars } from "@/i18n";
+import { LANGS, tagOf, translate, type Lang } from "@/i18n";
 
 /** tokensbeat.com: the one origin whose build search engines may index. */
 export const PRODUCTION_SITE_URL = "https://tokensbeat.com";
@@ -31,11 +31,8 @@ export function pageUrl(page: PageId, lang: Lang): string {
   return `${SITE_URL}${pagePath(page, lang)}`;
 }
 
-/** A page's words for search and sharing; `vars` fill their `{name}` places. */
-function pageMeta(page: PageId, lang: Lang, vars?: Vars) {
-  const text = SEO[page][lang];
-  return { title: text.title, description: fill(text.description, vars), url: pageUrl(page, lang) };
-}
+/** A page's words for search and sharing, and its address. */
+const pageMeta = (page: PageId, lang: Lang) => ({ ...SEO[page][lang], url: pageUrl(page, lang) });
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export function escapeHtml(text: string): string {
@@ -52,8 +49,8 @@ export type JsonLd = Record<string, unknown>;
 const ORG_ID = `${SITE_URL}/#organization`;
 const SITE_ID = `${SITE_URL}/#website`;
 
-export function structuredData(page: PageId, lang: Lang, vars?: Vars): JsonLd[] {
-  const meta = pageMeta(page, lang, vars);
+export function structuredData(page: PageId, lang: Lang): JsonLd[] {
+  const meta = pageMeta(page, lang);
   const out: JsonLd[] = [];
   if (page === "home") {
     out.push(
@@ -161,9 +158,9 @@ export function headFromMeta(m: HeadMeta, lang: Lang): string {
 }
 
 /** The tags for one of the site's pages' <head>, after the charset and viewport. */
-export function headTags(page: PageId, lang: Lang, vars?: Vars): string {
-  const { title, description } = pageMeta(page, lang, vars);
-  return headFromMeta({ title, description, urls: { en: pageUrl(page, "en"), zh: pageUrl(page, "zh") }, jsonLd: structuredData(page, lang, vars) }, lang);
+export function headTags(page: PageId, lang: Lang): string {
+  const { title, description } = pageMeta(page, lang);
+  return headFromMeta({ title, description, urls: { en: pageUrl(page, "en"), zh: pageUrl(page, "zh") }, jsonLd: structuredData(page, lang) }, lang);
 }
 
 /** robots.txt: every page allowed; the sitemap only in an indexable build (a preview has none, its pages say noindex). */

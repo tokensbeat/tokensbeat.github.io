@@ -2,7 +2,7 @@
 # (deploy/singapore: its timer fetches the newest release every five minutes; tokensbeat/tokensbeat.github.io#16):
 #   - on a push to main, and by hand (a run by hand of another branch, or a pull request, builds, checks and packs it,
 #     never publishes it);
-#   - every six hours, to refresh the home page's prices and the status page's snapshot, as the Pages workflow does.
+#   - every six hours, to refresh the home page's models and the status page's snapshot, as the Pages workflow does.
 # The build job checks (typecheck, lint, tests, the public-text check), builds for SITE_ORIGIN (indexable: the sitemap
 # is written) with the live checks on API_ORIGIN and the status probe off, checks the build (scripts/check-dist.mjs, the
 # built-site tests and, but for the six-hourly run, scripts/browser.mjs in the runner's Chrome), probes the status into

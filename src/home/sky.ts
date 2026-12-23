@@ -382,7 +382,8 @@ export function sky(root: HTMLElement, { still, lost }: { still: boolean; lost: 
     if (hand?.id !== e.pointerId) return;
     const x = e.clientX - hand.x;
     const y = e.clientY - hand.y;
-    if (!hand.far && Math.hypot(x, y) < 5) return;
+    // A finger that goes up or down scrolls the page; the browser says so only after its first moves.
+    if (!hand.far && (Math.hypot(x, y) < 5 || (e.pointerType === "touch" && Math.abs(y) > Math.abs(x)))) return;
     hand.far = true;
     root.dataset.held = "";
     const { band, degree } = lie(width, height, turn);

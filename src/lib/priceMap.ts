@@ -1,7 +1,7 @@
 /**
  * What the gateway's public price list (GET /api/v1/model-plaza/prices) charges for each model (readPlaza,
- * cheapestFares), for the home page's tables (src/home/facts.ts) and the price maps of /pricing/
- * (src/page/PriceMap.tsx). The maps are metro lines, one a model family (./family.ts, with its logo), each model a
+ * cheapestFares), for the price maps of /pricing/ (src/page/PriceMap.tsx); the home page reads the models' names from it
+ * (src/home/facts.ts). The maps are metro lines, one a model family (./family.ts, with its logo), each model a
  * station once, at the lowest price a group sells it for, at standard hours, the base tier. The price list has only the
  * groups anyone can buy from (no exclusive, private or subscription group: the gateway leaves them out) and only what
  * this file reads.
@@ -36,16 +36,12 @@ export interface PlazaPricing {
   per_request_price?: number | null;
   /** The size tiers of a model priced by the piece ("480p", "1K"). */
   intervals?: { per_request_price?: number | null; tier_label?: string }[];
-  /** The most input tokens the price holds for, where longer requests cost more. */
-  base_input_tokens?: number;
 }
 export interface PlazaModel {
   name: string;
   pricing?: PlazaPricing | null;
   /** The model's own rate in the group, billed instead of the group's. */
   rate_multiplier?: number;
-  /** The largest time-of-day multiplier above 1, where the price is not the same all day. */
-  peak_multiplier?: number;
 }
 export interface PlazaGroup {
   id: number;
@@ -81,10 +77,8 @@ export function readPlaza(body: unknown): PlazaGroup[] | null {
             intervals: Array.isArray(p.intervals)
               ? p.intervals.filter(isRecord).map((iv) => ({ per_request_price: num(iv.per_request_price), tier_label: typeof iv.tier_label === "string" ? iv.tier_label : undefined }))
               : [],
-            base_input_tokens: num(p.base_input_tokens) ?? undefined,
           },
           rate_multiplier: num(m.rate_multiplier) ?? undefined,
-          peak_multiplier: num(m.peak_multiplier) ?? undefined,
         },
       ];
     });
@@ -116,10 +110,6 @@ export interface Fare {
   unit: number | null;
   /** The named size tiers' prices, as the list orders them. */
   tiers: { label: string; price: number }[];
-  /** The most input tokens the token prices hold for; null when they hold for any. */
-  upTo: number | null;
-  /** The price is higher at some hours. */
-  peak: boolean;
 }
 
 const modeOf = (m: PlazaModel): BillingMode => {
@@ -128,7 +118,7 @@ const modeOf = (m: PlazaModel): BillingMode => {
 };
 
 /** Speech and embedding models, by name: the list has no kind for them. */
-export const NOT_CHAT = /(?:^|-)(?:realtime|tts|transcribe|asr|embedding)(?:-|$)/;
+const NOT_CHAT = /(?:^|-)(?:realtime|tts|transcribe|asr|embedding)(?:-|$)/;
 
 /** The rate a model is charged at in this group; null when the list does not say (the head of this file). */
 function rateOf(mode: BillingMode, g: PlazaGroup, m: PlazaModel): number | null {
@@ -150,7 +140,7 @@ export function fareOf(group: PlazaGroup, model: PlazaModel): Fare {
     const price = scaled(iv.per_request_price, rate);
     return price == null ? [] : [{ label: iv.tier_label ?? "", price }];
   });
-  const base = { model: model.name, family: familyOf(model.name), group, mode, tiers: tiers.filter((tier) => tier.label), upTo: p?.base_input_tokens ?? null, peak: (model.peak_multiplier ?? 1) > 1 };
+  const base = { model: model.name, family: familyOf(model.name), group, mode, tiers: tiers.filter((tier) => tier.label) };
   if (mode === "token") return { ...base, input: scaled(p?.input_price, rate, 1_000_000), output: scaled(p?.output_price, rate, 1_000_000), unit: null };
   // With size tiers, the tiers are the prices (the console's table shows them, not the base): the lowest of them.
   return { ...base, input: null, output: null, unit: tiers.length ? Math.min(...tiers.map((tier) => tier.price)) : scaled(p?.per_request_price, rate) };

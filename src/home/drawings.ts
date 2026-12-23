@@ -1,7 +1,7 @@
 /**
  * The home page's drawings, made at build time as SVG: one plate for each of the six things. A plate is a little
  * isometric scene; x runs to the lower right, y to the lower left, z up. What stands in it is counted from the real
- * thing: a bots' house has eight rooms, a key as many teeth as there are makers, a bar the height of its price.
+ * thing: a bots' house has eight rooms, a key as many teeth as there are makers, a maker's tower a storey for each model.
  *
  * A fill is named by its ground and its texture: c sky, l lime, w paper; m a fine grid, d dots.
  */
@@ -153,20 +153,20 @@ function key(makers: number): Drawing {
   return p.end().drawn();
 }
 
-/**
- * Every text model on the list, cheap to dear: in front what a million tokens cost to read, behind them to write. The
- * heights are the prices themselves, on one scale.
- */
-function bars(prices: readonly { input: number; output: number }[]): Drawing {
+/** The models by their makers: a tower for each maker, the tall ones behind, and a storey for each of its models. */
+function towers(storeys: readonly number[]): Drawing {
   const p = new Plate();
-  const s = 168 / prices.length;
-  const k = 88 / Math.max(...prices.map((m) => m.output));
-  p.box(-8, -4, -4, 184, 62, 4);
-  for (let q = 1; q < 5; q++) p.line([[-8, -4, q * 22], [176, -4, q * 22]]);
-  p.line([[-8, -4, 0], [-8, -4, 88]]).move(0, 0);
-  prices.forEach((m, i) => p.box(i * s, 6, 0, s * 0.66, 14, Math.max(0.8, m.output * k), "lm", "lm", "ld"));
-  p.end();
-  prices.forEach((m, i) => p.box(i * s, 32, 0, s * 0.66, 14, Math.max(0.8, m.input * k), "cm"));
+  const side = Math.ceil(Math.sqrt(storeys.length));
+  const [step, foot, high] = [46, 30, 12];
+  p.box(-10, -10, -4, side * step + 4, side * step + 4, 4);
+  const places = Array.from({ length: side * side }, (_, i) => [i % side, Math.floor(i / side)]).sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || b[0] - a[0]);
+  [...storeys]
+    .sort((a, b) => b - a)
+    .forEach((n, i) => {
+      const [x, y] = places[i].map((v) => v * step);
+      for (let k = 0; k < n - 1; k++) p.box(x, y, k * high, foot, foot, high - 2.4);
+      p.move(0, -7).box(x, y, (n - 1) * high, foot, foot, high - 2.4, "lm", "lm", "ld").end();
+    });
   return p.drawn();
 }
 
@@ -202,7 +202,7 @@ export function letter(): Drawing {
   return p.end().drawn();
 }
 
-/** The six plates, in the page's order: Aha, Aha Work, a key, the prices, the balance, the letter. */
-export function plates(texts: readonly { input: number; output: number }[], makers: number): Drawing[] {
-  return [aha(), ahaWork(), key(makers), bars(texts), balance(), letter()];
+/** The six plates, in the page's order: Aha, Aha Work, a key, the models, the balance, the letter. `storeys`: each maker's models. */
+export function plates(storeys: readonly number[]): Drawing[] {
+  return [aha(), ahaWork(), key(storeys.length), towers(storeys), balance(), letter()];
 }

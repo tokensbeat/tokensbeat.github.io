@@ -43,7 +43,7 @@ export type DocBlock =
   | { type: "code"; label: string; code: string }
   | { type: "table"; headings: DocText[]; rows: DocText[][] }
   | { type: "links"; items: { label: DocText; href: string }[] }
-  /** Every text, picture and film model on the price list, maker by maker (./data.ts fills `makers`). */
+  /** Every model on the price list, maker by maker (./data.ts fills `makers`). */
   | { type: "models"; headings: DocText[]; makers: NamedModels["makers"] };
 export interface DocSection {
   id: string;
@@ -94,13 +94,13 @@ export const DOC_ARTICLES: DocArticle[] = [
     sections: [
       {
         id: "connect",
-        title: l("One address for every model", "一个地址，所有模型"),
+        title: l("One address for your programs", "一个地址，接入你的程序"),
         blocks: [
           {
             type: "text",
             text: l(
-              "With one TokensBeat key your program can call the models of several makers. TokensBeat answers in the formats of OpenAI and of Anthropic, and every request is paid from your account’s balance.",
-              "有了一把 TokensBeat 密钥，你的程序就能调用多家公司的模型。TokensBeat 支持 OpenAI 和 Anthropic 两种接口格式，每次请求都从账户余额里扣费。",
+              "With a TokensBeat key your own programs can use the same models as Aha. TokensBeat answers in the formats of OpenAI and of Anthropic, and every request is paid from your account’s balance.",
+              "有了 TokensBeat 密钥，你自己的程序就能用上和 Aha 一样的模型。TokensBeat 支持 OpenAI 和 Anthropic 两种接口格式，每次请求都从账户余额里扣费。",
             ),
           },
           { type: "code", label: "Base URL", code: "https://api.tokensbeat.com/v1" },
@@ -367,16 +367,16 @@ export const DOC_ARTICLES: DocArticle[] = [
           {
             type: "text",
             text: l(
-              "These text, picture and film models are on the public price list. In a request, write the name exactly as it stands here.",
-              "公开价格表上有下面这些文字、图片和视频模型。在请求里，模型名要和这里写的完全一样。",
+              "These models are on the public price list. In a request, write the name exactly as it stands here.",
+              "公开价格表上有下面这些模型。在请求里，模型名要和这里写的完全一样。",
             ),
           },
           { type: "models", headings: [l("Made by", "开发公司"), l("Name in a request", "请求里的模型名")], makers: [] },
           {
             type: "note",
             text: l(
-              "Models come and go. The list your own key returns is the one that counts, and it has the models for speech and embeddings, too.",
-              "模型会有增减，以你自己的密钥查到的列表为准，语音和向量模型也在那份列表里。",
+              "Models come and go. The list your own key returns is the one that counts.",
+              "模型会有增减，以你自己的密钥查到的列表为准。",
             ),
           },
         ],
