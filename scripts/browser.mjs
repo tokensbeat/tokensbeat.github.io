@@ -434,6 +434,27 @@ check("day to night is one fade of 0.9 seconds, none with reduced motion, and qu
   assert.equal(await theme(), "dark");
 });
 
+check("the foot: the name runs from the head's left end to its right one on every width, and its button turns day to night", { at: "/docs/" }, async ({ page }) => {
+  for (const width of [2560, 1440, 961, 760, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const [left, right, end] = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const name = /** @type {HTMLElement} */ (document.querySelector(".name"));
+      const letters = document.createRange();
+      letters.selectNodeContents(name);
+      const { left, right } = letters.getBoundingClientRect();
+      // The first letter's and the last one's own room, and the spacing after the last, in em.
+      const em = parseFloat(getComputedStyle(name).fontSize);
+      return [left + 0.02 * em, innerWidth - (right - 0.0203 * em + 0.045 * em), name.getBoundingClientRect().bottom + scrollY - document.documentElement.scrollHeight];
+    });
+    const edge = width > 760 ? 32 : 24;
+    for (const [side, room] of /** @type {const} */ ([["left", left], ["right", right]])) assert.ok(Math.abs(room - edge) < 2, `${width}: ${room} px ${side} of the name, not ${edge}`);
+    assert.ok(Math.abs(end) < 1, `${width}: ${end} px under the name`);
+  }
+  await page.locator(".foot .light").click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+});
+
 check("day and night: the system's choice until the visitor makes one, which every page and visit keeps", { at: "/docs/", as: { colorScheme: "dark" } }, async ({ page }) => {
   const theme = () => page.locator("html").getAttribute("data-theme");
   assert.equal(await theme(), "dark");

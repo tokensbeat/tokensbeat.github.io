@@ -67,7 +67,8 @@ describe.each(LANGS)("the home page in %s", (lang) => {
   it("says no price of a model and no cost of a use: its only amounts are the smallest top-ups", () => {
     const main = document.querySelector("main")!;
     expect(main.textContent!.match(/[$¥€]\s?\d[\d.]*|\d[\d.]* ?(?:美元|美分|元|dollars?|cents?)/g)).toEqual(lang === "zh" ? ["5 美元", "15 美元"] : ["$5", "$15"]);
-    expect(main.querySelector("a[href*=pricing]")).toBeNull();
+    // Nor does it lead to the prices, its head and foot included.
+    expect(document.querySelector("a[href*=pricing]")).toBeNull();
   });
 
   it("keeps the letter's form shut and says that it opens soon", () => {
