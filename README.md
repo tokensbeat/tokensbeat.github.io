@@ -36,7 +36,8 @@ npm run preview          # serves dist/ on http://127.0.0.1:4331
 `VITE_HOME_SITE_URL` is the public origin. Only a build for `https://tokensbeat.com` is indexable; any other origin
 marks every page `noindex` and writes no sitemap. `VITE_HOME_API_ORIGIN` is where the pages' live checks go (prices,
 top-up status, API health). `VITE_HOME_LETTER_API` is the daily letter's server: with it the sign-up form and the
-letter's pages are open; without it they say that sign-up opens soon and send nothing.
+letter's pages are open; without it they say that sign-up opens soon and send nothing. The release for tokensbeat.com has
+it. The GitHub Pages build doesn't, because the letter's server answers tokensbeat.com only.
 
 The home page's prices are the public price list's at the time of the build, and the page says when that was. If the
 list can't be read, or no page can be made from it, the build takes the last good one: the published site's
