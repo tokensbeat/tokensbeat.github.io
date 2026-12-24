@@ -60,6 +60,9 @@ npm run build && python3 scripts/art/fonts.py          # the title fonts, cut ag
 
 ## Publish
 
+`main` takes changes only through a pull request whose `build` check passed; nobody can force-push or delete it (the
+repository's ruleset `main`). No review is required.
+
 Two workflows check and build on every push to `main`, every six hours (to refresh the models, the downloads and the status
 page's snapshot, `status.json`) and by hand:
 
