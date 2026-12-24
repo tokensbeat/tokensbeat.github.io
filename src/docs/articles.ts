@@ -929,6 +929,31 @@ export const DOC_ARTICLES: DocArticle[] = [
           },
         ],
       },
+      {
+        id: "title",
+        title: l("A title for the conversation", "生成对话标题"),
+        blocks: [
+          { type: "text", text: l("Add this field to the first request of a conversation, and the answer brings a short title with it, for example for your list of conversations. It works with every text model and costs nothing.", "在对话的首次请求中加上这个字段，响应中就会附带一个简短的标题，例如可显示在你的对话列表中。所有文本模型都支持，且不额外收费。") },
+          { type: "code", label: "JSON", code: '{\n  "title": { "enabled": true }\n}' },
+          {
+            type: "table",
+            headings: [l("Address", "接口地址"), l("In one piece", "完整返回时"), l("As it is written", "流式返回时")],
+            rows: [
+              [same("/v1/chat/completions"), same("choices[0].message.title"), l("choices[0].delta.title, in the piece with finish_reason", "choices[0].delta.title，位于带 finish_reason 的那一段")],
+              [same("/v1/messages"), same("title"), l("delta.title in message_delta", "message_delta 中的 delta.title")],
+              [same("/v1/responses"), same("title"), l("response.title in response.completed", "response.completed 中的 response.title")],
+            ],
+          },
+          {
+            type: "list",
+            items: [
+              l("When the answer is over, it waits up to 5 seconds for its title.", "回答结束后，最多再等 5 秒获取标题。"),
+              l("An answer can come without a title, for example after a refusal or an error.", "响应可能不含标题，例如在拒绝或出错后。"),
+            ],
+          },
+          { type: "note", text: l("The title is always written by DeepSeek V4.1 Flash on our inference server, whichever model answers. For it we send the first question of the conversation, at most 1,000 characters, and nothing else. This happens only when a request asks for a title.", "无论由哪个模型回答，标题始终由我们推理服务器上的 DeepSeek V4.1 Flash 生成。为此，我们只发送对话的第一个问题（最多 1,000 个字符），不发送其他内容。仅在请求要求生成标题时才会发送。") },
+        ],
+      },
     ],
   },
   {
@@ -943,6 +968,8 @@ export const DOC_ARTICLES: DocArticle[] = [
         blocks: [
           { type: "text", text: l("POST /v1/responses takes a model and an input. This example gets the answer as it is written.", "POST /v1/responses 接收模型名和输入。这个示例会边写边返回。") },
           { type: "code", label: "cURL", code: RESPONSES_CURL },
+          { type: "text", text: l("A request here can ask for a title for the conversation, too.", "这里的请求也可以要求生成对话标题。") },
+          { type: "links", items: [{ label: l("A title for the conversation", "生成对话标题"), href: "/docs/chat-completions" }] },
         ],
       },
       {

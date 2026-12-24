@@ -1,4 +1,4 @@
-Version: 2026-12-23
+Version: 2026-12-24
 
 These Terms of Service (the "Terms") govern your use of {{site_name}} — the website at {{site_host}}, the API endpoint at {{api_host}}, {{agent_name}}, the agent application at {{agent_host}}, and every related console, key, credit and feature (together, the "Service"). The Service is operated by the operator of {{site_host}} ("we", "us"). By creating an account, buying credits or sending a request to the Service you agree to these Terms and to our [Privacy Policy](/legal/privacy). If you do not agree, do not use the Service.
 
@@ -6,7 +6,7 @@ These Terms of Service (the "Terms") govern your use of {{site_name}} — the we
 
 The Service gives you one account and one balance for using AI models and tools:
 
-- **API access.** Requests sent to {{api_host}} with your API key are forwarded to the model provider that serves the requested model (for example OpenAI, Anthropic, Google, xAI, Moonshot, Zhipu, DeepSeek or MiniMax, or models we host ourselves such as Qwen). Which models are available, and at what price, is shown in the Model Plaza and may change at any time. Discount groups serve the same models at a lower price by relaying requests through trusted third parties (see the [Privacy Policy](/legal/privacy)); their availability can vary.
+- **API access.** Requests sent to {{api_host}} with your API key are forwarded to the model provider that serves the requested model (for example OpenAI, Anthropic, Google, xAI, Moonshot, Zhipu, DeepSeek or MiniMax, or models we host ourselves such as DeepSeek V4.1 Flash). Which models are available, and at what price, is shown in the Model Plaza and may change at any time. Discount groups serve the same models at a lower price by relaying requests through trusted third parties (see the [Privacy Policy](/legal/privacy)); their availability can vary.
 - **{{agent_name}}.** Our agent: a web application with chat, coding, research, image generation and video generation. {{agent_name}} uses the same account and balance.
 - **Console.** Dashboards, API keys, usage records, purchases, subscriptions, redeem and promo codes, gift cards and the affiliate programme.
 
