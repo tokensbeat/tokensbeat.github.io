@@ -31,7 +31,7 @@ You agree to use the Service only in a lawful way and in line with the usage pol
 
 **Automatic review.** To protect the Service and comply with provider policies, requests may be scanned by automated safety classifiers before or after they are served. Flagged requests may be blocked, recorded with an excerpt for review, and lead to warnings, feature restrictions or closure of the account. We may report illegal content to the authorities where the law requires it.
 
-**Self-hosted video model.** The video generator is a limited preview, available to selected accounts. It runs on our own hardware and applies fewer content filters than the hosted providers. You alone are responsible for every video you generate with it, including the prompts and reference images you supply.
+**Self-hosted video model.** The video model of the group Cyber is a limited preview, available to selected accounts. It runs on our own hardware and applies fewer content filters than the hosted providers. You alone are responsible for every video you generate with it, including the prompts and reference images you supply.
 
 ## 3a. Face swap and pictures of people
 
