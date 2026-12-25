@@ -1,4 +1,4 @@
-Version: 2026-12-25
+Version: 2026-12-27
 
 These Terms of Service (the "Terms") govern your use of {{site_name}} — the website at {{site_host}}, the API endpoint at {{api_host}}, {{agent_name}}, the agent application at {{agent_host}}, and every related console, key, credit and feature (together, the "Service"). The Service is operated by the operator of {{site_host}} ("we", "us"). By creating an account, buying credits or sending a request to the Service you agree to these Terms and to our [Privacy Policy](/legal/privacy). If you do not agree, do not use the Service.
 
@@ -63,6 +63,7 @@ Where {{agent_name}} offers it, you can share a project with up to 10 people you
 - **Who pays.** Each person pays for the tasks they ask, from their own account. No task is charged to another member.
 - **What you add.** A file added to a shared project belongs to the project's owner and counts in the owner's storage; when you add one of your own files, a copy goes in and your original stays yours. What you added stays in the project after you leave or are removed. You are responsible for what you add, as for any Input and Output (section 4): you must have the right to share it with the project's members, and sections 3 and 3a apply to it.
 - **Leaving and removal.** A member can leave at any time, and the owner can remove a member at any time. Either ends that person's access at once and ends their tasks in the project; members keep a task's history up to its end.
+- **If the owner deletes their account.** The project stays with its members: it passes, with its shared folder, to the member who joined first, or to the next one if that member cannot take it over. From then on its files count in the new owner's storage. The tasks the former owner asked in it are deleted, and their name is removed from what they added. An owner who does not want this can remove the members or delete the project before deleting the account. A project nobody else is in is deleted with the account.
 
 ## 4. Your content and model output
 

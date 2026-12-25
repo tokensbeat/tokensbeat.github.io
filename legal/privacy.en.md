@@ -1,4 +1,4 @@
-Version: 2026-12-26
+Version: 2026-12-27
 
 This Privacy Policy explains what personal data {{site_name}} ({{site_host}}, {{api_host}} and {{agent_name}}, our agent at {{agent_host}} — the "Service") collects, why, who it is shared with, and how long it is kept. The controller is the operator of {{site_host}} ("we"). It forms part of our [Terms of Service](/legal/terms).
 
@@ -94,7 +94,7 @@ We do not sell personal data and we do not share it with advertisers. Where a re
 | Safety and moderation events | As long as needed to enforce our policies and defend claims |
 | Administrator audit logs | 180 days |
 
-When you delete your account we delete your account data, chats, uploads, generated media and projects, and keep only the records that the law or an open dispute requires. These are orders, payments, referral withdrawals, gift cards and balance and referral ledgers, which include the name and e-mail address given at checkout, the payout wallet address and a gift card's recipient e-mail address; they are kept for the period the law requires.
+When you delete your account we delete your account data, chats, uploads, generated images and projects. A project or LaTeX document that you share with others by name in {{agent_name}} passes to one of these people, without showing them your name. Videos that our own video model made in {{agent_name}} are not deleted with the account; if you do not want to leave them, delete them in {{agent_name}} first. After the deletion we keep the records for which the table above gives a longer period, and those that the law or an open dispute requires. The latter are orders, payments, referral withdrawals, gift cards and balance and referral ledgers, which include the name and e-mail address given at checkout, the payout wallet address and a gift card's recipient e-mail address; they are kept for the period the law requires.
 
 ## 5. Your rights
 
