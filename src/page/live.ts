@@ -67,6 +67,8 @@ export async function plazaPrices(signal?: AbortSignal): Promise<{ state: "open"
 export interface StatusSnapshot {
   version: 1;
   generated_at: string;
+  /** The commit the site was built from; a build by hand on a computer names none. */
+  commit?: string;
   probes: Record<string, { ok: boolean | null; status: number; checked_at: string }>;
 }
 

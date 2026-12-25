@@ -4,7 +4,8 @@
  * each with the time. /status/ shows Aha from it ("Checked when the site was last published, at …"), because Aha lets
  * no other site read its health check, and shows Unknown once the probe is 13 hours old. scripts/prerender.mjs writes
  * it on a build unless HOME_STATUS_PROBE=0; the Pages workflow builds with the probe off, checks the build, then runs
- * this alone just before it publishes, and again on its six-hourly schedule (.github/workflows/pages.yml):
+ * this alone just before it publishes, and again on its six-hourly schedule (.github/workflows/pages.yml). There it also
+ * names the commit the site was built from (GITHUB_SHA), so that anybody can see which words are online:
  *
  *   node scripts/status-snapshot.mjs [--dist dist]
  *
@@ -40,7 +41,8 @@ export async function probe(url) {
  */
 export async function writeStatusSnapshot(dist) {
   const results = await Promise.all(STATUS_PROBES.map(async (p) => /** @type {const} */ ([p.id, await probe(p.url)])));
-  const snapshot = { version: 1, generated_at: new Date().toISOString(), probes: Object.fromEntries(results) };
+  const commit = process.env.GITHUB_SHA;
+  const snapshot = { version: 1, generated_at: new Date().toISOString(), ...(commit ? { commit } : {}), probes: Object.fromEntries(results) };
   const out = path.join(dist, "status.json");
   await writeFile(`${out}.tmp`, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(`${out}.tmp`, out);
