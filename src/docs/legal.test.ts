@@ -24,9 +24,12 @@ describe("the legal documents' text (legal/)", () => {
     expect(source).not.toMatch(/\baha\b/i);
   });
 
-  // Production left Microsoft Azure on 2026-11-17: a document naming it would tell users their data is somewhere it is not.
-  it.each(FILES)("%s names no Azure service", (name) => {
-    expect(readFileSync(path.join(LEGAL, name), "utf8")).not.toMatch(/Azure/);
+  // Our servers in Japan are on Microsoft Azure since 2026-11-26, the private sessions with them: the policy says both, no
+  // other document names it (tokensbeat/prototype#485).
+  it.each(FILES)("%s names Microsoft Azure only where the policy says what runs there", (name) => {
+    const source = readFileSync(path.join(LEGAL, name), "utf8");
+    expect(source.match(/Azure/g) ?? []).toHaveLength(name.startsWith("privacy.") ? 2 : 0);
+    expect(source).not.toMatch(/private-session sandbox runs|不运行任何私有会话/);
   });
 
   it.each(FILES.filter((name) => !name.startsWith("admin-compliance.")))("%s fills every placeholder for this site", (name) => {
