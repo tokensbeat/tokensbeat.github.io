@@ -6,7 +6,7 @@ These Terms of Service (the "Terms") govern your use of {{site_name}} — the we
 
 The Service gives you one account and one balance for using AI models and tools:
 
-- **API access.** Requests sent to {{api_host}} with your API key are forwarded to the model provider that serves the requested model (for example OpenAI, Anthropic, Google, xAI, Moonshot, Zhipu or MiniMax) or answered by a model we host ourselves (for example DeepSeek V4.1 Flash). Which models are available, and at what price, is shown in the Model Plaza and may change at any time. Requests to many groups are relayed through trusted third parties (see the [Privacy Policy](/legal/privacy)); the availability of these groups can vary.
+- **API access.** Requests sent to {{api_host}} with your API key are forwarded to the model provider that serves the requested model (for example OpenAI, Anthropic, Google, xAI, Moonshot, Zhipu or MiniMax) or answered by a model we host ourselves. Which models are available, and at what price, is shown in the Model Plaza and may change at any time. Requests to many groups are relayed through trusted third parties (see the [Privacy Policy](/legal/privacy)); the availability of these groups can vary.
 - **{{agent_name}}.** Our agent: a web application with chat, coding, research, image generation and video generation. {{agent_name}} uses the same account and balance.
 - **Console.** Dashboards, API keys, usage records, purchases, subscriptions, redeem and promo codes, gift cards and the affiliate programme.
 

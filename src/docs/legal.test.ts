@@ -24,11 +24,11 @@ describe("the legal documents' text (legal/)", () => {
     expect(source).not.toMatch(/\baha\b/i);
   });
 
-  // Our servers in Japan are on Microsoft Azure since 2026-11-26, the private sessions with them: the policy says both, no
-  // other document names it.
+  // Our servers in Japan are on Microsoft Azure since 2026-11-26, the private sessions and the cloud desktops with them: the
+  // policy says so in each of the three places, no other document names it.
   it.each(FILES)("%s names Microsoft Azure only where the policy says what runs there", (name) => {
     const source = readFileSync(path.join(LEGAL, name), "utf8");
-    expect(source.match(/Azure/g) ?? []).toHaveLength(name.startsWith("privacy.") ? 2 : 0);
+    expect(source.match(/Azure/g) ?? []).toHaveLength(name.startsWith("privacy.") ? 3 : 0);
     expect(source).not.toMatch(/switched off for now|目前已(经)?关闭/);
   });
 
