@@ -29,7 +29,7 @@ describe("the legal documents' text (legal/)", () => {
   it.each(FILES)("%s names Microsoft Azure only where the policy says what runs there", (name) => {
     const source = readFileSync(path.join(LEGAL, name), "utf8");
     expect(source.match(/Azure/g) ?? []).toHaveLength(name.startsWith("privacy.") ? 2 : 0);
-    expect(source).not.toMatch(/private-session sandbox runs|不运行任何私有会话/);
+    expect(source).not.toMatch(/switched off for now|目前已(经)?关闭/);
   });
 
   it.each(FILES.filter((name) => !name.startsWith("admin-compliance.")))("%s fills every placeholder for this site", (name) => {
