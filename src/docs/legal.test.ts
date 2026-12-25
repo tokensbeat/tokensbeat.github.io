@@ -25,7 +25,7 @@ describe("the legal documents' text (legal/)", () => {
   });
 
   // Our servers in Japan are on Microsoft Azure since 2026-11-26, the private sessions with them: the policy says both, no
-  // other document names it (tokensbeat/prototype#485).
+  // other document names it.
   it.each(FILES)("%s names Microsoft Azure only where the policy says what runs there", (name) => {
     const source = readFileSync(path.join(LEGAL, name), "utf8");
     expect(source.match(/Azure/g) ?? []).toHaveLength(name.startsWith("privacy.") ? 2 : 0);
