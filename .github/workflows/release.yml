@@ -33,6 +33,8 @@ defaults:
 env:
   SITE_ORIGIN: https://tokensbeat.com
   API_ORIGIN: https://api.tokensbeat.com
+  # The daily letter's server, which answers SITE_ORIGIN only: with it the sign-up form and the letter's pages are open.
+  LETTER_API: https://aha.tokensbeat.com/api/public/newsletter
 
 jobs:
   build:
@@ -58,6 +60,7 @@ jobs:
         env:
           VITE_HOME_SITE_URL: ${{ env.SITE_ORIGIN }}
           VITE_HOME_API_ORIGIN: ${{ env.API_ORIGIN }}
+          VITE_HOME_LETTER_API: ${{ env.LETTER_API }}
           HOME_STATUS_PROBE: "0"
         run: npm run build
       - name: Check the build
