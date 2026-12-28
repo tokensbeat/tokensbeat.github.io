@@ -1,152 +1,140 @@
-Version: 2026-12-28
+Version: 2026-12-29
 
-These Terms of Service (the "Terms") govern your use of {{site_name}} — the website at {{site_host}}, the API endpoint at {{api_host}}, {{agent_name}}, the agent application at {{agent_host}}, and every related console, key, credit and feature (together, the "Service"). The Service is operated by the operator of {{site_host}} ("we", "us"). By creating an account, buying credits or sending a request to the Service you agree to these Terms and to our [Privacy Policy](/legal/privacy). If you do not agree, do not use the Service.
+These terms are the agreement between you and the operator of {{site_host}} ("we") about {{site_name}}: the website, the console, the API at {{api_host}}, {{agent_name}} at {{agent_host}} and {{agent_name}} Work (the "Service"). You accept them when you create an account, buy credit or send a request to the Service. If you don't agree, please don't use it. The [Privacy Policy](/legal/privacy) says how we treat your data and is part of these terms.
 
-## 1. What the Service is
+## 1. What you get
 
-The Service gives you one account and one balance for using AI models and tools:
+One account and one balance for AI models and tools: through our API, and in {{agent_name}}, which can chat, research, write code, work with files and make pictures and videos. The models are run by other companies or by us. They answer automatically, and nobody here reads an answer before you get it. The Model Plaza shows which models are available and what they cost.
 
-- **API access.** Requests sent to {{api_host}} with your API key are forwarded to the model provider that serves the requested model (for example OpenAI, Anthropic, Google, xAI, Moonshot, Zhipu or MiniMax) or answered by a model we host ourselves. Which models are available, and at what price, is shown in the Model Plaza and may change at any time. Requests to many groups are relayed through trusted third parties (see the [Privacy Policy](/legal/privacy)); the availability of these groups can vary.
-- **{{agent_name}}.** Our agent: a web application with chat, coding, research, image generation and video generation. {{agent_name}} uses the same account and balance.
-- **Console.** Dashboards, API keys, usage records, purchases, subscriptions, redeem and promo codes, gift cards and the affiliate programme.
+We work to keep the Service running, but we can't promise that it is never interrupted or free of errors. Models, prices, limits and features can change or end. We announce important changes in the Service or by e-mail where we can.
 
-We are an intermediary. The models are built by their providers and run by them, by a third party or by us, and their output is generated automatically. We do not review it before it reaches you.
+## 2. Your account
 
-## 2. Eligibility and accounts
+- You must be at least 18 years old and able to enter into a contract.
+- One account per person. Without our written consent, an account, a key, credit or a subscription may not be sold, rented out or shared outside your organisation.
+- Keep your sign-in and your API keys secret. You are responsible for everything done with them, even without your permission, until you tell us that they may have been misused.
+- We can restrict, suspend or close an account that breaks these terms or is used to harm the Service or others, or if the law obliges us to. Section 9 says when we tell you first.
 
-- You must be at least 18 years old and legally able to enter into a contract.
-- Sign-in is provided through Clerk. You are responsible for everything done with your account and with your API keys, whether or not you authorised it, until you tell us the key or account is compromised. Keep keys secret and rotate them in the console if in doubt.
-- One account per person. Accounts, keys, credits and subscriptions may not be sold, rented or shared outside your organisation without our written consent.
-- We may suspend or close an account that breaks these Terms, that is used to abuse the Service or a provider, or that we are legally required to close.
+## 3. What is not allowed
 
-## 3. Acceptable use
+Keep to the law where you are and where we are, and to the rules of the company whose model you use. You must not:
 
-You agree to use the Service only in a lawful way and in line with the usage policies of the providers whose models you call. In particular you must not:
+- make, ask for or spread illegal content, above all sexual content with minors, intimate pictures of somebody without their consent, calls to violence or hatred, or anything that violates somebody's rights;
+- make pictures or videos of a real, identifiable person without that person's permission, or content meant to deceive people about real events;
+- use the Service to attack, probe or overload it or anybody's systems, to get around their protection, or to develop malware;
+- try to get around safety checks, limits, billing or access rules, or to reverse engineer the Service;
+- resell access to the Service, or pass off what a model made as a person's work where that misleads people or is forbidden.
 
-- generate, request or distribute content that is illegal where you or we are located, including sexual content involving minors, non-consensual intimate imagery, content that incites violence or hatred, or material that infringes someone's rights;
-- create images or videos of a real, identifiable person without that person's consent, or content meant to deceive people about real events;
-- use the Service to attack, probe, overload or circumvent the Service, a provider, or anyone's systems, or to develop malware;
-- attempt to bypass moderation, quotas, rate limits, billing or group restrictions, or to reverse engineer the Service;
-- resell access to the Service, or pass model output off as human work where that is misleading or prohibited.
+Requests and files can be checked automatically, before or after we serve them. If a check finds something, we can refuse or block it, keep what a person needs to review it, warn you, and restrict or close your account. We can report illegal content where the law requires it. Models differ in what they refuse. That a model does something doesn't make it allowed: you are responsible for what you make with it.
 
-**Automatic review.** To protect the Service and comply with provider policies, requests may be scanned by automated safety classifiers before or after they are served. Flagged requests may be blocked, recorded with an excerpt for review, and lead to warnings, feature restrictions or closure of the account. We may report illegal content to the authorities where the law requires it.
+## 4. Your content and the results
 
-**Self-hosted video model.** The video model of the group Cyber is a limited preview, available to selected accounts. It runs on our own hardware and applies fewer content filters than the hosted providers. You alone are responsible for every video you generate with it, including the prompts and reference images you supply.
+- You keep the rights you have in what you put in. You allow us to process it only as far as the Service needs that: to pass it to the model you chose and the services that work on your request, to store your chats and projects until you delete them, and to check it for safety.
+- What the models make for you is yours as far as we are concerned; the rules of the model's company can set limits. Other people can get the same or a similar result.
+- Models can be wrong, incomplete or biased. Check a result before you rely on it, and don't use it in place of professional medical, legal, financial or safety advice. That goes for chart and tarot readings too.
+- {{agent_name}} can act for you, for example change files or run programs. When it asks you first, look at what it wants to do before you allow it.
+- You are responsible for having the right to use what you put in, and for how you use the results.
 
-## 3a. Face swap and pictures of people
+## 5. Pictures and videos of people
 
-- **Permission.** For each Face picture, including on "Use again", tick "This is my face, or I have this person's permission to use it." Faces from licensed store skills need no tick. You are responsible for the permission you claim. We record your account, the time, the Face picture's SHA-256 hash and the wording version.
-- **Checks.** We check pictures and words before sending them to the image model and results before display. We refuse swaps if anyone in either picture may be under 18, including when age is unclear, or if the Face resembles a well-known public figure. For swaps and edits of pictures showing people, we refuse nudity or sexual content in pictures or words, and requests to pass a picture off as a real event, real evidence or a real person's act or statement.
-- **Mark.** Those swaps and edits carry a visible "AI · {{agent_name}}" corner mark, including in downloads. All generated or edited pictures carry metadata indicating AI generation. You must not remove or hide the mark to mislead.
-- **Clips.** This point is about the clips you make in {{agent_name}}. If a clip begins with a picture that may show a real person, you must tick the same permission; we record it in the same way. Before the picture is sent to the video model, we check it together with the words that go with it. We refuse the clip if the picture or the words involve nudity or sexual content, if the words ask to pass the clip off as a real event, real evidence or a real person's act or statement, or if the scene is violent and may show a child (anyone under 18). A clip made from words alone does not go through this check: we only refuse it if the words contain explicit sexual terms that we screen for. Section 3 applies to every clip. Every clip that can be played carries metadata indicating AI generation; you must not remove it to mislead.
-- **Reports.** Choose Report under "..." or contact console support without an account. Reporting a swap result immediately hides it in chat and Files pending human review. We retain pictures reported for showing a child or for sexual content as evidence and disclose them only as the legal reporting duty where the account is located requires.
-- **Enforcement.** We may refuse a request that breaks these rules, and hide or remove a picture that does, except a picture we must keep as evidence. Section 2 covers accounts.
+- Use a picture of a real person only with that person's permission. Where we ask you to confirm this, we keep a record of it.
+- We check face swaps, changed pictures of people, and videos that start from a picture of a person: the pictures and words before they go to a model, and pictures again before you see them. We refuse a face swap if anybody may be under 18, also when the age is unclear, or if the face resembles a well-known public figure. In all of them we refuse nudity and sexual content, and requests to pass the result off as a real event, as evidence, or as something a real person did or said; and violent videos that may show a child. A check can miss something; that doesn't make it allowed.
+- Pictures and videos made in {{agent_name}} carry an invisible note that AI made them. Face swaps and changed pictures of people also carry a visible one, also when you download them. Don't remove or hide either to mislead people.
+- Anybody can report a picture, in {{agent_name}} or, without an account, by writing to us (section 13). A reported face swap is hidden at once until a person has looked at it. We can remove what breaks these rules. Pictures reported because they show a child or sexual content are kept as evidence and passed on only as the law on reporting requires.
 
-The image rules page that opens from the image box's rules line (Read the rules) states this in plain words.
+## 6. Sharing
 
-## 3b. Shared chats and pages
+Share only what you have the right to share. Sections 3 to 5 apply to it.
 
-Where {{agent_name}} offers sharing, you can share a chat or a page you made through a link.
+**Links.**
 
-- **What a link shows.** A read-only copy of what you chose, as it was when you made or last updated the link: the text of the chat's messages, a fixed label for each step {{agent_name}} took, and the pages and files you ticked. It does not show your name, e-mail address or other account details, your API keys, balance or costs, your memories, or anything you did not tick. Private chats cannot be shared.
-- **Who can open it.** Anyone who has the link can open it, without an account, and can pass it on. It opens on a separate share site, not on {{agent_host}}. A shared page runs there only after the viewer chooses to run it, in a sandbox, and it cannot ask {{agent_name}} or open files. A signed-in viewer can copy what a link shows into their own account. Share a link only with people you want to see it.
-- **Your responsibility.** You are responsible for what you share, as for any Input and Output (section 4): you must have the right to share it, and sections 3 and 3a apply to it. {{agent_name}} removes the API keys and other credentials it recognises from a link's text, and refuses a page or file that contains one, but it cannot find every private detail: check before you share. Pages that ask for passwords or payment card details cannot be shared.
-- **Checks before a link goes live.** Each time a link is made or updated, its exact content is checked automatically, including by an AI model. Content that breaks these Terms is refused. Content the check cannot clear is held until our team has reviewed it, and the link does not work meanwhile. The check runs on the API key you choose for it and is charged like any other request.
-- **Expiry and stopping.** A link expires after the period you choose (7, 30 or 90 days), counted again from each update. You can stop sharing at any time: the link stops working at once, but people who already opened or downloaded what it showed may keep it. Deleting the chat, a shared page or file, or your account also ends the link.
-- **Reports and removal.** Anyone who opens a link can report it to us; its owner is not told who reported it. A report of sexual content or of content involving a child pauses the link at once, and so do reports from three different people within seven days. Our team then restores the link, removes it for good, or turns off sharing for the account. While a link is paused or held, its owner can ask for a review. Content we removed cannot be shared again. We may also take these steps, or act on the account, under section 2.
+- Anybody who has the link can open what it shows, without an account, and can keep a copy. It shows what you chose, as it was when you made or last updated the link. It shows your name only if you tick that, and never your e-mail address, other account details, keys, balance, costs or memories. Private chats can't be shared. A shared page runs only when the person who opened it starts it, and it can't use {{agent_name}} or open files.
+- We take keys and passwords that we recognise out of the text, and refuse a page or file that contains one. We can't find every private detail, so look through it first. Pages that ask people for passwords or payment card details may not be shared.
+- Each time you make or update a link, we check what it shows, and the check costs you what any other request costs. What breaks these terms is refused. What the check can't decide stays offline until a person has looked at it.
+- Anybody who opens a link can report it, and we don't tell you who did. A report can pause the link at once. Then we restore it, remove it for good, or turn sharing off for the account. You can ask for a review while a link is held or paused. What we removed may not be shared again.
+- A link ends after the time you chose, counted anew from each update. You can stop it earlier, and it stops at once. It also ends when you delete what it shows or your account.
 
-## 3c. Shared projects
+**Shared projects.**
 
-Where {{agent_name}} offers it, you can share a project with up to 10 people you invite.
+- Only somebody who was invited, signs in and accepts can join. Before they accept, they see the project's name and the owner's name and e-mail address. Members see the project's files, the questions asked in it with their finished answers, and each other's names and e-mail addresses. A chat there doesn't use anybody's memories or personal files.
+- Everybody pays for what they ask.
+- A file that you add belongs to the project's owner and stays there when you leave. If it was one of your own files, your original stays yours.
+- You can leave at any time, and the owner can remove a member at any time. Access and running work end at once; what was asked until then stays in the project.
+- If the owner deletes their account, the project passes to the member who joined first, or to the next one who can take it, and its files count in that member's storage. The former owner's chats in it are deleted, and their name is removed from what they added. An owner who doesn't want this deletes the project or removes the members first.
 
-- **Inviting.** The project's owner makes an invite link. It works once, for 7 days, and only for a signed-in person who accepts it; the owner can end it sooner. Before accepting, the person sees the project's name and the owner's name and e-mail address.
-- **What members see.** Everyone in a shared project sees its shared folder, the tasks asked in it (the text people typed and {{agent_name}}'s finished answers, with a fixed label for each step and never the tools' details), and the names and e-mail addresses of its members. A task in a shared project does not use the asker's memories or personal files.
-- **Who pays.** Each person pays for the tasks they ask, from their own account. No task is charged to another member.
-- **What you add.** A file added to a shared project belongs to the project's owner and counts in the owner's storage; when you add one of your own files, a copy goes in and your original stays yours. What you added stays in the project after you leave or are removed. You are responsible for what you add, as for any Input and Output (section 4): you must have the right to share it with the project's members, and sections 3 and 3a apply to it.
-- **Leaving and removal.** A member can leave at any time, and the owner can remove a member at any time. Either ends that person's access at once and ends their tasks in the project; members keep a task's history up to its end.
-- **If the owner deletes their account.** The project stays with its members: it passes, with its shared folder, to the member who joined first, or to the next one if that member cannot take it over. From then on its files count in the new owner's storage. The tasks the former owner asked in it are deleted, and their name is removed from what they added. An owner who does not want this can remove the members or delete the project before deleting the account. A project nobody else is in is deleted with the account.
+## 7. Prices and payment
 
-## 4. Your content and model output
+- You pay in advance: you top up your balance or buy a plan. Each request is charged at the price shown when you make it. If a request fails before it gives a result, it isn't charged, and what was set aside for it is released. If it gives a result, it is charged in full, even if you stop it halfway or don't like it.
+- Payment providers take the payments; we never see your full card number. Prices are in US dollars unless the checkout shows another currency. Taxes can be added where the law requires it. Plans renew and end as described on the plan.
+- Your balance is credit for the Service. It isn't money and carries no interest. You can pass it on only as section 8 says.
+- **Refunds.** Purchases are final, unless the law of your country gives you a right to withdraw or we decide otherwise. We can't reverse a payment in crypto-currency. If a charge is wrong, tell us within 30 days, and we correct your balance. Section 8 says what happens to rewards, transfers and gift cards when a payment is refunded or charged back.
 
-- You keep the rights you have in the prompts, files and images you submit ("Input"). You grant us the right to process Input only as needed to provide the Service — to send it to the provider you selected, to render your video, to store your chats and projects until you delete them, and to run the safety checks described above.
-- As between you and us, you own the output the models generate for you ("Output"), subject to the provider's terms. Output may be similar or identical to Output generated for other people, and it may be inaccurate, incomplete or biased. Check it before you rely on it, and do not use it as a substitute for professional medical, legal, financial or safety advice.
-- You are responsible for making sure that your use of Input and Output does not infringe anyone's rights.
+**The monthly subscription,** where we offer it:
 
-## 5. Credits, prices and payment
+- We charge the payment method you chose with the amount shown before you pay: on the day you subscribe and on the same day of every month after it (the last day of a shorter month), until you cancel. The payment provider keeps your card for this and deletes it when the subscription ends.
+- Each payment is added to your balance, and what you don't use stays there. While the subscription runs, models that otherwise need a minimum balance are open to you. Requests are still paid from your balance.
+- We e-mail you after each payment and at least five days before the next one. If that e-mail goes out late, the payment is made later too.
+- You can cancel at any time in the console under Billing › Subscription. Nothing more is charged, except a payment that is already on its way. The month you paid for runs to its end; cancelling doesn't bring a refund for it.
+- If a payment fails, those models close at once until it is paid, unless your balance reaches the minimum. We can try again for up to seven days. If it isn't paid by then, the subscription ends, and you owe nothing for that month.
+- If we change the amount, yours stays as you agreed to it.
+- While you dispute one of its payments at your bank, the subscription doesn't renew and ends with the month you paid for. If the last payment is refunded in full or charged back, it ends at once.
 
-- The Service is prepaid. You buy credits (shown as a balance in US dollars) or a subscription plan; each request is charged against your balance or plan at the rate shown in the Model Plaza at the time of the request: per token for text models, per image for image models, and per second of finished video for video models (the price depends on the resolution).
-- Requests that fail before they produce output are not charged, or the reservation taken for them is released. A request that produces output is charged even if you do not like the result.
-- Payment is taken by third-party processors (currently Stripe for cards and NOWPayments for USDT and USDC; WeChat Pay where offered). We never see your full card number. If you take the monthly subscription, Stripe keeps your card for the monthly payments and it is deleted there when the subscription ends. Prices are in US dollars unless the checkout shows another currency; taxes may be added where required.
-- **The monthly subscription.** Where we offer it, you can have an amount shown before you pay (currently 20 US dollars) charged to your card, or through Link, on the day you subscribe and every month after it, on the same day (the last day of a shorter month), until you cancel. Each payment adds the same amount to your balance, as a top-up does; what you do not use stays there. While it runs, models that otherwise need a minimum balance are open to you; requests are still charged to your balance. We e-mail you after each payment and at least five days before the next one; if that e-mail goes out late, the payment is made later too. You can cancel at any time in the console under Billing › Subscription: nothing more is charged, except a payment that is already on its way, and the month you paid for runs to its end; it is not refunded for being cancelled. If a payment fails, those models close at once, unless your balance reaches the minimum, and open again when it is paid; we may try again for up to seven days, and if it is not paid by then, the subscription ends and nothing is owed for that month. If we change the amount, yours stays as you agreed to it. While one of its payments is disputed at your bank, the subscription does not renew and ends with the month you paid for. When the last payment is refunded in full or charged back, the subscription ends at once.
-- Credits are not money and carry no interest. They can be moved to another account only as described in sections 5b and 5c. They end with the account when it is deleted (section 9) and are forfeited when an account is closed for breach of these Terms, except where the law of your country gives you a right to a refund. Subscription plans renew and expire as described on the plan.
-- **Refunds.** Purchases are final except where the law of your country gives you a right to withdraw, or where we decide otherwise. Payments made in crypto-currency cannot be reversed by us. If a charge is wrong, contact us within 30 days and we will correct the balance.
-- **Codes and referrals.** Redeem codes and promo codes are subject to the conditions published with them. The referral programme is described in section 5a. Abuse (for example self-referral or bulk accounts) voids the reward and may close the account.
+## 8. Codes, referrals, transfers and gift cards
 
-## 5a. Referral programme
+The console shows the amounts, limits and waiting periods that apply. We can change them, or stop referrals, transfers or gift cards, at any time. Referral rewards that are already available to you stay, unless they are taken back as described here or your account ends.
 
-- Every account has a referral code and an invite link on the Referral page. You may apply one other user's code, once, on that page. Unless we say otherwise there, only accounts that have not yet paid for anything can apply a code. An applied code cannot be changed. You cannot apply your own code, nor the code of someone who joined with your code, directly or through others.
-- When a user who applied a code pays for credits or a plan, the inviter receives a reward of the published percentage of the amount paid (currently 5%), and the user who applied the code receives a bonus of the published percentage (currently 5%). Recharge bonuses, free credits, redeem codes and balance added by us earn no rewards. Rewards are calculated in US dollars and rounded to the cent.
-- A user who applies a code before their first payment also receives a one-time welcome bonus on their balance (currently $5), without having to pay. It can be spent on the service like other credits but cannot be withdrawn directly; it can be used to cover an amount owed after a reversal under this section. One welcome bonus per person: we may withhold or remove it where we see abuse, such as multiple accounts.
-- Rewards are kept in a referral wallet, separate from your balance. They become available after a holding period (currently 7 days), and only once the payment they came from is final: rewards from a payment that is being refunded or disputed stay held.
-- Available rewards can be moved to your balance, where they work like other credits. Where withdrawals are offered, they are paid only in USDT or USDC to the crypto wallet you save on the Referral page (saving or changing it needs a recent sign-in, and we e-mail you when it changes). A withdrawal request needs a recent sign-in and meets a minimum amount; it is paid out by hand and may be delayed or refused while we check it. You are responsible for saving a correct address on the right network: payouts sent to the saved address cannot be reversed or recovered by us. We may ask for information needed to verify your identity or to meet tax and anti-money-laundering obligations. You are responsible for any taxes on rewards you receive.
-- If a payment that earned a reward is refunded, charged back or found to be fraudulent, the reward is reversed. A reversed reward is taken from your referral wallet; if the wallet does not cover it, a pending withdrawal request is rejected (we e-mail you the reason and open a support ticket about it) and the rest is taken from your balance. Anything still not covered is a debt that later rewards pay off; it blocks transfers and withdrawals until it is cleared.
-- When an account is deleted, its referral code stops working, a pending withdrawal request is cancelled and its referral rewards end with the account; accounts it invited keep their own bonuses. A new account created later with the same e-mail address does not inherit the deleted account's rewards, debts or invitees.
-- Self-referral, multiple or fake accounts, referrals obtained through spam or misleading claims, and other abuse void the rewards concerned and may close the accounts involved. We may change the percentages, the holding period and the other conditions, or end the programme, at any time. Rewards already available when a change takes effect are kept, unless they are reversed under this section.
+**Codes.** The conditions published with a code apply.
 
-## 5b. Balance transfers
+**Referrals.**
 
-- Where we offer it, you can send part of your balance to another account by its e-mail address. Each transfer needs a recent sign-in, and both of you receive an e-mail.
-- Only money you paid for and have not spent can be sent: not bonuses, free credits, promotional or referral credit, or balance you received from someone else (including a redeemed gift card). A top-up can be sent only after a holding period (currently 7 days) and only while it is not being refunded or disputed. Sending is also unavailable while your API keys were used recently, while requests or video and batch jobs are running, or while you owe us money. Limits per transfer and per day apply.
-- Transfers are final and cannot be reversed by the sender. Balance received works like other credits and cannot be sent on. Balance is a credit for the Service with no cash value; transfers are gifts of that credit, not a payment service, and may not be bought, sold or exchanged.
-- If a top-up whose money was sent is later refunded or charged back, the amount is taken from the sender's balance and later top-ups first make up the difference. We may block, delay or reverse transfers involved in fraud, abuse or a breach of these Terms, and we may change the limits or end transfers at any time.
+- You can use one other person's code, once, as a rule before your first payment. You can't change it later, and you can't use your own code or that of somebody you invited, directly or through others. If you use one before your first payment, you get the welcome bonus, once per person. It can't be paid out.
+- When somebody who used your code pays for credit or a plan, you both get the share shown on the Referral page. Free credit, bonuses and codes earn nothing.
+- Rewards are kept apart from your balance. You can use them after a waiting period, once the payment behind them is final: move them to your balance or, where we offer it, have them paid out to the crypto wallet you saved. Check its address, because we can't bring a payout back. We e-mail you when it is changed.
+- We can delay or refuse a payout while we check it, and ask for what we need to confirm your identity or to meet the law. Taxes on your rewards are yours to pay.
+- If the payment is refunded, charged back or fraudulent, the reward is taken back: first from your rewards, then from your balance, then from later rewards. If your rewards don't cover it, we cancel a payout you asked for and tell you why. While you still owe us something, you can't withdraw rewards or send balance.
+- Inviting yourself, several accounts, spam, false claims and other abuse void the rewards concerned, and we can close the accounts involved.
 
-## 5c. Gift cards
+**Sending balance.**
 
-- Where we offer them, a gift card is a code for an amount of {{site_name}} credit in US dollars. You can make a card from your balance on the Gift cards page of the console and give it to someone, and we also sell cards of a fixed amount through online shops. Whoever redeems the code receives the amount on their balance. A gift card is credit for the Service only: it has no cash value, it is not money, a payment service or a means of payment outside the Service, and it cannot be exchanged for cash. Cards you make are gifts and may not be bought or sold.
-- Only money you paid for and have not spent can go on a card you make: not bonuses, free or promotional credit, referral rewards you moved to your balance, or balance you received from someone else (including a redeemed gift card). That credit stays on your balance for your own use. A top-up can be used only after a holding period (currently 30 days) and only while it is not being refunded or disputed, and what your requests still running or just billed may cost stays on your balance. Making a card is unavailable while video or batch jobs or a consultation are running, while you owe us money, while we cannot tell what your running requests may cost, and while card making is paused on your account after a reversed payment (see below). Limits apply per card, per day and to the cards made while recent top-ups can still be disputed, with lower limits for new accounts, and we may pause card making for everyone for a while. Making a card, showing its code and sending it again each need a recent sign-in.
-- The amount leaves your balance when you make the card, and the card is usable at once. A request can still cost more than was set aside for it when it started; if that makes your balance negative after the card was made, the amount is a debt that your next top-up pays off, and you cannot make another card until it is paid.
-- If you give the recipient's e-mail address, we send them the code as soon as the card is made, and again when you ask. Give only the address of someone who expects the card. As long as a card is neither redeemed nor expired, and not on hold, you can cancel it, and its amount returns to your balance as it came: the part that was money you paid for as such, the rest as free credit. You cannot redeem a card you made. A card you made that is not yet redeemed is also cancelled when your account is deleted (section 9), unless it is on hold.
-- Every card has an expiry date. You choose how long a card you make lasts (currently 30, 90 or 365 days); if it is not redeemed by then, it expires and its amount returns to your balance as it came (if your account has been deleted by then, the amount ends with the account). A card on hold does not expire until we release or revoke it. A card bought from a shop expires on the date given with it; if it is not redeemed by then, its value is not refunded or returned, except where the law of your country requires otherwise.
-- A redeemed card's amount is added to your balance as free credit. It pays for requests and purchases in the Service like other credit, but it cannot be withdrawn or paid out, sent on with a balance transfer, put on a gift card of your own, or used where the Service accepts only money you paid for. A redemption cannot be undone by you, and redeemed credit cannot be exchanged or refunded.
-- **Codes work like cash.** Anyone who has a card's code can redeem it, and we do not check who presents it. Keep codes secret and give them only to the person a card is for. We do not replace a card whose code was lost, stolen or redeemed by someone else; a card you made can be cancelled instead, as long as it is neither redeemed nor expired. Repeated wrong codes pause redemption on an account for a while.
-- A card bought from a shop may work only once we have recorded its sale. Refunds of the purchase are handled by the shop that sold it, under its own terms; when a purchase is refunded, we may revoke its cards that have not been redeemed.
-- If a top-up of yours is refunded or charged back, the cards you made after that top-up that are not yet redeemed are put on hold: they cannot be redeemed, cancelled or expire until we release them, and if we revoke them, their amount is kept to cover the reversed payment. If you made cards after that top-up, you may also be unable to make new cards for a period (currently 90 days), unless we lift the restriction earlier.
-- If a card was obtained by fraud or by mistake, or the payment behind it is refunded or charged back, we may also take its amount back from the balance of the account that redeemed it, as far as that balance covers it (never below zero).
-- We may change the limits and periods, or stop offering gift cards, at any time.
+- You can send only money that you paid in, haven't spent and that isn't being refunded or disputed: not bonuses, rewards or what somebody gave you. It isn't possible while you owe us money or your requests are still being settled.
+- A transfer is final. It is a gift of credit, not a payment service, and may not be bought, sold or exchanged.
+- If the top-up behind it is refunded or charged back, the sender pays: from their balance, and from later top-ups if that isn't enough. We can block, delay or reverse a transfer because of fraud, abuse or a breach of these terms.
 
-## 6. Availability and changes
+**Gift cards.**
 
-We work to keep the Service available but do not promise uninterrupted or error-free operation. Models, prices, quotas, rate limits and features may change or be withdrawn, including when a provider changes or stops a model. We will show important changes in the console or by email where we can.
+- A card is credit for the Service and can't be exchanged for cash. You can make one only from money that you paid in, haven't spent and that isn't being refunded or disputed; the console shows how much. Cards that you make are gifts: they may not be bought or sold, and you can't redeem your own.
+- Keep the code secret, like cash: whoever has it can redeem it, and we don't replace a card whose code was lost, stolen or used by somebody else. Give us an e-mail address for a card only if that person expects it. After several wrong codes, an account can't redeem for a while.
+- You can cancel a card you made until it is redeemed or expires. If you cancel it, or if it expires without being redeemed, the amount comes back to your balance as the kind of credit it was. A card on hold can't be redeemed or cancelled, and doesn't expire.
+- A redeemed card becomes free credit. It can't be returned, paid out, sent on or put on another card, and it can't pay for what only paid-in money can buy.
+- For a card bought in a shop, the shop's terms apply to the purchase and its refund. It may work only once the sale is recorded. It ends on the date given with it, without a refund, unless the law of your country says otherwise. If the shop refunds the purchase, we can revoke a card that nobody has redeemed.
+- If requests that were still running leave your balance below zero after you made a card, your next top-up pays that first, and you can't make another card until then.
+- If a top-up of yours is refunded or charged back, cards you made after it that nobody has redeemed are put on hold. We release them, or revoke them and keep their amount to cover the payment. You may not be able to make new cards for some time.
+- If a card was obtained by fraud or by mistake, or the payment behind it is reversed, we can also take its amount back from the balance of whoever redeemed it, never below zero.
 
-## 7. Privacy
+## 9. Ending it
 
-How we handle personal data, prompts, uploads and generated files, and how long we keep them, is described in the [Privacy Policy](/legal/privacy), which forms part of these Terms.
+- You can delete your account at any time on the Profile page of the console. This can't be undone. Your API keys stop at once. Your balance, plans and rewards end with the account, and cards you made that nobody has redeemed are cancelled, unless they are on hold. If the law of your country gives you a right to a refund, ask us before you delete.
+- First let payments and refunds finish, cancel a subscription whose payment failed, a payout you asked for and cards that nobody has redeemed, and settle what you owe. Until then the console doesn't delete the account; we can help you. If you delete it in the sign-in settings instead, it closes within a day, and we settle what is still open. A payment that reaches us afterwards is refunded.
+- A monthly subscription ends with the account, and nothing more is charged.
+- Your e-mail address can be used again 30 days after the account is closed. The new account starts empty: no credit, no rewards, no debts. Your old referral code stops working; people you invited keep their bonuses.
+- We can end or suspend your access with notice, or at once for a serious breach, a security risk or a legal duty. If we close an account because it broke these terms, its credit is lost, except where the law of your country gives you a right to a refund.
+- Sections 3 to 8 and 10 to 12 continue to apply after the end.
 
-## 8. Intellectual property
+## 10. Our rights
 
-The Service, its software, design, name and logo belong to us or our licensors. These Terms give you no right to them beyond using the Service. If you send us feedback, we may use it without obligation to you.
+The Service, its software, design, name and logo belong to us or to those who license them to us. These terms give you no right to them beyond using the Service. If you send us a suggestion, we can use it without owing you anything.
 
-**Free software in {{agent_name}} Work.** {{agent_name}} Work, our app for your computer, includes programs under their own licences. Among them, dwgread.exe is GNU LibreDWG, free software under the GNU General Public License version 3 or later, which the app runs as a separate program; it is built with GNU libiconv, under the GNU Lesser General Public License version 2.1 or later. We publish the exact source of the build we ship. Each of these programs is governed by its own licence: these Terms do not apply to it, and nothing in them limits your rights under that licence to run, study, copy, modify or share it.
+**Free software.** {{agent_name}} Work contains programs with licences of their own. Among them are GNU LibreDWG (dwgread.exe, GNU General Public License, version 3 or later) and GNU libiconv (GNU Lesser General Public License, version 2.1 or later). We publish the exact source of the build we ship. Their licences apply to these programs, not these terms, and nothing here limits your rights under them to run, study, copy, change or share them.
 
-## 9. Termination
+## 11. Liability
 
-- **Deleting your account.** You may stop using the Service and delete your account at any time: on the Profile page of the console choose *Delete account*. Deleting the account in the sign-in dialog (*Manage account*) has the same effect; the account then closes within a day. Deletion cannot be undone: your API keys stop working at once and the account can no longer be signed into.
-- Before deleting, let payments and refunds in progress finish, cancel a monthly subscription whose payment has failed, cancel a pending referral withdrawal, cancel the gift cards you made that are not yet redeemed, and settle a negative balance or referral debt. While one of these is open the console does not delete the account; ask us for help instead. If an account is deleted in the sign-in dialog while something is still open, we settle it by hand, its gift cards that are neither redeemed nor on hold are cancelled (their amount returns to the balance, which ends with the account), and a payment that reaches us after the deletion is refunded.
-- Your remaining balance, subscription time and referral rewards end with the account, except where the law of your country gives you a right to a refund: ask us before you delete. A monthly subscription ends too, and nothing more is charged for it. We keep the records described in our Privacy Policy.
-- **The e-mail address of a deleted account** cannot be used for a new account for 30 days after the account is closed. After that it can be used again; the new account starts empty and inherits nothing from the deleted one (no balance, keys, plans, referral rewards, debts or invitees).
-- We may suspend or terminate access with notice, or immediately for a serious breach, security risk or legal requirement. Sections 3 to 5 and 10 to 12 survive termination.
+The Service and the results are provided as they are and as available, without any warranty, as far as the law allows. As far as the law allows, our total liability for claims arising from the Service in any twelve months is limited to what you paid us for it in those twelve months, and we are not liable for indirect, incidental or consequential loss, lost profit or lost data. Nothing in these terms limits liability that the law doesn't allow us to limit, for example for wilful misconduct, or your rights as a consumer.
 
-## 10. Disclaimer and limitation of liability
+## 12. Changes and applicable law
 
-The Service and all Output are provided "as is" and "as available", without warranties of any kind, to the extent the law allows. To the fullest extent permitted by law, our total liability for all claims arising from the Service in any twelve-month period is limited to the amount you paid us for the Service in that period, and we are not liable for indirect, incidental or consequential loss, lost profits or lost data. Nothing in these Terms limits liability that cannot be limited by law, including for wilful misconduct or for consumers' statutory rights.
+We can change these terms. The date at the top shows the current version, and we announce important changes in the Service or by e-mail. If you keep using the Service after a change, you accept the new terms; we can also ask you to accept them when you sign in.
 
-## 11. Changes to these Terms
-
-We may update these Terms. The version date at the top changes when we do, and material changes will be announced in the console or by email. Continuing to use the Service after a change means you accept the updated Terms; we may also ask you to accept them again at sign-in.
-
-## 12. Governing law
-
-These Terms are governed by the law of the place where the operator of the Service is established, without prejudice to any mandatory consumer-protection rules of the country where you live. Disputes will be brought before the competent courts of that place unless mandatory law provides otherwise.
+The law of the place where the operator of the Service is established applies, and disputes go to the courts there, unless the law says otherwise. The mandatory consumer protection of the country where you live stays yours.
 
 ## 13. Contact
 

@@ -23,10 +23,10 @@ describe("the legal documents' text (legal/)", () => {
     expect(source).not.toMatch(/\baha\b/i);
   });
 
-  // The policy says what a person needs to know and nothing of how the site is run.
-  it.each(FILES.filter((name) => name.startsWith("privacy.")))("%s names no supplier, host or model", (name) => {
+  // They say what a person needs to know and nothing of how the site is run.
+  it.each(FILES.filter((name) => !name.startsWith("admin-compliance.")))("%s names no supplier, host or model", (name) => {
     const source = readFileSync(path.join(LEGAL, name), "utf8");
-    expect(source).not.toMatch(/\b(Azure|Cloudflare|GitHub|Clerk|Stripe|Resend|Tavily|OpenAI|Anthropic|Claude|GPT|Google|Gemini|DeepSeek|Qwen|MiniMax|Tencent)\b/);
+    expect(source).not.toMatch(/\b(Azure|Cloudflare|GitHub|Clerk|Stripe|NOWPayments|WeChat|Resend|Tavily|OpenAI|Anthropic|Claude|GPT|Google|Gemini|DeepSeek|Qwen|MiniMax|Tencent)\b/);
   });
 
   it.each(FILES.filter((name) => !name.startsWith("admin-compliance.")))("%s fills every placeholder for this site", (name) => {
