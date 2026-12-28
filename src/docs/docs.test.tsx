@@ -99,8 +99,8 @@ describe("the legal documents", () => {
         expect(html).toContain('TokensBeat — <a href="mailto:info@tokensbeat.com">info@tokensbeat.com</a>');
       }
     }
-    expect(LEGAL_DOCS.terms.markdown.en).toContain("the API endpoint at api.tokensbeat.com, Aha, the agent application at aha.tokensbeat.com");
-    expect(LEGAL_DOCS.terms.markdown.en).toMatch(/your use of TokensBeat —/);
+    expect(LEGAL_DOCS.terms.markdown.en).toContain("the API at api.tokensbeat.com, Aha at aha.tokensbeat.com and Aha Work");
+    expect(LEGAL_DOCS.terms.markdown.en).toContain("the operator of tokensbeat.com (\"we\") about TokensBeat:");
   });
 });
 
