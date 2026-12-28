@@ -24,12 +24,10 @@ describe("the legal documents' text (legal/)", () => {
     expect(source).not.toMatch(/\baha\b/i);
   });
 
-  // Our servers in Japan are on Microsoft Azure since 2026-11-26, the private sessions and the cloud desktops with them: the
-  // policy says so in each of the three places, no other document names it.
-  it.each(FILES)("%s names Microsoft Azure only where the policy says what runs there", (name) => {
+  // The policy says what a person needs to know and nothing of how the site is run.
+  it.each(FILES.filter((name) => name.startsWith("privacy.")))("%s names no supplier, host or model", (name) => {
     const source = readFileSync(path.join(LEGAL, name), "utf8");
-    expect(source.match(/Azure/g) ?? []).toHaveLength(name.startsWith("privacy.") ? 3 : 0);
-    expect(source).not.toMatch(/switched off for now|目前已(经)?关闭/);
+    expect(source).not.toMatch(/\b(Azure|Cloudflare|GitHub|Clerk|Stripe|Resend|Tavily|OpenAI|Anthropic|Claude|GPT|Google|Gemini|DeepSeek|Qwen|MiniMax|Tencent)\b/);
   });
 
   it.each(FILES.filter((name) => !name.startsWith("admin-compliance.")))("%s fills every placeholder for this site", (name) => {
@@ -37,7 +35,7 @@ describe("the legal documents' text (legal/)", () => {
     expect(source).toMatch(/\{\{\s*site_name\s*\}\}/);
     const { markdown } = prepareLegal(source, langOf(name), true);
     expect(markdown).not.toMatch(/\{\{|\}\}/);
-    expect(markdown).toContain("api.tokensbeat.com");
+    if (name.startsWith("terms.")) expect(markdown).toContain("api.tokensbeat.com");
     expect(markdown).toContain("TokensBeat");
   });
 });
