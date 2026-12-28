@@ -3,7 +3,7 @@
  * the one source the backend and the Vue app read too, with their placeholders filled as tokensbeat.com filled them:
  *   {{site_name}}  TokensBeat (the site name setting; the brand is written TokensBeat)
  *   {{site_host}} {{api_host}} {{agent_name}} {{agent_host}}  tokensbeat.com, api.tokensbeat.com, Aha, aha.tokensbeat.com
- *   {{contact}}    "Created by s1lin — s1lin.tokensbeat.com" (owner, 29 Oct 2026: no public contact; the brand's creator)
+ *   {{contact}}    "TokensBeat — info@tokensbeat.com", the address as a mail link
  * The "Version:" line the Vue page printed as "Updated: <date>" is taken out of the text the same way. The site name
  * setting's admin-written documents (Settings → Login agreement) all have no content (checked 2026-11-02), so only the
  * shipped ones are pages; the operators' compliance commitment keeps its address, out of search.
@@ -11,7 +11,6 @@
  * Imported by src/docs/data.ts only (the content pages' module).
  */
 import type { LegalId } from "@/content/routes";
-import type { Lang } from "@/i18n";
 import type { DocText } from "./articles";
 import adminComplianceEn from "../../legal/admin-compliance.en.md?raw";
 import adminComplianceZh from "../../legal/admin-compliance.zh.md?raw";
@@ -40,20 +39,15 @@ export const LEGAL_PLACEHOLDERS: Readonly<Record<string, string>> = {
   agent_name: "Aha",
   agent_host: "aha.tokensbeat.com",
 };
-const CREATOR = { name: "s1lin", url: "https://s1lin.tokensbeat.com" };
-/** The Vue site's legal.createdBy, with the creator's page as a Markdown link. */
-export const CONTACT_LINE: DocText = {
-  en: `Created by ${CREATOR.name} — [${new URL(CREATOR.url).host}](${CREATOR.url})`,
-  zh: `由 ${CREATOR.name} 创建 — [${new URL(CREATOR.url).host}](${CREATOR.url})`,
-};
+const CONTACT = "TokensBeat — [info@tokensbeat.com](mailto:info@tokensbeat.com)";
 
 const VERSION_LINE = /^\s*(?:Version|版本)[:：]\s*(\S+)\s*\n+/;
 const OWN_TITLE = /^\s*#\s+[^\n]*\n+/;
 
 /** A document's text for the page: placeholders filled, the version line and its own "#" title taken out. */
-export function prepareLegal(raw: string, lang: Lang, keepDate: boolean): { markdown: string; updated: string } {
+export function prepareLegal(raw: string, keepDate: boolean): { markdown: string; updated: string } {
   const filled = raw
-    .replace(/\{\{\s*contact\s*\}\}/g, () => CONTACT_LINE[lang])
+    .replace(/\{\{\s*contact\s*\}\}/g, () => CONTACT)
     .replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (whole, name: string) => LEGAL_PLACEHOLDERS[name] ?? whole);
   const body = filled.replace(OWN_TITLE, "");
   const version = VERSION_LINE.exec(body);
@@ -61,8 +55,8 @@ export function prepareLegal(raw: string, lang: Lang, keepDate: boolean): { mark
 }
 
 function doc(id: LegalId, title: DocText, label: DocText, description: DocText, raw: DocText, keepDate = true): LegalDoc {
-  const en = prepareLegal(raw.en, "en", keepDate);
-  const zh = prepareLegal(raw.zh, "zh", keepDate);
+  const en = prepareLegal(raw.en, keepDate);
+  const zh = prepareLegal(raw.zh, keepDate);
   return { id, title, label, description, markdown: { en: en.markdown, zh: zh.markdown }, updated: { en: en.updated, zh: zh.updated } };
 }
 

@@ -6,12 +6,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { LEGAL_IDS } from "@/content/routes";
-import { LANGS, type Lang } from "@/i18n";
+import { LANGS } from "@/i18n";
 import { prepareLegal } from "./legal";
 
 const LEGAL = path.resolve(import.meta.dirname, "../../legal");
 const FILES = LEGAL_IDS.flatMap((id) => LANGS.map((lang) => `${id}.${lang}.md`)).sort();
-const langOf = (name: string): Lang => (name.endsWith(".zh.md") ? "zh" : "en");
 
 describe("the legal documents' text (legal/)", () => {
   it("is one file a document and language, and nothing else", () => {
@@ -33,7 +32,7 @@ describe("the legal documents' text (legal/)", () => {
   it.each(FILES.filter((name) => !name.startsWith("admin-compliance.")))("%s fills every placeholder for this site", (name) => {
     const source = readFileSync(path.join(LEGAL, name), "utf8");
     expect(source).toMatch(/\{\{\s*site_name\s*\}\}/);
-    const { markdown } = prepareLegal(source, langOf(name), true);
+    const { markdown } = prepareLegal(source, true);
     expect(markdown).not.toMatch(/\{\{|\}\}/);
     if (name.startsWith("terms.")) expect(markdown).toContain("api.tokensbeat.com");
     expect(markdown).toContain("TokensBeat");
