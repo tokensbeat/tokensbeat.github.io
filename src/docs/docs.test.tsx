@@ -88,12 +88,17 @@ describe("the legal documents", () => {
     expect(doc.markdown[lang]).not.toMatch(/Tokensbeat/);
   });
 
-  it("prints the version as the date and the creator where a contact line was", () => {
+  it("prints the version as the date and our address where the contact line is", () => {
     expect(LEGAL_DOCS.terms.updated.en).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(LEGAL_DOCS.privacy.updated.zh).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(LEGAL_DOCS["admin-compliance"].updated.en).toBe("");
-    expect(LEGAL_DOCS.terms.markdown.en).toContain("Created by s1lin — [s1lin.tokensbeat.com](https://s1lin.tokensbeat.com)");
-    expect(LEGAL_DOCS.privacy.markdown.zh).toContain("由 s1lin 创建 — [s1lin.tokensbeat.com](https://s1lin.tokensbeat.com)");
+    for (const id of ["terms", "privacy"] as const) {
+      for (const lang of LANGS) {
+        expect(LEGAL_DOCS[id].markdown[lang]).toMatch(/TokensBeat — \[info@tokensbeat\.com\]\(mailto:info@tokensbeat\.com\)$/);
+        const html = renderMarkdown(LEGAL_DOCS[id].markdown[lang], (href) => resolveContentHref(href, lang));
+        expect(html).toContain('TokensBeat — <a href="mailto:info@tokensbeat.com">info@tokensbeat.com</a>');
+      }
+    }
     expect(LEGAL_DOCS.terms.markdown.en).toContain("the API endpoint at api.tokensbeat.com, Aha, the agent application at aha.tokensbeat.com");
     expect(LEGAL_DOCS.terms.markdown.en).toMatch(/your use of TokensBeat —/);
   });

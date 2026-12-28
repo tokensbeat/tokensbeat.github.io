@@ -18,6 +18,7 @@ const MOVED = movedTables([]);
 
 export function resolveContentHref(href: string, lang: Lang): LinkTarget | null {
   if (/^https:\/\/[^/]/.test(href)) return { href, external: true };
+  if (href === "mailto:info@tokensbeat.com") return { href, external: false };
   if (!href.startsWith("/") || href.startsWith("//")) return null;
   const [path, hash = ""] = href.split("#");
   const bare = path.replace(/\/+$/, "") || "/";
