@@ -139,7 +139,7 @@ export const ZH_SITE: Readonly<Record<string, string>> = {
   "{balance} on your balance": "余额里有 {balance}",
   "They are open while your balance is {balance} or more.": "余额达到 {balance} 或以上时就能用。",
   "{month} a month": "每月 {month}",
-  "The subscription adds {month} to your balance every month. They are open while it runs, even when your balance is below {balance}. If a payment fails, they close until it is paid. By card or Link; cancel any time.": "订阅每月往余额里加 {month}。订阅期间都能用，即使余额低于 {balance}。付款失败时会暂停，直到付清为止。可以用银行卡或 Link 付款，随时取消。",
+  "The subscription adds {month} to your balance every month. They are open while it runs, even when your balance is below {balance}. If a payment fails, this way closes until it is paid. By card or Link; cancel any time.": "订阅每月往余额里加 {month}。订阅期间都能用，即使余额低于 {balance}。如果某个月付款失败，订阅这种方式会暂时停用，付清后恢复。可以用银行卡或 Link 付款，随时取消。",
   "Subscribe": "订阅",
   "The full context of {models} opens the same way.": "{models} 的完整上下文也按同样方式开放。",
   "when you like": "想充就充",

@@ -193,7 +193,7 @@ export const C = {
       balanceTitle: "{balance} on your balance",
       balanceBody: "They are open while your balance is {balance} or more.",
       monthTitle: "{month} a month",
-      monthBody: "The subscription adds {month} to your balance every month. They are open while it runs, even when your balance is below {balance}. If a payment fails, they close until it is paid. By card or Link; cancel any time.",
+      monthBody: "The subscription adds {month} to your balance every month. They are open while it runs, even when your balance is below {balance}. If a payment fails, this way closes until it is paid. By card or Link; cancel any time.",
       subscribe: "Subscribe",
       shorter: "The full context of {models} opens the same way.",
     },
