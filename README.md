@@ -41,7 +41,9 @@ The supported models on the home page are the public price list's at the time of
 list can't be read, or no page can be made from it, the build takes the last good one: the published site's
 (`/facts.json`), else the repository's, and leaves a warning. `HOME_FACTS=saved` takes the repository's without asking;
 `node scripts/facts.mjs` renews it. A model on the list that `src/home/models.json` gives no name is left out, and the
-build says which. The price page asks for the prices itself, in the visitor's browser.
+build says which. The price page asks for the prices itself, in the visitor's browser. What opens the top models (the
+two amounts and the models) comes with the list at the build; while the list doesn't say it, the build takes it from
+`src/home/facts.json` and leaves a warning.
 
 The docs and the AI models page name models too, all of them from that list: `{gpt}`, `{claude}`, `{image}`… in an
 example (`src/content/examples.ts`) or a guide (`src/docs/articles.ts`) become one that is offered, and a test finds any
@@ -56,6 +58,7 @@ they have to change; no build or check runs them. What each needs is written at 
 python3 scripts/art/milkyway.py                        # the Milky Way, computed: src/home/img/sky-*.webp
 npm run build && node scripts/art/stills.mjs           # the stills and the link previews: src/home/img/still-*.webp, public/og
 npm run build && python3 scripts/art/fonts.py          # the title fonts, cut again for new Chinese headings: src/styles/fonts
+python3 scripts/art/lock.py                            # the lock of the price map, a font of one sign: src/styles/fonts/lock.woff2
 ```
 
 ## Publish

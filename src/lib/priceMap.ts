@@ -196,12 +196,15 @@ export function sizesOf(figures: MetroStation["figures"]): string {
   return sizes.map(([name, price]) => `${name} ${usd(price as number)}`).join(", ");
 }
 
+/** The sign of a top model, before its name: drawn by a font of our own (src/styles/pages.css, scripts/art/lock.py). */
+export const LOCK = "\u{1f512}";
+
 /** A model's stop: its prices and where they come from; never a status. */
-function station(f: Fare, t: T, href: ((model: string, groupId: number) => string) | undefined): MetroStation {
+function station(f: Fare, t: T, href: ((model: string, groupId: number) => string) | undefined, top: readonly string[]): MetroStation {
   const x = placeOf(f);
   const from = t("from {group}", { group: f.group.name ?? "" });
   // The detail of the model in the group this price comes from (the console's Models redesign §13.5), never the first.
-  const base = { id: f.model, label: f.model, href: href?.(f.model, f.group.id), x };
+  const base = { id: f.model, label: top.includes(f.model) ? `${LOCK} ${f.model}` : f.model, href: href?.(f.model, f.group.id), x };
   if (f.mode === "token") {
     const side = (v: number | null) => (v == null ? "—" : usd(v));
     const input = x != null && !(f.output != null && f.output > 0);
@@ -223,7 +226,7 @@ function station(f: Fare, t: T, href: ((model: string, groupId: number) => strin
 const along = (a: Fare, b: Fare) => cost(a) - cost(b) || a.model.localeCompare(b.model);
 
 /** Fares by family, as lines in the families' fixed order, each line marked by its family's logo. */
-function linesOf(fares: Fare[], t: T, href: ((model: string, groupId: number) => string) | undefined): MetroLine[] {
+function linesOf(fares: Fare[], t: T, href: ((model: string, groupId: number) => string) | undefined, top: readonly string[]): MetroLine[] {
   const byFamily = new Map<FamilyId, Fare[]>();
   for (const f of fares) byFamily.set(f.family, [...(byFamily.get(f.family) ?? []), f]);
   return FAMILIES.filter((fam) => byFamily.has(fam.id)).map((fam) => ({
@@ -232,7 +235,7 @@ function linesOf(fares: Fare[], t: T, href: ((model: string, groupId: number) =>
     name: fam.id === "other" ? t(fam.name) : fam.name,
     mark: hasFamilyMark(fam.id) ? createElement(FamilyMark, { id: fam.id }) : undefined,
     colour: familyHue(fam.id),
-    stations: byFamily.get(fam.id)!.sort(along).map((f) => station(f, t, href)),
+    stations: byFamily.get(fam.id)!.sort(along).map((f) => station(f, t, href, top)),
   }));
 }
 
@@ -245,14 +248,14 @@ export interface PriceMaps {
   unpriced: number;
 }
 
-/** The plaza as the two maps' lines (each station a link to `href(model)`, when given); none without data. */
-export function priceMaps(groups: PlazaGroup[] | null | undefined, t: T, href?: (model: string, groupId: number) => string): PriceMaps {
+/** The plaza as the two maps' lines (each station a link to `href(model)`, when given; the `top` models with a lock); none without data. */
+export function priceMaps(groups: PlazaGroup[] | null | undefined, t: T, href?: (model: string, groupId: number) => string, top: readonly string[] = []): PriceMaps {
   if (!groups) return { tokens: [], pieces: [], unpriced: 0 };
   const fares = cheapestFares(groups);
   const priced = fares.filter((f) => placeOf(f) != null);
   return {
-    tokens: linesOf(priced.filter((f) => f.mode === "token"), t, href),
-    pieces: linesOf(priced.filter((f) => f.mode !== "token"), t, href),
+    tokens: linesOf(priced.filter((f) => f.mode === "token"), t, href, top),
+    pieces: linesOf(priced.filter((f) => f.mode !== "token"), t, href, top),
     unpriced: fares.length - priced.length,
   };
 }

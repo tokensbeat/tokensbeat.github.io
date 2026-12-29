@@ -7,7 +7,8 @@
  * is a list of the same data with every size of a film model, which anybody can open: the home page rounds film prices
  * and links here for the exact ones. Each stop links to the model in the console's plaza.
  *
- * A stop's card is its prices and where they come from, never a status. The home page and the AI models page link here.
+ * A stop's card is its prices and where they come from, never a status. A top model's name has a lock before it, and the
+ * legend says what opens it (the amounts and the models: src/home/facts.ts). The home page and the AI models page link here.
  *
  * The prices are live: the prerender knows none, so the page is built with ghost lines in their place and the browser
  * fills them in after hydration (src/page/live.ts plazaPrices: GET /api/v1/model-plaza/prices, anonymous, on the API
@@ -21,8 +22,9 @@ import { MetroGlyph, MetroMap, type MetroLine } from "@/components/s1lin/metro-m
 import { Logo } from "@/components/app/Logo";
 import { C } from "@/content/copy";
 import { consoleUrl, links } from "@/content/links";
+import { useModels } from "@/content/models";
 import { useI18n } from "@/i18n";
-import { interchange, pieceAxis, priceMaps, sizesOf, tokenAxis, zones, type PlazaGroup } from "@/lib/priceMap";
+import { dollars, interchange, LOCK, pieceAxis, priceMaps, sizesOf, tokenAxis, zones, type PlazaGroup } from "@/lib/priceMap";
 import { plazaPrices } from "./live";
 import { LinkButton, Section, SectionHead } from "./parts";
 
@@ -59,6 +61,7 @@ function Listed({ id, lines, label }: { id: string; lines: MetroLine[]; label: s
 export function PriceMap() {
   const { lang, t } = useI18n();
   const P = C.pricing.map;
+  const { top } = useModels();
   const [state, setState] = useState<Phase>({ phase: "loading" });
 
   useEffect(() => {
@@ -72,10 +75,13 @@ export function PriceMap() {
 
   const maps = useMemo(
     () =>
-      priceMaps(state.phase === "open" ? state.groups : null, t, (model, groupId) =>
-        consoleUrl(`/models?model=${encodeURIComponent(model)}&group=${groupId}`, lang),
+      priceMaps(
+        state.phase === "open" ? state.groups : null,
+        t,
+        (model, groupId) => consoleUrl(`/models?model=${encodeURIComponent(model)}&group=${groupId}`, lang),
+        top.models.map((m) => m.id),
       ),
-    [state, t, lang],
+    [state, t, lang, top],
   );
   const zoneList = useMemo(() => zones(t), [t]);
   const axes = useMemo(() => ({ tokens: tokenAxis(t), pieces: pieceAxis(t) }), [t]);
@@ -120,7 +126,7 @@ export function PriceMap() {
                   {t(P.legend)} · <MetroGlyph kind="stop" />
                   {t(P.legendStop)} · <MetroGlyph kind="input" />
                   {t(P.legendInput)} · <MetroGlyph kind="interchange" />
-                  {t(P.legendSame)}
+                  {t(P.legendSame)} · {LOCK} {t(P.legendTop, { balance: dollars(top.balance), month: dollars(top.month) })}
                 </>
               }
             />

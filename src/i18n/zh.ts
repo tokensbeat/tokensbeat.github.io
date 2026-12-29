@@ -37,6 +37,7 @@ export const ZH: Readonly<Record<string, string>> = {
   "stop": "站",
   "priced on input": "按输入计价",
   "same fare": "同价换乘",
+  "opens with {balance} on your balance, or {month} a month": "余额达到 {balance}，或每月 {month} 即可使用",
   "Every price, every route, as a table": "每个价格、每条线路的表格",
   "By the piece": "按件计价",
   "Models priced per image or per request cannot sit on a token axis. They have their own small map, in USD per piece; the unit is on every stop.":

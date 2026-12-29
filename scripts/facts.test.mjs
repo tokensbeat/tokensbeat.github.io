@@ -12,7 +12,7 @@ const SITE = "https://site.example";
 let web = {};
 beforeEach(() => {
   web = {
-    [LIST]: { code: 0, data: { groups: SAVED.groups } },
+    [LIST]: { code: 0, data: { groups: SAVED.groups, top_models: { ...SAVED.top_models, balance_usd: 40 } } },
     "https://dl.tokensbeat.com/aha-work/win/latest.yml": "version: 9.9.9\nfiles:\n  - url: aha-work-9.9.9-windows-x64-setup.exe\n    sha512: x\n    size: 123456789\npath: aha-work-9.9.9-windows-x64-setup.exe\n",
     "https://dl.tokensbeat.com/latest-android.json": { version: "9.9.9", url: "https://dl.tokensbeat.com/Aha-9.9.9-android.apk", size: 70000000 },
     [`${SITE}/facts.json`]: PUBLISHED,
@@ -41,6 +41,7 @@ describe("the facts the home page is built from", () => {
   it("are read now: the price list, and the newest downloads", async () => {
     const facts = await goodFacts({ site: SITE, make });
     expect(facts.groups).toEqual(SAVED.groups);
+    expect(facts.top_models).toEqual({ ...SAVED.top_models, balance_usd: 40 });
     expect(facts.windows).toEqual({ url: "https://dl.tokensbeat.com/aha-work/win/aha-work-9.9.9-windows-x64-setup.exe", size: 123456789 });
     expect(facts.android).toEqual({ url: "https://dl.tokensbeat.com/Aha-9.9.9-android.apk", size: 70000000 });
     expect(facts.read).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/);
@@ -49,13 +50,28 @@ describe("the facts the home page is built from", () => {
 
   it.each([
     ["the list can't be read", () => delete web[LIST]],
-    ["the list is empty", () => (web[LIST] = { code: 0, data: { groups: [] } })],
+    ["the list is empty", () => (web[LIST] = { code: 0, data: { groups: [], top_models: SAVED.top_models } })],
     ["the list is closed", () => (web[LIST] = { code: 403, message: "closed" })],
     ["a download feed names nothing", () => (web["https://dl.tokensbeat.com/aha-work/win/latest.yml"] = "version: 1\n")],
   ])("are the published site's when %s, with the day they were read, and the build says so", async (_, change) => {
     change();
     expect(await goodFacts({ site: SITE, make })).toEqual(PUBLISHED);
     expect(console.warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("take only what opens the top models from the repository when the list doesn't say it, and the build says so", async () => {
+    web[LIST] = { code: 0, data: { groups: SAVED.groups } };
+    const facts = await goodFacts({ site: SITE, make });
+    expect(facts.top_models).toEqual(SAVED.top_models);
+    expect(facts.windows.size).toBe(123456789);
+    expect(console.warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("take only that from the repository, too, when the published site's have to do and don't say it", async () => {
+    delete web[LIST];
+    web[`${SITE}/facts.json`] = { ...PUBLISHED, top_models: undefined };
+    expect(await goodFacts({ site: SITE, make })).toEqual(PUBLISHED);
+    expect(console.warn).toHaveBeenCalledTimes(2);
   });
 
   it("are the repository's when the published site has none either", async () => {

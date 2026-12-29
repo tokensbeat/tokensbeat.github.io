@@ -36,6 +36,38 @@ describe("the supported models", () => {
   });
 });
 
+describe("the top models", () => {
+  const top = (change: object, facts: Facts = SAVED): Facts => ({ ...facts, top_models: { ...facts.top_models, ...change } });
+
+  it("are those the list closes, by name, with the amounts that open them; one that only reads less is apart", () => {
+    expect(F.named.top).toEqual({
+      balance: 25,
+      month: 20,
+      models: [
+        { id: "claude-opus-5-5", name: "Claude Opus 5.5" },
+        { id: "claude-fable-5-2", name: "Claude Fable 5.2" },
+        { id: "gpt-6.2-sol", name: "GPT-6.2 Sol" },
+        { id: "gpt-6.3-astra", name: "GPT-6.3 Astra" },
+      ],
+      shorter: [{ id: "deepseek-v4.1-flash-1214", name: "DeepSeek V4.1 Flash" }],
+    });
+    expect(homeFacts(top({ balance_usd: 40, models: [{ model: "glm-5.4", below: null }] })).named.top).toEqual({ balance: 40, month: 20, models: [{ id: "glm-5.4", name: "GLM-5.4" }], shorter: [] });
+  });
+
+  it("are named only while they are on the list", () => {
+    expect(homeFacts(without(/^claude-opus/)).named.top.models.map((m) => m.id)).toEqual(["claude-fable-5-2", "gpt-6.2-sol", "gpt-6.3-astra"]);
+  });
+
+  it.each([
+    ["nothing says what opens them", { ...SAVED, top_models: undefined } as unknown as Facts],
+    ["the balance opens nothing any more", top({ balance_usd: 0 })],
+    ["there is no subscription", top({ monthly_usd: 0 })],
+    ["none is closed", top({ models: [{ model: "deepseek-v4.1-flash-1214", below: 262144 }] })],
+  ])("make no page that would say something else: %s", (_, facts) => {
+    expect(() => homeFacts(facts)).toThrow(/top models/);
+  });
+});
+
 describe("a list the pages can't be made from", () => {
   it.each<[string, Facts]>([
     ["no list", { ...SAVED, groups: "closed" as unknown as unknown[] }],

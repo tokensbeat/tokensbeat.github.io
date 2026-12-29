@@ -9,6 +9,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
+import { ModelsContext } from "@/content/models";
+import { LOCK } from "@/lib/priceMap";
 
 const token = (input: number, output: number) => ({ billing_mode: "token", input_price: input, output_price: output });
 /** The price list as the gateway sends it: the { code, data } envelope, prices per token. */
@@ -111,6 +113,22 @@ describe("the price map on /pricing/", () => {
     expect(within(list).getByRole("list", { name: "Priced per 1M tokens, input / output" })).toHaveTextContent("gpt-5.5, 1.60 / 8.00");
     expect(within(list).getByRole("list", { name: "Priced by the piece" })).toHaveTextContent("gpt-image-2, 0.04 / image");
     expect(list).not.toHaveTextContent("o5-preview");
+  });
+
+  it("puts a lock before a top model's name, on the map and in the list, and says once what opens it", async () => {
+    stubFetch({ body: PLAZA });
+    const top = { balance: 40, month: 15, models: [{ id: "claude-haiku-5", name: "Claude Haiku 5" }], shorter: [{ id: "qwen-3.8", name: "Qwen3.8" }] };
+    render(
+      <ModelsContext value={{ gpt: "", claude: "", sonnet: "", opus: "", image: "", makers: [], top }}>
+        <App lang="en" page="pricing" />
+      </ModelsContext>,
+    );
+    const map = await figure(/^TokensBeat's prices now/);
+    const locked = `${LOCK} claude-haiku-5, 1.00 / 8.00`;
+    expect(within(map).getAllByRole("link").map((a) => a.getAttribute("aria-label")).sort()).toEqual(["gpt-5.5, 1.60 / 8.00", "qwen-3.8, 0.40 / 1.20", locked].sort());
+    expect(within(map).getByRole("link", { name: locked })).toHaveAttribute("href", expect.stringContaining("model=claude-haiku-5&"));
+    expect(document.getElementById("pricing-map-list")).toHaveTextContent(locked);
+    expect(section().textContent!.split("opens with $40 on your balance, or $15 a month")).toHaveLength(2);
   });
 
   it("never ends a stop's card in a status, even when the body sends each model's last 24 hours (owner 2026-11-03)", async () => {

@@ -370,9 +370,17 @@
 .h-guides__arrow { width: 15px; height: 15px; flex: none; color: var(--s1-ink-3); }
 .h-guides__link:hover .h-guides__arrow { color: var(--c-primary); }
 
+/* The top models: the lock is one sign of our own (scripts/art/lock.py), the same on every computer. */
+@font-face { font-family: Lock; src: url(./fonts/lock.woff2) format("woff2"); unicode-range: U+1F512; }
+.h-top, .h-pricemap { --s1-font-mono: Lock, var(--mono); font-family: Lock, var(--type); }
+.h-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-bottom: 28px; font-size: 1.1rem; }
+.h-top__note { margin-top: 20px; }
+@media (min-width: 640px) { .h-top { display: flex; flex-wrap: wrap; column-gap: 36px; font-size: 1.2rem; } }
+
 /* One balance (the pricing page's picture). */
 .h-balance__body { display: grid; gap: 16px; padding: 20px 20px 24px; }
-.h-balance__figure { font: 400 clamp(4rem, 2.6rem + 4vw, 6.5rem)/0.9 var(--s1-font-display); color: var(--c-money); }
+.h-balance__ways { display: flex; flex-wrap: wrap; gap: 16px 40px; font-size: 14px; color: var(--s1-ink-2); }
+.h-balance__figure { display: block; font: 400 clamp(4rem, 2.6rem + 4vw, 6.5rem)/1 var(--s1-font-display); color: var(--c-money); }
 .h-balance__figure span { color: var(--s1-ink-2); }
 .h-balance__body ul { display: grid; gap: 4px; }
 .h-balance__body li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px; font-size: 14px; }
