@@ -140,7 +140,7 @@ export interface Cell {
 }
 
 /** Feature cells: a grid of framed cells, each a title, words and a link. */
-export function FeatureCells({ items, columns = 3 }: { items: Cell[]; columns?: 3 | 4 }) {
+export function FeatureCells({ items, columns = 3 }: { items: Cell[]; columns?: 2 | 3 | 4 }) {
   return (
     <ul className="h-cells" data-cols={columns}>
       {items.map((item) => (

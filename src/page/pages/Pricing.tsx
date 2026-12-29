@@ -1,14 +1,17 @@
 /**
- * /pricing/: v4's SitePricingView. Pay as you go from one balance: how to top up, what each service costs, how to
- * keep spending in check. Live: when the backend's public settings say top-ups are closed, the top-up button goes and
+ * /pricing/: v4's SitePricingView. Pay as you go or by the month, on one balance: what opens the top models, how to top
+ * up, what each service costs, how to keep spending in check. The top models and the two amounts come from the price
+ * list the site is built from (src/home/facts.ts). Live: when the backend's public settings say top-ups are closed, the top-up button goes and
  * the page says top-ups are paused (the prerender knows no settings, so it shows the button). After what each service
  * costs, the price map: every model's price, live from the Service Plaza (../PriceMap.tsx).
  */
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { C } from "@/content/copy";
-import { docUrl, links } from "@/content/links";
+import { consoleUrl, docUrl, links } from "@/content/links";
+import { useModels } from "@/content/models";
 import { useI18n } from "@/i18n";
+import { dollars, LOCK } from "@/lib/priceMap";
 import { topUpsClosed } from "../live";
 import { PriceMap } from "../PriceMap";
 import { CtaArt } from "../CtaArt";
@@ -20,6 +23,8 @@ export function Pricing() {
   const { lang, t } = useI18n();
   const to = links(lang);
   const P = C.pricing;
+  const { top } = useModels();
+  const [balance, month] = [dollars(top.balance), dollars(top.month)];
   const [closed, setClosed] = useState(false);
 
   useEffect(() => {
@@ -33,7 +38,7 @@ export function Pricing() {
       <PageHero
         id="pricing-title"
         eyebrow={t(P.eyebrow)}
-        title={t(P.title)}
+        title={t(P.title, { month })}
         lead={t(P.lead)}
         actions={
           <>
@@ -52,9 +57,18 @@ export function Pricing() {
               <span>USD</span>
             </p>
             <div className="h-balance__body">
-              <p className="h-balance__figure">
-                $5<span>+</span>
-              </p>
+              <div className="h-balance__ways">
+                <p>
+                  <span className="h-balance__figure">
+                    $5<span>+</span>
+                  </span>
+                  {t(P.pay.once)}
+                </p>
+                <p>
+                  <span className="h-balance__figure">{month}</span>
+                  {t(P.pay.monthly)}
+                </p>
+              </div>
               <ul>
                 {ROWS.map((id) => (
                   <li key={id}>
@@ -74,6 +88,25 @@ export function Pricing() {
           </p>
         </div>
       )}
+
+      <Section id="pricing-top">
+        <SectionHead id="pricing-top" eyebrow={t(P.top.eyebrow)} title={t(P.top.title)} lead={t(P.top.lead)} />
+        <ul className="h-top" aria-labelledby="pricing-top">
+          {top.models.map((m) => (
+            <li key={m.id}>
+              <span aria-hidden="true">{LOCK}</span> {m.name}
+            </li>
+          ))}
+        </ul>
+        <FeatureCells
+          columns={2}
+          items={[
+            { id: "balance", title: t(P.top.balanceTitle, { balance }), body: t(P.top.balanceBody, { balance }), href: closed ? undefined : to.topUp, linkLabel: t(P.pay.cta) },
+            { id: "month", title: t(P.top.monthTitle, { month }), body: t(P.top.monthBody, { balance, month }), href: closed ? undefined : consoleUrl("/subscription", lang), linkLabel: t(P.top.subscribe) },
+          ]}
+        />
+        {top.shorter.length > 0 && <p className="h-small h-top__note">{t(P.top.shorter, { models: top.shorter.map((m) => m.name).join(", ") })}</p>}
+      </Section>
 
       <Section id="pricing-pay">
         <SectionHead id="pricing-pay" eyebrow={t(P.pay.eyebrow)} title={t(P.pay.title)} />

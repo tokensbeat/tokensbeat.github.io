@@ -38,12 +38,12 @@ export const SEO: Readonly<Record<PageId, { en: SeoText; zh: SeoText }>> = {
   },
   pricing: {
     en: {
-      title: "Prices: pay as you go from one balance | TokensBeat",
-      description: "What every model costs, on a map. You top up from $5 by card or Link, or from $15 in USDT or USDC, and every use takes its price from your balance.",
+      title: "Prices: pay as you go, or by the month | TokensBeat",
+      description: "What every model costs, on a map, and what opens the top models. You top up from $5 or subscribe by the month, and every use takes its price from your balance.",
     },
     zh: {
-      title: "价格：一份余额，按量计费 | TokensBeat",
-      description: "每个模型的价格都画在一张地图上。银行卡或 Link 5 美元起充，USDT 或 USDC 15 美元起充，每次使用从余额里扣费。",
+      title: "价格：按量计费，或按月订阅 | TokensBeat",
+      description: "每个模型的价格都标在一张图上，以及怎样才能用顶级模型。你可以从 5 美元起充值，或按月订阅，每次使用都从余额里扣掉相应费用。",
     },
   },
   help: {

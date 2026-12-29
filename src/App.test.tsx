@@ -5,7 +5,8 @@ import { appPagePath, CONTENT_PAGES } from "@/content/routes";
 import { ENDPOINT_SNIPPETS, PAGE_IDS, type PageId } from "@/content/site";
 import { homeFacts } from "@/home/facts";
 import FACTS from "@/home/facts.json";
-import { LANGS } from "@/i18n";
+import { LANGS, missingZh } from "@/i18n";
+import { LOCK } from "@/lib/priceMap";
 import { PAGE_COMPONENTS } from "@/page/pages";
 
 /** Every href on the page (or in `scope`) for links of this accessible name. */
@@ -77,6 +78,29 @@ describe("the AI models page", () => {
       fireEvent.click(screen.getByRole("tab", { name: label }));
       expect(document.querySelector(".h-snippets pre")).toHaveTextContent(`"${named.gpt}"`);
     }
+  });
+});
+
+describe("the prices page", () => {
+  /** With other amounts than today's: what the page says comes from the list, not from its words. */
+  const named = homeFacts({ ...FACTS, top_models: { ...FACTS.top_models, balance_usd: 40, monthly_usd: 15 } }).named;
+
+  it.each(LANGS)("says both ways to pay first, and in one place what opens the top models, by name (%s)", (lang) => {
+    missingZh.clear();
+    render(
+      <ModelsContext value={named}>
+        <App lang={lang} page="pricing" />
+      </ModelsContext>,
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(lang === "zh" ? "按量计费，或每月 $15。" : "Pay as you go, or $15 a month.");
+    const place = document.getElementById("pricing-top")!.closest("section")!;
+    expect([...place.querySelectorAll(".h-top li")].map((li) => li.textContent)).toEqual(named.top.models.map((m) => `${LOCK} ${m.name}`));
+    expect([...place.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(lang === "zh" ? ["余额里有 $40", "每月 $15"] : ["$40 on your balance", "$15 a month"]);
+    expect(place).toHaveTextContent("DeepSeek V4.1 Flash");
+    const go = [...place.querySelectorAll("a")].map((a) => new URL(a.href)).map((url) => url.pathname);
+    expect(go).toEqual(["/purchase", "/subscription"]);
+    expect(document.body.textContent).not.toMatch(/\$2[05]\b|\{\w+\}/);
+    expect([...missingZh]).toEqual([]);
   });
 });
 

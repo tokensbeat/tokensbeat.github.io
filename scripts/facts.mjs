@@ -1,9 +1,10 @@
 /**
- * What the home page is built from (src/home/facts.ts Facts): the public price list, for the names of the supported
- * models, and the address and size of Aha Work's installer and of Aha's Android app. A build reads them now; when an
- * answer can't be had, or the page can't be made from it, the build takes the last good ones: those the published site
- * was built from (it carries them as /facts.json), else the ones in the repository (src/home/facts.json). A build that
- * had to fall back says why, on GitHub as a warning on the run. Nothing is ever filled in.
+ * What the site is built from (src/home/facts.ts Facts): the public price list, for the names of the supported models
+ * and what opens the top ones, and the address and size of Aha Work's installer and of Aha's Android app. A build reads
+ * them now; when an answer can't be had, or the page can't be made from it, the build takes the last good ones: those the
+ * published site was built from (it carries them as /facts.json), else the ones in the repository (src/home/facts.json).
+ * A build that had to fall back says why, on GitHub as a warning on the run; so does one whose list says nothing of the
+ * top models, which then takes only that from the repository. Nothing is ever filled in.
  *
  *   HOME_FACTS=saved    takes the repository's, without asking anybody (a build that is the same every time)
  *   node scripts/facts.mjs    reads them now and writes src/home/facts.json (to commit)
@@ -12,12 +13,15 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-/** @typedef {{ read: string; windows: { url: string; size: number }; android: { url: string; size: number }; groups: unknown[] }} Facts */
+/** @typedef {{ read: string; windows: { url: string; size: number }; android: { url: string; size: number }; groups: unknown[]; top_models: unknown }} Facts */
 
 const SAVED = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "home", "facts.json");
 const LIST = "https://api.tokensbeat.com/api/v1/model-plaza/prices";
 const WINDOWS = "https://dl.tokensbeat.com/aha-work/win/latest.yml";
 const ANDROID = "https://dl.tokensbeat.com/latest-android.json";
+
+/** The repository's. @returns {Promise<Facts>} */
+const saved = async () => JSON.parse(await readFile(SAVED, "utf8"));
 
 /** @param {string} url */
 async function get(url) {
@@ -36,11 +40,13 @@ async function readNow() {
   const file = /^\s*- url: (\S+)$/m.exec(windows)?.[1];
   const size = Number(/^\s+size: (\d+)$/m.exec(windows)?.[1]);
   if (!file || !size) throw new Error(`${WINDOWS} names no installer`);
+  if (!list.data.top_models) warn("the price list doesn't say what opens the top models: taken from the repository");
   return {
     read: new Date().toISOString().replace(/:\d\d\.\d+Z$/, "Z"),
     windows: { url: new URL(file, WINDOWS).href, size },
     android: { url: android.url, size: android.size },
     groups: list.data.groups,
+    top_models: list.data.top_models ?? (await saved()).top_models,
   };
 }
 
@@ -60,7 +66,7 @@ export async function goodFacts({ site, make }) {
   const sources = [
     ["the price list as it is now", readNow],
     ["the published site's", () => json(`${site}/facts.json`)],
-    ["the repository's", async () => JSON.parse(await readFile(SAVED, "utf8"))],
+    ["the repository's", saved],
   ];
   for (const [name, read] of process.env.HOME_FACTS === "saved" ? sources.slice(2) : sources) {
     try {

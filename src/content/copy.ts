@@ -184,8 +184,19 @@ export const C = {
   },
   pricing: {
     eyebrow: "Prices",
-    title: "Pay as you go, from one balance.",
-    lead: "No subscription needed: top up once, and Aha, Aha Work and your keys all draw on the same balance.",
+    title: "Pay as you go, or {month} a month.",
+    lead: "Either way the money goes on one balance that Aha, Aha Work and your keys all draw on. What you don’t use stays there.",
+    top: {
+      eyebrow: "Top models",
+      title: "What opens the top models.",
+      lead: "There are two ways, and one is enough. Every other model is open to everyone, no subscription needed.",
+      balanceTitle: "{balance} on your balance",
+      balanceBody: "They are open while your balance is {balance} or more. Below that they close, until you top up or subscribe.",
+      monthTitle: "{month} a month",
+      monthBody: "The subscription adds {month} to your balance every month. They are open while it runs, even when your balance is below {balance}. By card or Link; cancel any time.",
+      subscribe: "Subscribe",
+      shorter: "The full context of {models} opens the same way.",
+    },
     pay: {
       eyebrow: "Paying",
       title: "How you top up.",
@@ -199,6 +210,8 @@ export const C = {
       refundBody: "Open a ticket with your order number.",
       cta: "Add to your balance",
       balance: "Billing and balance",
+      once: "when you like",
+      monthly: "a month",
     },
     table: {
       eyebrow: "What things cost",
@@ -236,6 +249,7 @@ export const C = {
       legendStop: "stop",
       legendInput: "priced on input",
       legendSame: "same fare",
+      legendTop: "opens with {balance} on your balance, or {month} a month",
       table: "Every price, every route, as a table",
       pieceTitle: "By the piece",
       pieceLead: "Models priced per image or per request cannot sit on a token axis. They have their own small map, in USD per piece; the unit is on every stop.",
