@@ -40,13 +40,12 @@ async function readNow() {
   const file = /^\s*- url: (\S+)$/m.exec(windows)?.[1];
   const size = Number(/^\s+size: (\d+)$/m.exec(windows)?.[1]);
   if (!file || !size) throw new Error(`${WINDOWS} names no installer`);
-  if (!list.data.top_models) warn("the price list doesn't say what opens the top models: taken from the repository");
   return {
     read: new Date().toISOString().replace(/:\d\d\.\d+Z$/, "Z"),
     windows: { url: new URL(file, WINDOWS).href, size },
     android: { url: android.url, size: android.size },
     groups: list.data.groups,
-    top_models: list.data.top_models ?? (await saved()).top_models,
+    top_models: list.data.top_models,
   };
 }
 
@@ -54,6 +53,13 @@ async function readNow() {
 function warn(message) {
   if (process.env.GITHUB_ACTIONS) console.log(`::warning title=The home page's models::${message}`);
   else console.warn(`facts: ${message}`);
+}
+
+/** The facts with what opens the top models, which a list may not say. @param {string} name @param {Facts} facts @returns {Promise<Facts>} */
+async function whole(name, facts) {
+  if (facts.top_models) return facts;
+  warn(`${name}: doesn't say what opens the top models, so that is the repository's`);
+  return { ...facts, top_models: (await saved()).top_models };
 }
 
 /**
@@ -70,7 +76,7 @@ export async function goodFacts({ site, make }) {
   ];
   for (const [name, read] of process.env.HOME_FACTS === "saved" ? sources.slice(2) : sources) {
     try {
-      const facts = await read();
+      const facts = await whole(name, await read());
       make(facts);
       console.log(`facts: ${name}, read ${facts.read}`);
       return facts;
@@ -82,6 +88,6 @@ export async function goodFacts({ site, make }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  await writeFile(SAVED, `${JSON.stringify(await readNow(), null, 1)}\n`);
+  await writeFile(SAVED, `${JSON.stringify(await whole("the price list", await readNow()), null, 1)}\n`);
   console.log(`wrote ${path.relative(process.cwd(), SAVED)}`);
 }

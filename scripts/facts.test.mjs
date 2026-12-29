@@ -67,6 +67,13 @@ describe("the facts the home page is built from", () => {
     expect(console.warn).toHaveBeenCalledTimes(1);
   });
 
+  it("take only that from the repository, too, when the published site's have to do and don't say it", async () => {
+    delete web[LIST];
+    web[`${SITE}/facts.json`] = { ...PUBLISHED, top_models: undefined };
+    expect(await goodFacts({ site: SITE, make })).toEqual(PUBLISHED);
+    expect(console.warn).toHaveBeenCalledTimes(2);
+  });
+
   it("are the repository's when the published site has none either", async () => {
     web = {};
     expect(await goodFacts({ site: SITE, make })).toEqual(SAVED);
