@@ -84,7 +84,8 @@ describe("a list the pages can't be made from", () => {
 describe("the models the docs name", () => {
   it("are on the list, a stand-in of the same maker when the first choice has left it", () => {
     expect(F.named).toMatchObject({ gpt: "gpt-6.1-terra", claude: "claude-haiku-5-5", sonnet: "claude-sonnet-5-5", opus: "claude-opus-5-5", image: "gpt-image-2" });
-    expect(homeFacts(without(/^(gpt-6.1-terra|claude-haiku-5-5|claude-opus-5-5|gpt-image-2)$/)).named).toMatchObject({ gpt: "gpt-6.2-sol", claude: "claude-sonnet-5-5", opus: "claude-sonnet-5-5", image: "nano-banana-3" });
+    expect(homeFacts(without(/^(gpt-6.1-terra|claude-haiku-5-5|claude-opus-5-5|gpt-image-2)$/)).named).toMatchObject({ gpt: "gpt-6.2-sol", claude: "claude-sonnet-5-5", opus: "claude-sonnet-5-5", image: "gpt-image-2.5-flare" });
+    expect(homeFacts(without(/^gpt-image/)).named.image, "of another maker when the last of its own has left").toBe("nano-banana-3");
   });
 
   it("are all of them, by the name to write in a request, under their maker's name in the reader's language", () => {
