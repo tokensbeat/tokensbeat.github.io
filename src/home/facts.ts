@@ -73,7 +73,7 @@ export function homeFacts(facts: Facts) {
     return (list.filter((m) => m.maker === KNOWN[place(id)]?.maker).sort((a, b) => far(a) - far(b))[0] ?? list[0]).id;
   }
   // The models the docs name (src/content/models.ts).
-  // shortcut: every picture model is taken to change pictures as well, as today's two do; ask when one joins that can't.
+  // shortcut: every picture model is taken to change pictures as well, as today's four do; ask when one joins that can't.
   const named: NamedModels = {
     gpt: stand("gpt-6.1-terra", texts),
     claude: stand("claude-haiku-5-5", texts),

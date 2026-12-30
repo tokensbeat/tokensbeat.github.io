@@ -7,6 +7,8 @@
   "gpt-6.2-sol": ["GPT-6.2 Sol", "OpenAI", "text"],
   "gpt-6.3-astra": ["GPT-6.3 Astra", "OpenAI", "text"],
   "gpt-image-2": ["GPT Image 2", "OpenAI", "picture"],
+  "gpt-image-2.5-flare": ["GPT Image 2.5 Flare", "OpenAI", "picture"],
+  "gpt-image-2.6-flare": ["GPT Image 2.6 Flare", "OpenAI", "picture"],
   "gpt-realtime-2.1-mini": ["GPT Realtime 2.1 mini", "OpenAI", "speech"],
   "gpt-realtime-2.1": ["GPT Realtime 2.1", "OpenAI", "speech"],
   "gpt-4o-mini-tts": ["GPT-4o mini TTS", "OpenAI", "speech"],
