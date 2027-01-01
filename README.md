@@ -40,10 +40,10 @@ letter's pages are open; without it they say that sign-up opens soon and send no
 The supported models on the home page are the public price list's at the time of the build, by their names only. If the
 list can't be read, or no page can be made from it, the build takes the last good one: the published site's
 (`/facts.json`), else the repository's, and leaves a warning. `HOME_FACTS=saved` takes the repository's without asking;
-`node scripts/facts.mjs` renews it. A model on the list that `src/home/models.json` gives no name is left out, and the
-build says which. The price page asks for the prices itself, in the visitor's browser. What opens the top models (the
-two amounts and the models) comes with the list at the build; while the list doesn't say it, the build takes it from
-`src/home/facts.json` and leaves a warning.
+`node scripts/facts.mjs` renews it: do so whenever a download gets a new version, before the older file is taken away.
+A model on the list that `src/home/models.json` gives no name is left out, and the build says which. The price page asks
+for the prices itself, in the visitor's browser. What opens the top models (the two amounts and the models) comes with the
+list at the build; while the list doesn't say it, the build takes it from `src/home/facts.json` and leaves a warning.
 
 The docs and the AI models page name models too, all of them from that list: `{gpt}`, `{claude}`, `{image}`… in an
 example (`src/content/examples.ts`) or a guide (`src/docs/articles.ts`) become one that is offered, and a test finds any

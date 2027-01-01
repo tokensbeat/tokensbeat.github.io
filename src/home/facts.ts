@@ -66,11 +66,11 @@ export function homeFacts(facts: Facts) {
   must(balance > 0 && month > 0 && top.models.length > 0, "the top models no longer have two ways in: the price page needs new words");
   const makers = [...new Set(models.map((m) => m.maker))].map((maker) => ({ maker, models: models.filter((m) => m.maker === maker) }));
 
-  /** The model `id`, else its maker's nearest one in models.json that is on the list, else the first of its kind. */
+  /** The model `id`, else its maker's nearest one in models.json that is on the list (of two, the later: its next version), else the first of its kind. */
   function stand(id: string, list: readonly Model[]): string {
     const place = (m: string) => KNOWN.findIndex((k) => k.id === m);
     const far = (m: Model) => Math.abs(place(m.id) - place(id));
-    return (list.filter((m) => m.maker === KNOWN[place(id)]?.maker).sort((a, b) => far(a) - far(b))[0] ?? list[0]).id;
+    return (list.filter((m) => m.maker === KNOWN[place(id)]?.maker).sort((a, b) => far(a) - far(b) || place(b.id) - place(a.id))[0] ?? list[0]).id;
   }
   // The models the docs name (src/content/models.ts).
   // shortcut: every picture model is taken to change pictures as well, as today's four do; ask when one joins that can't.

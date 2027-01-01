@@ -45,6 +45,7 @@ describe("the top models", () => {
       month: 20,
       models: [
         { id: "claude-opus-5-5", name: "Claude Opus 5.5" },
+        { id: "claude-opus-5-6", name: "Claude Opus 5.6" },
         { id: "claude-fable-5-2", name: "Claude Fable 5.2" },
         { id: "gpt-6.2-sol", name: "GPT-6.2 Sol" },
         { id: "gpt-6.3-astra", name: "GPT-6.3 Astra" },
@@ -84,7 +85,8 @@ describe("a list the pages can't be made from", () => {
 describe("the models the docs name", () => {
   it("are on the list, a stand-in of the same maker when the first choice has left it", () => {
     expect(F.named).toMatchObject({ gpt: "gpt-6.1-terra", claude: "claude-haiku-5-5", sonnet: "claude-sonnet-5-5", opus: "claude-opus-5-5", image: "gpt-image-2" });
-    expect(homeFacts(without(/^(gpt-6.1-terra|claude-haiku-5-5|claude-opus-5-5|gpt-image-2)$/)).named).toMatchObject({ gpt: "gpt-6.2-sol", claude: "claude-sonnet-5-5", opus: "claude-sonnet-5-5", image: "gpt-image-2.5-flare" });
+    expect(homeFacts(without(/^(gpt-6.1-terra|claude-haiku-5-5|claude-opus-5-5|gpt-image-2)$/)).named).toMatchObject({ gpt: "gpt-6.2-sol", claude: "claude-sonnet-5-5", opus: "claude-opus-5-6", image: "gpt-image-2.5-flare" });
+    expect(homeFacts(without(/^claude-(sonnet|opus)-5-5$/)).named, "its next version").toMatchObject({ sonnet: "claude-sonnet-5-6", opus: "claude-opus-5-6" });
     expect(homeFacts(without(/^gpt-image/)).named.image, "of another maker when the last of its own has left").toBe("nano-banana-3");
   });
 
