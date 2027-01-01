@@ -1,12 +1,12 @@
 {
- "read": "2026-12-30T01:43Z",
+ "read": "2027-01-01T09:09Z",
  "windows": {
-  "url": "https://dl.tokensbeat.com/aha-work/win/aha-work-1.4.321-windows-x64-setup.exe",
-  "size": 622290704
+  "url": "https://dl.tokensbeat.com/aha-work/win/aha-work-1.4.324-windows-x64-setup.exe",
+  "size": 638623032
  },
  "android": {
-  "url": "https://dl.tokensbeat.com/Aha-1.4.1-android.apk",
-  "size": 71590101
+  "url": "https://dl.tokensbeat.com/Aha-1.5.0-android.apk",
+  "size": 109818104
  },
  "groups": [
   {
@@ -231,7 +231,8 @@
       "input_price": 0.000008,
       "output_price": 0.00004,
       "per_request_price": null
-     }
+     },
+     "rate_multiplier": 0.45
     },
     {
      "name": "claude-haiku-5-5",
@@ -253,6 +254,16 @@
      }
     },
     {
+     "name": "claude-opus-5-6",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 0.000004,
+      "output_price": 0.00002,
+      "per_request_price": null
+     },
+     "rate_multiplier": 0.45
+    },
+    {
      "name": "claude-sonnet-5-5",
      "pricing": {
       "billing_mode": "token",
@@ -260,13 +271,23 @@
       "output_price": 0.00001,
       "per_request_price": null
      }
+    },
+    {
+     "name": "claude-sonnet-5-6",
+     "pricing": {
+      "billing_mode": "token",
+      "input_price": 0.000002,
+      "output_price": 0.00001,
+      "per_request_price": null
+     },
+     "rate_multiplier": 0.45
     }
    ]
   },
   {
    "id": 11,
    "name": "GLM",
-   "rate_multiplier": 0.4,
+   "rate_multiplier": 0.6,
    "image_rate_independent": false,
    "image_rate_multiplier": 1,
    "video_rate_independent": false,
@@ -619,6 +640,10 @@
    },
    {
     "model": "claude-opus-5-5",
+    "below": null
+   },
+   {
+    "model": "claude-opus-5-6",
     "below": null
    }
   ]
