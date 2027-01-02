@@ -1,4 +1,4 @@
-Version: 2026-12-29
+Version: 2027-01-02
 
 This policy explains what personal data {{site_name}} and {{agent_name}} (the "Service") collect, why, who receives it, how long we keep it, and what you can do about it. The operator of {{site_host}} ("we") is responsible for your data; section 8 says how to reach us. The policy is part of our [Terms of Service](/legal/terms).
 
@@ -15,6 +15,8 @@ This policy explains what personal data {{site_name}} and {{agent_name}} (the "S
 **Personal readings.** If you use charts, tarot or similar features: birth details, questions, events, readings and notes, about you or about others. Birth details stay in your browser until you save them or ask about them. All of this can reveal private matters. Give us information about somebody else only with their permission or another lawful reason, and about a child only if you are responsible for the child.
 
 **Files on your computer.** {{agent_name}} Work keeps your project files on your computer. What leaves it is what a chat needs from them, your usage with the titles of your chats, the state of your chats if you pair a phone, and what you choose to send or share.
+
+**Google Drive.** If you connect Google Drive, {{agent_name}} opens only the files you choose, when you or your question need them, and keeps no copy. It keeps their names and links, and its answers, which may quote them. What it makes from them goes into your drive as new files; it never changes or deletes yours. Our servers read the files; section 3 says in which countries. The provider of the model you use receives their words and may keep them for a time under its own rules. We keep the permission you gave for this, encrypted, until you disconnect the drive or delete your account.
 
 **Safety checks.** Automatic checks protect people and prevent abuse. They can also notice signs of a personal crisis. They can stop a request or refuse or remove a file. We keep records of such checks and, where necessary, the content concerned, so that a person can review it. For certain pictures and videos of people we also record that you confirmed your permission.
 
